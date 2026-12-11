@@ -1,5 +1,5 @@
 /* Shared site themes. Explicit palette previews do not overwrite the visitor’s choice. */
-:root[data-site-theme="lime"] .site-body:not(:has([data-home-palette])),
+:root:is([data-site-theme="lime"],:not([data-site-theme])) .site-body:not(:has([data-home-palette])),
 .site-body:has([data-home-palette="lime"]) {
   --dark-bg:#101218;
   --chrome-text:#f3f6fa;

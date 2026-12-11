@@ -1,11 +1,11 @@
 "use client";
 
-import {useEffect, useId, useRef, useState} from "react";
+import {useEffect, useId, useLayoutEffect, useRef, useState} from "react";
 import styles from "./ThemeSelector.module.css";
 import {useLocale} from "next-intl";
 import {isAppLocale, defaultLocale, type AppLocale} from "@/i18n/locales";
 import {themes} from "@/lib/themes";
-import {chooseTheme, useSiteTheme} from "@/hooks/useSiteTheme";
+import {chooseTheme, restoreSiteTheme, useSiteTheme} from "@/hooks/useSiteTheme";
 
 const labels = {
     en: ["Color theme", "Lime", "Amber", "Cobalt", "Mint", "Wine"],
@@ -27,6 +27,9 @@ export default function ThemeSelector() {
     const root = useRef<HTMLDivElement>(null);
     const trigger = useRef<HTMLButtonElement>(null);
     const currentName = names[themes.indexOf(theme)];
+
+    // A locale change can replace the root layout without re-running the boot script.
+    useLayoutEffect(() => { restoreSiteTheme(); }, [locale]);
 
     useEffect(() => {
         if (!open) return;

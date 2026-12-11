@@ -209,18 +209,18 @@ export default function PrivacyPolicy({language}: {language: "en" | "ru"}) {
   const t = content[language];
 
   return (
-    <div lang={language} className="min-h-screen py-12 px-4 md:px-8">
+    <div lang={language} className="min-h-screen py-8 px-4 sm:py-12 md:px-8 [overflow-wrap:anywhere]">
       <div className="max-w-[900px] mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-5xl md:text-6xl font-black font-[orbitron] bg-linear-45 from-[var(--neon-blue)] via-[var(--neon-purple)] to-[var(--neon-green)] bg-clip-text text-transparent mb-4">
+          <h1 className="text-[clamp(1.9rem,7vw,3.75rem)] leading-tight font-black font-[orbitron] bg-linear-45 from-[var(--neon-blue)] via-[var(--neon-purple)] to-[var(--neon-green)] bg-clip-text text-transparent mb-4">
             {t.title}
           </h1>
           <p className="text-sm opacity-70">{t.lastUpdated}</p>
         </div>
 
         {/* Content Container */}
-        <div className="bg-[var(--card-bg)] border border-[var(--card-border)] rounded-3xl p-8 md:p-12">
+        <div className="bg-[var(--card-bg)] border border-[var(--card-border)] rounded-3xl p-4 sm:p-8 md:p-12">
           {/* Introduction */}
           <div className="mb-10">
             <p className="mb-4 text-base leading-relaxed opacity-90">{t.intro1}</p>
@@ -341,7 +341,7 @@ export default function PrivacyPolicy({language}: {language: "en" | "ru"}) {
           </section>
 
           {/* Contact */}
-          <section className="bg-linear-45 from-[var(--neon-blue)]/10 to-[var(--neon-purple)]/10 rounded-2xl p-8 border border-[var(--neon-blue)]/30">
+          <section className="bg-linear-45 from-[var(--neon-blue)]/10 to-[var(--neon-purple)]/10 rounded-2xl p-4 sm:p-8 border border-[var(--neon-blue)]/30">
             <h2 className="text-3xl font-bold text-[var(--neon-blue)] mb-4 font-[orbitron]">
               {t.sections.contact.title}
             </h2>

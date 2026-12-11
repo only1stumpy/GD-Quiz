@@ -8,4 +8,4 @@ export function isTheme(value: unknown): value is Theme {
 }
 
 // Runs before first paint; CSS still defaults to lime when storage is unavailable.
-export const initThemeScript = `try{var t=localStorage.getItem(${JSON.stringify(themeStorageKey)});if(${JSON.stringify(themes)}.includes(t))document.documentElement.dataset.siteTheme=t}catch{}`;
+export const initThemeScript = `var gdTheme=${JSON.stringify(defaultTheme)};try{var t=localStorage.getItem(${JSON.stringify(themeStorageKey)});if(${JSON.stringify(themes)}.includes(t))gdTheme=t}catch{}document.documentElement.dataset.siteTheme=gdTheme;`;

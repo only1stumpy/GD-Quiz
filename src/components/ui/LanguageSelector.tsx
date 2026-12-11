@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useRef, useState, useTransition} from "react";
+import {useCallback, useEffect, useRef, useState, useTransition} from "react";
 import {useRouter} from "next/navigation";
 import {usePathname} from "@/i18n/navigation";
 import {localizePath} from "@/i18n/routing";
@@ -28,6 +28,22 @@ export default function LanguageSelector() {
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const menu = useRef<HTMLDetailsElement>(null);
+  const trigger = useRef<HTMLElement>(null);
+
+  const closeMenu = useCallback((returnFocus = false) => {
+    if (menu.current) menu.current.open = false;
+    setOpen(false);
+    if (returnFocus) trigger.current?.focus({preventScroll: true});
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    function outside(event: PointerEvent) {
+      if (event.target instanceof Node && !menu.current?.contains(event.target)) closeMenu();
+    }
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open, closeMenu]);
 
   useEffect(() => {
     if (language !== defaultLocale) {
@@ -54,10 +70,8 @@ export default function LanguageSelector() {
     if (isPending) return;
     saveLocale(next);
     setSuggestion(undefined);
-    if (menu.current) menu.current.open = false;
-    setOpen(false);
+    closeMenu(true);
     if (next === language) return;
-    menu.current?.querySelector("summary")?.focus({preventScroll: true});
     const href = target(next) + window.location.hash;
     if (pathname === "/") saveLocaleHandoff("home", href, true);
     window.dispatchEvent(new CustomEvent(beforeLocaleSwitch, {detail: href}));
@@ -66,8 +80,19 @@ export default function LanguageSelector() {
 
   return (
     <div className="relative shrink-0">
-      <details ref={menu} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <details ref={menu} onToggle={(event) => setOpen(event.currentTarget.open)}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !event.currentTarget.open) return;
+          event.preventDefault();
+          event.stopPropagation();
+          closeMenu(true);
+        }}
+        onBlur={(event) => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeMenu();
+        }}
+      >
         <summary
+          ref={trigger}
           className="cursor-pointer list-none rounded-md border border-white/20 px-2 py-1 text-sm"
           aria-label={locale("main.chooseLanguage")}
           aria-busy={isPending}

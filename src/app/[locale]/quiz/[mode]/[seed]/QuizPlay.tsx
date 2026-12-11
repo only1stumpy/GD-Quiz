@@ -11,6 +11,7 @@ import { ErrorPage } from "@/components/ui/ErrorPage";
 import { Button } from "@/components/ui/Button";
 import { useQuiz } from "@/hooks/useQuiz";
 import { QuizPending } from "@/components/QuizLaunch";
+import { rankingAccessibility } from "@/lib/ranking-accessibility";
 
 function LevelVideo({ video, title, watchLabel }: { video: string; title: string; watchLabel: string }) {
     const [playing, setPlaying] = useState(false);
@@ -39,13 +40,13 @@ function LevelVideo({ video, title, watchLabel }: { video: string; title: string
 }
 
 export default function QuizPage() {
-    const { locale } = useLocales();
+    const { locale, language } = useLocales();
     const {
-        error, showHowToPlay, handleShowHowToPlay, levelCount, isLoading, currentLevel,
-        currentIndex, videoId, handleNext, watchedLevels, sensors, handleDragEnd, handleSubmit,
+        error, retry, showHowToPlay, handleShowHowToPlay, levelCount, isLoading, currentLevel,
+        currentIndex, videoId, handleNext, watchedLevels, sensors, handleDragEnd, handleMove, handleSubmit,
     } = useQuiz();
 
-    if (error) return <ErrorPage locale={locale} />;
+    if (error) return <ErrorPage missing={error.missing} onRetry={retry} />;
     const segments = Math.min(12,levelCount);
     const progress = levelCount ? Math.ceil(((currentIndex+1) / levelCount) * segments) : 0;
     const video = videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId) ? videoId : null;
@@ -92,9 +93,11 @@ export default function QuizPage() {
                         <div>
                             <h2 className="text-xl font-bold">{locale("quiz.topTitle")}</h2>
                             <p className="mb-4 text-sm text-(--glass-muted)">{locale("quiz.topInstructions")}</p>
-                            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}
+                                accessibility={rankingAccessibility(language, watchedLevels)}>
                                 <SortableContext items={watchedLevels.map(lvl=>lvl.id)} strategy={verticalListSortingStrategy}>
-                                    {watchedLevels.map((level,index)=><SortableLevel level={level} index={index} key={level.id} />)}
+                                    {watchedLevels.map((level,index)=><SortableLevel level={level} index={index} total={watchedLevels.length}
+                                        onMove={(delta) => handleMove(level.id, delta)} key={level.id} />)}
                                 </SortableContext>
                             </DndContext>
                         </div>

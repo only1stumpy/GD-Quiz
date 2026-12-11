@@ -1,34 +1,23 @@
 "use client";
 
-import {useRouter} from "@/i18n/navigation";
-import {ExternalLink} from "@/components/ui/ExternalLink";
-import {Button} from "@/components/ui/Button";
+import {Link} from "@/i18n/navigation";
+import {useLocales} from "@/hooks/useLocales";
+import {Button, buttonClass} from "./Button";
+import {RecoveryPanel} from "./RecoveryPanel";
 
-type Props = {
-    locale: (key: string) => string
-}
+type Props = {missing?: boolean; onRetry?: () => void};
 
-export function ErrorPage(props: Props) {
-    const router = useRouter();
-    return (
-        <div className="min-h-screen max-w-3xl mx-auto px-4 py-12 text-white relative flex justify-center items-center flex-col gap-4">
-            <div className="text-red-500 text-center mb-4">
-                <h1 className="text-5xl text-center mb-4 font-[Russo_One]">
-                    {props.locale("mode.error")}
-                    <ExternalLink href="https://discord.gg/H4EU4KvSkR">
-                        {props.locale("main.discord")}
-                    </ExternalLink>
-                    {props.locale("main.or")}
-                    <ExternalLink href="https://t.me/only1stumpyy">
-                        Telegram
-                    </ExternalLink>
-                </h1>
-            </div>
-            <Button
-                onClick={() => router.push("/quiz")}
-                type="main"
-                textContent={props.locale("mode.backButton")}
-            />
-        </div>
-    )
+export function ErrorPage({missing = false, onRetry}: Props) {
+  const {locale} = useLocales();
+  return (
+    <RecoveryPanel
+      title={locale(missing ? "recovery.missingTitle" : "recovery.loadTitle")}
+      description={locale(missing ? "recovery.missingBody" : "recovery.loadBody")}
+    >
+      {!missing && onRetry && <Button type="main" textContent={locale("errors.retry")} onClick={onRetry} />}
+      <Link href="/quiz" className={missing || !onRetry ? buttonClass("main") : "ui-button"}>
+        {locale("mode.backButton")}
+      </Link>
+    </RecoveryPanel>
+  );
 }

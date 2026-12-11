@@ -33,8 +33,10 @@ export async function GET(req: NextRequest) {
     const result = await prisma.seed.findFirst({
       where: {
         seed: validatedParams.seed,
-        mode: validatedParams.mode
+        mode: validatedParams.mode,
+        expiresAt: { gt: new Date() },
       },
+      select: { levels: true },
     });
 
     if (!result) {
