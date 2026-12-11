@@ -12,7 +12,7 @@ export type Card = {
     action?: string;
     score?: string;
     numbered?: boolean;
-    rows?: { text?: string; correct?: boolean }[];
+    rows?: { text?: string; correct?: boolean; tint?: string; marker?: string }[];
 };
 
 let fonts: Promise<[Buffer, Buffer]> | undefined;
@@ -79,12 +79,20 @@ export async function renderOgCard(card: Card, maxAge: number) {
                     backgroundImage: `linear-gradient(155deg, ${p.wash}, ${p.surface} 85%)`,
                 }}>
                     {card.rows.map((row, i) => {
-                        const color = row.correct === true ? "#9ef5b7" : row.correct === false ? "#ff9ca7" : p.accent;
+                        const color = row.correct === true ? "#9ef5b7" : row.correct === false ? "#ff9ca7" : row.tint ?? p.accent;
                         return <div key={i} style={{
-                            display: "flex", alignItems: "center", gap: 14, padding: "12px 16px", minHeight: 94,
-                            border: `2px solid ${row.correct !== undefined || (!row.text && i === 0) ? color : p.line}`,
+                            display: "flex", alignItems: "center", gap: 14, padding: "12px 16px", minHeight: row.tint ? 86 : 94,
+                            border: `2px solid ${row.tint || row.correct !== undefined || (!row.text && i === 0) ? color : p.line}`,
                             borderRadius: 16, backgroundColor: p.surface,
+                            ...(row.tint && { backgroundImage: `linear-gradient(125deg, ${row.tint}30, ${p.surface} 82%)` }),
                         }}>
+                            {row.marker && <div style={{
+                                display: "flex", alignItems: "center", justifyContent: "center",
+                                flexShrink: 0, width: 51, height: 49, borderRadius: 11,
+                                border: `1px solid ${color}a0`, backgroundColor: `${color}23`, color, fontSize: 26,
+                            }}>{row.marker === "custom"
+                                ? <svg width="23" height="23" viewBox="0 0 16 16" aria-hidden="true"><path fill={color} d="M8 0l2.1 5.9L16 8l-5.9 2.1L8 16l-2.1-5.9L0 8l5.9-2.1z"/></svg>
+                                : row.marker}</div>}
                             {(card.numbered || !row.text) && <div style={{
                                 display: "flex", flexShrink: 0, fontFamily: "Orbitron", fontWeight: 900,
                                 fontSize: row.text ? 29 : 43, color: p.accent,
@@ -93,7 +101,7 @@ export async function renderOgCard(card: Card, maxAge: number) {
                                 display: "flex", flex: 1, color: p.light, fontSize: row.text.length > 15 ? 32 : 37, lineHeight: 1.08,
                             }}>{shorten(row.text, card.numbered ? 18 : 25)}</div> : <div style={{
                                 display: "flex", width: [191, 145, 171][i], height: 13, borderRadius: 7,
-                                backgroundColor: i === 0 ? p.accent : p.muted, opacity: i === 0 ? 1 : 0.3,
+                                backgroundColor: row.correct !== undefined ? color : i === 0 ? p.accent : p.muted, opacity: row.correct !== undefined ? 0.56 : i === 0 ? 1 : 0.3,
                             }} />}
                             {row.correct !== undefined && <div style={{
                                 display: "flex", flexShrink: 0, justifyContent: "center", alignItems: "center",

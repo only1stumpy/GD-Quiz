@@ -38,7 +38,7 @@ export function verifyRanking(levels: z.infer<typeof storedLevels>, order: numbe
     return { rows, score: rows.filter(({ rank }, index) => rank === index + 1).length };
 }
 
-export function challengeExamples(levels: z.infer<typeof storedLevels>) {
-    // Alphabetical for all rounds, never the player's or canonical ranking.
-    return levels.map(({ name }) => name).sort((a, b) => a.localeCompare(b, "en")).slice(0, 3);
+export function maskedResultRows(rows: ReadonlyArray<{ rank: number }>) {
+    // Only position validity reaches the artwork, never names, IDs, or correct positions.
+    return rows.slice(0, 3).map(({ rank }, index) => ({ correct: rank === index + 1 }));
 }

@@ -4,11 +4,18 @@ import { isAppLocale } from "@/i18n/locales";
 import { isTheme } from "@/lib/themes";
 import { renderOgCard, type Card } from "@/lib/og-card";
 import { findChallenge, getPublicResult } from "@/lib/public-share";
-import { challengeExamples, isShareMode, seedPattern, shareIdPattern } from "@/lib/share-data";
+import { isShareMode, maskedResultRows, seedPattern, shareIdPattern } from "@/lib/share-data";
 import { FIXED_LEVEL_COUNTS } from "@/types/difficulty";
 
 const publicKinds = ["home", "quiz", "privacy", "mode-custom", "mode-friend", "play", "result", "palette"];
 const abstractSort = [{}, {}, {}];
+// Same marker order and default-theme tints as the difficulty picker.
+const difficultyAppearance = {
+    easy: { tint: "#9af5cd", marker: "I" },
+    normal: { tint: "#e0ff9d", marker: "II" },
+    hard: { tint: "#ffb2c4", marker: "III" },
+    custom: { tint: "#ffda9f", marker: "custom" },
+};
 
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string; kind: string; id: string }> }) {
     const { locale, kind, id } = await params;
@@ -22,8 +29,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
     const f = await getFormatter({ locale });
     const challenge = t("results.playThisSeed");
     const countLabel = (count: number) => `${t("quizPage.lvlNum")}: ${f.number(count)}`;
-    const modeRows = (["easy", "normal", "hard"] as const).map(name => ({
-        text: `${t(`quizPage.${name}Button`)} · ${f.number(FIXED_LEVEL_COUNTS[name])}`,
+    const modeRows = (["easy", "normal", "hard", "custom"] as const).map(name => ({
+        ...difficultyAppearance[name],
+        text: name === "custom" ? t("quizPage.customButton")
+            : `${t(`quizPage.${name}Button`)} · ${f.number(FIXED_LEVEL_COUNTS[name])}`,
     }));
     const expiresIn = (ms: number) => Math.max(0, Math.min(3600, Math.floor((ms - Date.now()) / 1000)));
     let card: Card;
@@ -37,7 +46,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
             card = {
                 theme: result.theme, title: t(`quizPage.${result.mode}Button`), numbered: true,
                 score: `${f.number(result.score)} / ${f.number(result.rows.length)}`, action: challenge,
-                rows: result.rows.slice(0, 3).map((row, index) => ({ text: row.name, correct: row.rank === index + 1 })),
+                rows: maskedResultRows(result.rows),
             };
             ttl = expiresIn(result.expiresAt);
         }
@@ -45,7 +54,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
         const round = await findChallenge(mode, id).catch(() => undefined);
         card = round ? {
             title: t(`quizPage.${mode}Button`), detail: countLabel(round.levels.length), action: challenge,
-            rows: challengeExamples(round.levels).map(text => ({ text })),
+            rows: abstractSort,
         } : { title: t("quizPage.title"), rows: modeRows };
         ttl = round ? expiresIn(round.expiresAt) : round === undefined ? 0 : 30;
     } else if (kind === "quiz") {

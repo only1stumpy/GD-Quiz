@@ -11,7 +11,7 @@ const socialOrigin = process.env.VERCEL_ENV === "preview" && (process.env.VERCEL
   ? `https://${process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL}` : siteOrigin;
 
 export function socialMetadata(locale: AppLocale, title: string, description: string, kind: string, id = "overview", path?: string): Metadata {
-  const image = new URL(`/og/${locale}/${kind}/${encodeURIComponent(id)}/v2.png`, socialOrigin).href;
+  const image = new URL(`/og/${locale}/${kind}/${encodeURIComponent(id)}/v3.png`, socialOrigin).href;
   const url = path && new URL(localizePath(path, locale), socialOrigin).href;
   return {
     title, description,

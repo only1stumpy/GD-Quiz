@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { challengeExamples, publishSchema, verifyRanking } from "../src/lib/share-data.ts";
+import { maskedResultRows, publishSchema, verifyRanking } from "../src/lib/share-data.ts";
 
 const levels = [
     { id: 33, name: "Acu", placement: 1200 },
@@ -27,7 +27,8 @@ test("personal data and claimed scores do not belong in the publish request", ()
     assert.equal(publishSchema.safeParse({ ...valid, theme: "#ff00ff" }).success, false);
 });
 
-test("challenge examples are alphabetized without exposing placements", () => {
-    assert.deepEqual(challengeExamples(levels), ["Acu", "Grief", "The Golden"]);
-    assert.deepEqual(challengeExamples([...levels].reverse()), ["Acu", "Grief", "The Golden"]);
+test("result link artwork receives checkmarks but no level names, IDs or placements", () => {
+    const ranking = verifyRanking(levels, [10, 33, 7]);
+    assert.ok(ranking);
+    assert.deepEqual(maskedResultRows(ranking.rows), [{ correct: true }, { correct: false }, { correct: false }]);
 });
