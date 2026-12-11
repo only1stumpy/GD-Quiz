@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import {
-    PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent,
+    MouseSensor, TouchSensor, useSensor, useSensors, type DragEndEvent,
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 import type { LevelData } from "@/types/level";
@@ -41,8 +41,8 @@ export function useQuiz() {
     const watchedLevels = active?.watched ?? [];
 
     const sensors = useSensors(
-        useSensor(PointerSensor),
-        useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } })
+        useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+        useSensor(TouchSensor, { activationConstraint: { delay: 170, tolerance: 7 } })
     );
 
     useLayoutEffect(() => {

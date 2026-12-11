@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent, type SyntheticEvent } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { LevelData } from "@/types/level";
@@ -19,7 +19,7 @@ const arrowClass = "grid size-11 shrink-0 place-items-center rounded-lg border b
 
 export default function SortableLevel({level, index, total, onMove}: Props) {
     const {locale, language} = useLocales();
-    const {attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition} = useSortable({id: level.id});
+    const {attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging} = useSortable({id: level.id});
     const [expanded, setExpanded] = useState(false);
     const [announcement, setAnnouncement] = useState("");
     const videoId = getVideoId(level.verification_url);
@@ -39,18 +39,26 @@ export default function SortableLevel({level, index, total, onMove}: Props) {
         move(delta);
     }
 
+    function startDrag(event: SyntheticEvent) {
+        // Keep independent controls clickable. The handle still starts drag and takes keyboard focus.
+        if (event.target instanceof Element && event.target.closest("[data-rank-control]")) return;
+        listeners?.[event.type === "touchstart" ? "onTouchStart" : "onMouseDown"]?.(event);
+    }
+
     return (
         <div
             ref={setNodeRef}
+            onMouseDown={startDrag}
+            onTouchStart={startDrag}
+            data-dragging={isDragging}
             style={{transform: CSS.Transform.toString(transform), transition}}
-            className="sortable-card mb-4 rounded-xl border border-(--card-border) p-4 text-white"
+            className="sortable-card mb-4 rounded-xl border p-4 text-white"
         >
             <div className="mb-2 flex items-center justify-between gap-2">
                 <button
                     type="button"
                     ref={setActivatorNodeRef}
                     {...attributes}
-                    {...listeners}
                     data-dnd-kit-drag-handle
                     onKeyDown={onHandleKeyDown}
                     aria-label={rankingText(language, "drag", level.name, rank)}
@@ -68,6 +76,7 @@ export default function SortableLevel({level, index, total, onMove}: Props) {
                             <button
                                 key={delta}
                                 type="button"
+                                data-rank-control
                                 className={arrowClass}
                                 aria-label={label}
                                 title={label}
@@ -80,12 +89,13 @@ export default function SortableLevel({level, index, total, onMove}: Props) {
                     })}
                 </div>
             </div>
-            <p className="mb-2 break-words font-semibold">{level.name}</p>
+            <p className="mb-2 break-words font-semibold" data-level-name>{level.name}</p>
 
             {videoId && (
                 <>
                     <button
                         type="button"
+                        data-rank-control
                         onClick={() => setExpanded(value => !value)}
                         aria-expanded={expanded}
                         className="mb-1 flex min-h-11 cursor-pointer select-none items-center gap-2 text-sm text-(--neon-blue)"
@@ -94,7 +104,7 @@ export default function SortableLevel({level, index, total, onMove}: Props) {
                         <span aria-hidden="true" className={`motion-safe:transition-transform motion-safe:duration-300 ${expanded ? "rotate-180" : "rotate-0"}`}>▼</span>
                     </button>
                     {expanded && (
-                        <div className="aspect-video w-full overflow-hidden rounded-md border border-white/10">
+                        <div data-rank-control className="aspect-video w-full cursor-auto overflow-hidden rounded-md border border-white/10">
                             <iframe
                                 src={`https://www.youtube-nocookie.com/embed/${videoId}`}
                                 allowFullScreen
