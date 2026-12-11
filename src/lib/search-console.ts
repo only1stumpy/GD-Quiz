@@ -121,12 +121,12 @@ export async function syncSearchConsole() {
     if (!includedDays.length) return { state: "no_final_rows" as const };
     const finalized = new Set(includedDays.map((day) => day.getTime()));
     const rows = groups.flat().filter(({ day }) => finalized.has(day.getTime()));
-    await prisma.$transaction(async (tx) => {
-        await tx.searchConsoleMetric.deleteMany({ where: { day: { in: includedDays } } });
-        for (let i = 0; i < rows.length; i += 1000) {
-            await tx.searchConsoleMetric.createMany({ data: rows.slice(i, i + 1000), skipDuplicates: true });
-        }
-    }, { timeout: 30000 });
+    // A single batch transaction keeps replacement atomic without exceeding Accelerate's interactive limit.
+    const writes = [prisma.searchConsoleMetric.deleteMany({ where: { day: { in: includedDays } } })];
+    for (let i = 0; i < rows.length; i += 1000) {
+        writes.push(prisma.searchConsoleMetric.createMany({ data: rows.slice(i, i + 1000), skipDuplicates: true }));
+    }
+    await prisma.$transaction(writes);
     if (oauth) await noteGscPreviewImport().catch(() => console.error("Search Console import timestamp not saved"));
     return { state: "updated" as const, startDate, endDate, rows: rows.length };
 }
