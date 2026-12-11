@@ -1,11 +1,13 @@
-export type Side = "harder" | "easier";
-export type RankedDemon = { id: number; name: string; holder: string; placement: number };
+export type Side = "left" | "right";
+export type RankedDemon = { id: number; name: string; holder: string; placement: number; videoId?: string };
 export type Pair = { anchor: RankedDemon; challenger: RankedDemon };
-export type PublicPair = { anchor: RankedDemon; challenger: Omit<RankedDemon, "placement"> };
+export type PublicDemon = Pick<RankedDemon, "id" | "name" | "holder" | "videoId">;
+export type PublicPair = Record<Side, PublicDemon>;
 export type HigherLowerRound = { pair: PublicPair; token: string };
 export type HigherLowerAnswer = {
     correct: boolean;
+    winner: Side;
     streak: number;
-    placement: number;
+    placements: Record<Side, number>;
     next: HigherLowerRound | null;
 };

@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:crypto";
 import type { Pair } from "./higher-lower-types";
 
-const VERSION = "gdquiz/higher-lower/v1";
+const VERSION = "gdquiz/higher-lower/v2";
 const NONCE_SIZE = 12;
 const TAG_SIZE = 16;
 export const RUN_DURATION = 45 * 60 * 1000;
@@ -22,7 +22,7 @@ function key(secret: string) {
     return createHmac("sha256", secret).update(VERSION).update(process.env.VERCEL_ENV === "preview" ? ":preview" : ":site").digest();
 }
 
-// Keep the challenger placement out of browser state. No PII or durable player IDs are stored.
+// Keep both placements out of browser state. No PII or durable player IDs are stored.
 export function sealRun(run: Run, secret: string) {
     const nonce = randomBytes(NONCE_SIZE);
     const cipher = createCipheriv("aes-256-gcm", key(secret), nonce);

@@ -2,18 +2,47 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { isAppLocale } from "@/i18n/locales";
 import { localizePath } from "@/i18n/routing";
 import { buttonClass } from "@/components/ui/Button";
 import { createAttemptId, trackQuizEvent } from "@/lib/quiz-events";
 import { beforeLocaleSwitch, saveLocaleHandoff, takeLocaleHandoff } from "@/lib/locale-switch";
-import type { HigherLowerAnswer, HigherLowerRound, Side } from "@/lib/higher-lower-types";
+import type { HigherLowerAnswer, HigherLowerRound, PublicDemon, Side } from "@/lib/higher-lower-types";
 
-type Play = {round: HigherLowerRound; streak: number; attempt: string | null; answer?: HigherLowerAnswer};
+type Play = {round: HigherLowerRound; streak: number; attempt: string | null; answer?: HigherLowerAnswer; selection?: Side};
 type Failure = "network" | "expired" | "limited";
 const recordKey = "gdquiz:higher-lower:best";
 const game = "higher-lower";
+const handoff = "higher-lower-duel";
+const sides: Side[] = ["left", "right"];
+const revealTime = 1050;
+
+function DemonCard({demon, rank, result, disabled, selected, onPick}: {
+    demon: PublicDemon; rank?: string; result?: "correct" | "wrong"; disabled: boolean; selected: boolean; onPick: () => void;
+}) {
+    const [imageFailed, setImageFailed] = useState(false);
+    return (
+        <button type="button" className="duel-card" aria-disabled={disabled} aria-pressed={selected} data-result={result}
+            onClick={onPick}>
+            <span className="duel-art" aria-hidden="true">
+                {demon.videoId && !imageFailed && (
+                    <Image src={`https://img.youtube.com/vi/${demon.videoId}/hqdefault.jpg`} alt="" fill
+                        sizes="(max-width: 48rem) 48vw, 420px" onError={() => setImageFailed(true)} />
+                )}
+                <span className="duel-emblem">{Array.from(demon.name)[0]?.toUpperCase()}</span>
+            </span>
+            <span className="duel-card-info">
+                <span className="duel-name">{demon.name}</span>
+                {demon.holder && <span className="duel-holder">{demon.holder}</span>}
+            </span>
+            <span className="duel-rank" aria-hidden={!rank}>{rank ?? "?"}
+                {rank && result && <span aria-hidden="true">{result === "correct" ? " ✓" : " ×"}</span>}
+            </span>
+        </button>
+    );
+}
 
 function getBest() {
     try {
@@ -46,6 +75,7 @@ export default function HigherLowerClient() {
     const fmt = useFormatter();
     const locale = useLocale();
     const [play, setPlay] = useState<Play>();
+    const [picked, setPicked] = useState<Side>();
     const [best, setBest] = useState(0);
     const [busy, setBusy] = useState(true);
     const [error, setError] = useState<Failure>();
@@ -53,6 +83,7 @@ export default function HigherLowerClient() {
     const active = useRef<AbortController | null>(null);
     const initial = useRef<Play | undefined>(undefined);
     const heading = useRef<HTMLHeadingElement>(null);
+    const board = useRef<HTMLDivElement>(null);
     const nextButton = useRef<HTMLButtonElement>(null);
 
     async function start(replay: boolean) {
@@ -67,6 +98,7 @@ export default function HigherLowerClient() {
             const attempt = createAttemptId();
             setPlay({round, streak: 0, attempt});
             setShare(undefined);
+            setPicked(undefined);
             trackQuizEvent("game_started", game, attempt);
             if (replay) {
                 trackQuizEvent("game_replayed", game, attempt);
@@ -84,7 +116,7 @@ export default function HigherLowerClient() {
 
     const onMount = useEffectEvent(() => {
         setBest(getBest());
-        initial.current ??= takeLocaleHandoff<Play>(game);
+        initial.current ??= takeLocaleHandoff<Play>(handoff);
         if (initial.current) {
             setPlay(initial.current);
             setBusy(false);
@@ -94,7 +126,7 @@ export default function HigherLowerClient() {
     });
 
     const carryOver = useEffectEvent((href: string) => {
-        if (play) saveLocaleHandoff(game, href, play);
+        if (play) saveLocaleHandoff(handoff, href, play);
     });
 
     useEffect(() => {
@@ -114,17 +146,18 @@ export default function HigherLowerClient() {
         active.current = request;
         setError(undefined);
         setBusy(true);
+        setPicked(side);
         try {
             const answer = await playRequest<HigherLowerAnswer>({action: "guess", side, token: play.round.token}, request.signal);
             if (request.signal.aborted) return;
-            setPlay({...play, streak: answer.streak, answer});
+            setPlay({...play, streak: answer.streak, answer, selection: side});
             if (play.streak === 0) trackQuizEvent("game_first_answer", game, play.attempt);
             if (answer.streak > best) {
                 setBest(answer.streak);
                 try { localStorage.setItem(recordKey, String(Math.max(getBest(), answer.streak))); } catch {}
             }
             if (!answer.next) trackQuizEvent("game_finished", game, play.attempt, {score: answer.streak});
-            requestAnimationFrame(() => nextButton.current?.focus());
+            if (!answer.next) requestAnimationFrame(() => nextButton.current?.focus());
         } catch (error) {
             if (!request.signal.aborted) setError(reason(error));
         } finally {
@@ -135,11 +168,17 @@ export default function HigherLowerClient() {
         }
     }
 
-    function next() {
-        if (!play?.answer?.next) return;
-        setPlay({round: play.answer.next, streak: play.streak, attempt: play.attempt});
-        requestAnimationFrame(() => heading.current?.focus());
-    }
+    useEffect(() => {
+        const next = play?.answer?.next;
+        if (!next || busy) return;
+        const timer = window.setTimeout(() => {
+            const moveFocus = board.current?.contains(document.activeElement);
+            setPlay({round: next, streak: play.streak, attempt: play.attempt});
+            setPicked(undefined);
+            if (moveFocus) requestAnimationFrame(() => heading.current?.focus());
+        }, revealTime);
+        return () => window.clearTimeout(timer);
+    }, [play, busy]);
 
     async function shareResult() {
         if (!play?.answer || play.answer.next) return;
@@ -167,6 +206,7 @@ export default function HigherLowerClient() {
 
     const pair = play?.round.pair;
     const reveal = play?.answer;
+    const selected = picked ?? play?.selection;
     return (
         <section className="site-width mode-shell comparison-shell" aria-labelledby="compare-title">
             <Link href="/" className="comparison-back">{t("back")}</Link>
@@ -180,7 +220,7 @@ export default function HigherLowerClient() {
                     <div><dt>{t("best")}</dt><dd>{fmt.number(best)}</dd></div>
                 </dl>
             </header>
-            <div className="comparison-board" aria-busy={busy}>
+            <div className="comparison-board" ref={board} aria-busy={busy}>
                 {!pair ? (
                     <div className="comparison-placeholder">
                         {busy ? <p role="status">{t("loading")}</p> : <>
@@ -191,32 +231,27 @@ export default function HigherLowerClient() {
                 ) : <>
                     <h2 className="comparison-question" ref={heading} tabIndex={-1}>{t("question")}</h2>
                     <div className="comparison-pair">
-                        <article className="comparison-level">
-                            <p>{t("known")}</p><h3>{pair.anchor.name}</h3>
-                            {pair.anchor.holder && <span>{pair.anchor.holder}</span>}
-                            <strong>#{fmt.number(pair.anchor.placement)}</strong>
-                        </article>
+                        {sides.map(side => (
+                            <DemonCard key={pair[side].id} demon={pair[side]} selected={selected === side}
+                                disabled={busy || !!reveal || error === "expired"}
+                                result={reveal ? reveal.winner === side ? "correct" : selected === side ? "wrong" : undefined : undefined}
+                                rank={reveal ? `#${fmt.number(reveal.placements[side])}` : undefined}
+                                onPick={() => { if (!busy && !reveal && error !== "expired") void guess(side); }} />
+                        ))}
                         <span className="comparison-versus" aria-hidden="true">VS</span>
-                        <article className="comparison-level" data-result={reveal ? reveal.correct ? "correct" : "wrong" : undefined}>
-                            <p>{t("unknown")}</p><h3>{pair.challenger.name}</h3>
-                            {pair.challenger.holder && <span>{pair.challenger.holder}</span>}
-                            <strong aria-label={!reveal ? t("hiddenRank") : undefined}>{reveal ? `#${fmt.number(reveal.placement)}` : "?"}</strong>
-                        </article>
                     </div>
-                    {reveal ? <div className="comparison-feedback">
-                        <p role="status" data-result={reveal.correct ? "correct" : "wrong"}>{t(reveal.next ? "correct" : reveal.correct ? "cleared" : "miss",
-                            {count: reveal.streak, rank: fmt.number(reveal.placement)})}</p>
-                        <div className="comparison-actions">
+                    <div className="comparison-feedback">
+                        <p role="status" className="duel-feedback-line" data-result={reveal ? reveal.correct ? "correct" : "wrong" : undefined}>
+                            {reveal && t(reveal.next ? "correct" : reveal.correct ? "cleared" : "miss", {
+                                count: reveal.streak, name: pair[reveal.winner].name,
+                            })}
+                        </p>
+                        {reveal && !reveal.next && <div className="comparison-actions">
                             <button ref={nextButton} type="button" className={buttonClass("main")} disabled={busy}
-                                onClick={() => reveal.next ? next() : void start(true)}>{t(reveal.next ? "next" : "again")}</button>
-                            {!reveal.next && <button type="button" className="comparison-action" onClick={() => void shareResult()}>{t("share")}</button>}
-                        </div>
-                    </div> : (
-                        <div className="comparison-actions">
-                            <button type="button" className="comparison-action" disabled={busy || error === "expired"} onClick={() => void guess("harder")}>{t("harder")}</button>
-                            <button type="button" className="comparison-action" disabled={busy || error === "expired"} onClick={() => void guess("easier")}>{t("easier")}</button>
-                        </div>
-                    )}
+                                onClick={() => void start(true)}>{t("again")}</button>
+                            <button type="button" className="comparison-action" onClick={() => void shareResult()}>{t("share")}</button>
+                        </div>}
+                    </div>
                     {busy && <p className="comparison-status" role="status">{t("loading")}</p>}
                     {error && <div className="comparison-status">
                         <p role="alert">{t(error)}</p>

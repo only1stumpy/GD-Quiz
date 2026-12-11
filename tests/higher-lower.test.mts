@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isCorrect, pickDemon, publicPair } from "../src/lib/higher-lower-rules";
+import { duelOrder, pickDemon, publicPair } from "../src/lib/higher-lower-rules";
 import { openRun, sealRun, type Run } from "../src/lib/higher-lower-session";
 import { gameCatalog } from "../src/lib/game-catalog";
 import { locales } from "../src/i18n/locales";
@@ -10,12 +10,10 @@ const pair = {anchor, challenger};
 const state: Run = {pair, seed: "sample seed", streak: 8, expires: 1001, used: [1, 2], usedRanks: [5, 9]};
 
 describe("Higher or Lower", () => {
-    test("smaller rank number is harder and ties can't be won", () => {
-        expect(isCorrect(pair, "easier")).toBe(true);
-        expect(isCorrect(pair, "harder")).toBe(false);
-        expect(isCorrect({anchor: challenger, challenger: anchor}, "harder")).toBe(true);
-        expect(isCorrect({anchor, challenger: anchor}, "easier")).toBe(false);
-        expect(isCorrect({anchor, challenger: anchor}, "harder")).toBe(false);
+    test("both cards can appear on either side and retries keep the same order", () => {
+        const rounds = Array.from({length: 30}, (_, i) => duelOrder(pair, "sample seed", i));
+        expect(new Set(rounds.map(({left}) => left.id))).toEqual(new Set([anchor.id, challenger.id]));
+        expect(rounds[8]).toEqual(duelOrder(pair, "sample seed", 8));
     });
 
     test("filters already-played levels and ranks even when ranks change", () => {
@@ -31,9 +29,11 @@ describe("Higher or Lower", () => {
         expect(first).toEqual(pickDemon(pool, "seed", 10, [1, 2], [5, 9]));
     });
 
-    test("exposes only the anchor placement before an answer", () => {
-        expect(publicPair(pair).anchor.placement).toBe(5);
-        expect(publicPair(pair).challenger).not.toHaveProperty("placement");
+    test("neither card exposes its placement before a pick", () => {
+        const view = publicPair(duelOrder(pair, "sample seed", 0));
+        expect(view.left).not.toHaveProperty("placement");
+        expect(view.right).not.toHaveProperty("placement");
+        expect(new Set([view.left.id, view.right.id])).toEqual(new Set([anchor.id, challenger.id]));
     });
 
     test("keeps scores and ranks encrypted and rejects tampering", () => {
