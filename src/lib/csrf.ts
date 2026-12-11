@@ -74,7 +74,7 @@ export function validateCsrfToken(req: NextRequest): boolean {
  */
 export function createCsrfCookie(token: string): string {
   const isProduction = process.env.NODE_ENV === "production";
-  const domain = process.env.NEXT_PUBLIC_SITE_URL
+  const domain = process.env.VERCEL_ENV !== "preview" && process.env.NEXT_PUBLIC_SITE_URL
     ? new URL(process.env.NEXT_PUBLIC_SITE_URL).hostname
     : undefined;
 

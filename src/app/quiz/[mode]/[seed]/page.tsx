@@ -53,20 +53,20 @@ export default function QuizPage() {
             </div>
         ) : (
             <div
-                className="min-h-screen max-w-3xl mx-auto px-4 py-12 text-white relative animate-[slideUp_1s_ease-out_0.5s_both]">
+                className="min-h-screen max-w-3xl mx-auto px-4 py-12 text-white relative">
               <button
                   type="button"
                   onClick={handleShowHowToPlay}
                   aria-label={locale("quiz.instructions")}
-                  className="text-sm text-(--neon-blue) hover:underline cursor-pointer absolute top-10 right-4 font-semibold border border-(--neon-blue) rounded-full px-3 py-1 transition duration-300 ease-linear hover:bg-(--neon-blue) hover:text-white shadow-[0_0_10px_rgba(0,255,255,0.5)] z-10 hover:shadow-[0_0_20px_rgba(0,255,255,0.7)] animate-[fadeIn_1s_ease-out_1s_both]"
+                  className="text-sm text-(--neon-blue) hover:underline cursor-pointer absolute top-10 right-4 font-semibold border border-(--neon-blue) rounded-full px-3 py-1 transition duration-300 ease-linear hover:bg-(--neon-blue) hover:text-white shadow-[0_0_10px_rgba(0,255,255,0.5)] z-10 hover:shadow-[0_0_20px_rgba(0,255,255,0.7)]"
               >
                 i
               </button>
-              <h1 className="text-5xl text-center mb-4 font-[Russo_One] animate-[slideUp_1s_ease-out_0.5s_both]">
+              <h1 className="text-5xl text-center mb-4 font-[Russo_One]">
                 {locale("quiz.title")}
               </h1>
               {currentLevel ? (
-                  <div className="mb-8 animate-[slideUp_1s_ease-out_0.7s_both]">
+                  <div className="mb-8">
                     <p className="text-center font-semibold mb-2">
                       {locale("quiz.level")}
                       {currentIndex + 1} / {selectedLevels.length} —{" "}
@@ -91,7 +91,7 @@ export default function QuizPage() {
               ) : null}
 
               {watchedLevels.length > 0 && (
-                  <div className="animate-[slideUp_1s_ease-out_1s_both]">
+                  <div>
                     <h2 className="text-xl font-semibold text-center mb-2">
                       {locale("quiz.topTitle")}
                     </h2>

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     PointerSensor,
     useSensor,
@@ -15,10 +15,12 @@ import {useParams} from "next/navigation";
 import { safeLocalStorage } from "@/functions/safeLocalStorage";
 import { useRouter } from "next/navigation";
 import {API} from "@/lib/api";
+import { beginQuizAttempt, trackQuizEvent } from "@/lib/quiz-events";
 
 export function useQuiz() {
     const router = useRouter();
     const { mode, seed } = useParams<{ mode: string; seed: string }>();
+    const attempt = useRef<{ key: string; id: string | null } | null>(null);
     const [error, setError] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const selectedLevels = useQuizStore((state) => state.selectedLevels);
@@ -46,6 +48,14 @@ export function useQuiz() {
                 if (isActive && !controller.signal.aborted) {
                     if (data.levels?.length > 0) {
                         useQuizStore.getState().setSelectedLevels(data.levels);
+                        const key = `${mode}/${seed}`;
+                        if (attempt.current?.key !== key) {
+                            const { attemptId, openedFromLink } = beginQuizAttempt(mode, seed);
+                            attempt.current = { key, id: attemptId };
+                            const details = { levelCount: data.levels.length };
+                            trackQuizEvent("quiz_started", mode, attemptId, details);
+                            if (openedFromLink) trackQuizEvent("seed_opened", mode, attemptId, details);
+                        }
                     } else {
                         setError(true);
                     }
@@ -86,6 +96,11 @@ export function useQuiz() {
         const saved = safeLocalStorage.setItem("gdquiz_levels", watchedLevels);
         if (!saved) {
             console.warn("Failed to save quiz results, but continuing anyway");
+        }
+        if (watchedLevels.length > 0 && watchedLevels.length === levelCount) {
+            const ordered = [...watchedLevels].sort((a, b) => a.placement - b.placement);
+            const score = watchedLevels.filter((level, i) => level.id === ordered[i].id).length;
+            trackQuizEvent("quiz_finished", mode, attempt.current?.id ?? null, { levelCount, score });
         }
         router.push(`/quiz/${mode}/${seed}/result`);
     };

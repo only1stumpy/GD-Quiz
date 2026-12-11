@@ -214,7 +214,7 @@ export default function PrivacyPage() {
     <div className="min-h-screen py-12 px-4 md:px-8">
       <div className="max-w-[900px] mx-auto">
         {/* Header */}
-        <div className="text-center mb-12 animate-[slideUp_0.6s_ease-out]">
+        <div className="text-center mb-12">
           <h1 className="text-5xl md:text-6xl font-black font-[orbitron] bg-linear-45 from-[var(--neon-blue)] via-[var(--neon-purple)] to-[var(--neon-green)] bg-clip-text text-transparent mb-4">
             {t.title}
           </h1>
@@ -222,7 +222,7 @@ export default function PrivacyPage() {
         </div>
 
         {/* Content Container */}
-        <div className="bg-[var(--card-bg)] backdrop-blur-md border border-[var(--card-border)] rounded-3xl p-8 md:p-12 animate-[slideUp_0.8s_ease-out]">
+        <div className="bg-[var(--card-bg)] backdrop-blur-md border border-[var(--card-border)] rounded-3xl p-8 md:p-12">
           {/* Introduction */}
           <div className="mb-10">
             <p className="mb-4 text-base leading-relaxed opacity-90">{t.intro1}</p>

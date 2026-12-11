@@ -19,3 +19,18 @@ model Seed {
   @@index([seed, mode])
   @@index([expiresAt])
 }
+
+model Event {
+  id         String   @id @db.Uuid
+  name       String
+  attemptId  String   @map("attempt_id") @db.Uuid
+  mode       String
+  language   String
+  levelCount Int?     @map("level_count")
+  score      Int?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([attemptId, name])
+  @@index([createdAt])
+  @@map("events")
+}

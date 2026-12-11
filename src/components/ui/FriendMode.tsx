@@ -16,12 +16,12 @@ export function FriendMode(props: Props) {
 
     return(
         <>
-            <h1 className="text-5xl text-center mb-4 font-[Russo_One] animate-[slideUp_1s_ease-out_0.5s_both]">
+            <h1 className="text-5xl text-center mb-4 font-[Russo_One]">
                 🎮 Friend Game
             </h1>
 
             {/* Добавленный поиск уровней */}
-            <div className="w-full max-w-md mb-8 animate-[slideUp_1s_ease-out_0.5s_both]">
+            <div className="w-full max-w-md mb-8">
                 <div className="relative">
                     <input
                         type="text"

@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: "/quiz/",
       },
     ],
-    sitemap: "https://gdquiz.com/sitemap.xml",
+    sitemap: "https://www.gdquiz.com/sitemap.xml",
   };
 }

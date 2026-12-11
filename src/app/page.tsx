@@ -5,6 +5,7 @@ import Link from "next/link";
 import {useLocales} from "@/hooks/useLocales";
 import {Button} from "@/components/ui/Button";
 import {HomeCard} from "@/components/ui/HomeCard";
+import {FIXED_LEVEL_COUNTS} from "@/types/difficulty";
 
 
 export default function Home() {
@@ -12,7 +13,7 @@ export default function Home() {
   const { locale } = useLocales() // i18n
   const items = [
     {title: "1700+", description: locale("home.hardest")},
-    {title: "10", description: locale("home.levels")},
+    {title: `${Math.min(...Object.values(FIXED_LEVEL_COUNTS))}–${Math.max(...Object.values(FIXED_LEVEL_COUNTS))}`, description: locale("home.levels")},
     {title: "∞", description: locale("home.att")}
   ]
 
@@ -21,15 +22,15 @@ export default function Home() {
         <Analytics/>
         <section className="min-h-screen flex items-center justify-center relative p-4 md:p-8 ">
           <div className="text-center max-w-200 z-10">
-            <h1 className="text-title font-black font-[orbitron] bg-linear-45 from-(--neon-blue) via-(--neon-purple) to-(--neon-green) bg-clip-text text-transparent animate-[glow_2s_ease-in-out_infinite_alternate]">
+            <h1 className="text-title font-black font-[orbitron] bg-linear-45 from-(--neon-blue) via-(--neon-purple) to-(--neon-green) bg-clip-text text-transparent motion-safe:animate-[glow_2s_ease-in-out_infinite_alternate]">
               GDQuiz
             </h1>
 
-            <p className="text-subtitle mb-6 opacity-90 animate-[slideUp_1s_ease-out_0.5s_both]">
+            <p className="text-subtitle mb-6 opacity-90">
               by only1stumpy
             </p>
 
-            <p className="text-xl mb-12 opacity-80 animate-[slideUp_1s_ease-out_1s_both]">
+            <p className="text-xl mb-12 opacity-80">
               {locale("home.desc")}
             </p>
             <Link href="/quiz">

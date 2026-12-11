@@ -16,10 +16,10 @@
     "tuned": "Stay tuned and join our "
   },
   "home": {
-    "desc": "Think you know Geometry Dash? Test your skills by ranking the hardest levels from most impossible to easiest. Can you beat the ultimate difficulty challenge?",
+    "desc": "How well do you know Geometry Dash? Rank demons from hardest to easiest, then see how your picks compare with the Global Demonlist.",
     "button": "Start Challenge",
     "hardest": "Hardest Levels",
-    "levels": "Levels Per Quiz",
+    "levels": "Levels per standard quiz",
     "att": "Attempts",
     "legendary": "Legendary Levels",
     "brutal": "Face the most brutal and legendary levels from the Geometry Dash demon list. From Amethyst to The Golden to Black Flag - can you rank them correctly?",
@@ -39,6 +39,7 @@
     "hardButton": "Hard",
     "customRange": "Range: custom",
     "customButton": "Custom",
+    "customCount": "Your choice",
     "friendTitle": "Create your own game!",
     "friendDesc": "You can create your own game with any levels you want. You can choose number of levels, choose any level, copy link and send your friends!",
     "friendButton": "Friend"
@@ -51,7 +52,7 @@
     "search": "Search levels...",
     "selected": "selected",
     "copyButton": "Copy link",
-    "noMode": "There's no this Mode"
+    "noMode": "This mode doesn't exist"
   },
   "quiz": {
     "loading": "Loading quiz...",
@@ -59,7 +60,7 @@
     "title": "View levels",
     "level": "Level ",
     "next": "Next level",
-    "top": "Go to top",
+    "top": "Rank levels →",
     "topTitle": "Your current top",
     "topInstructions": "Drag the levels. At the top - hardest.",
     "submit": "Submit top"

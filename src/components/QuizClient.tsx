@@ -24,7 +24,7 @@ export default function QuizClient() {
                 </div>
             ) : (
                 <>
-                    <h1 className="text-5xl font-bold mt-12 text-center animate-[slideUp_1s_ease-out_0.5s_both]">
+                    <h1 className="text-5xl font-bold mt-12 text-center">
                         {locale("quizPage.title")}
                     </h1>
                     <div className="flex flex-col items-center w-[75vw] gap-8 my-12">
@@ -34,7 +34,7 @@ export default function QuizClient() {
                             <DifficultyCard locale={locale} difficulty="hard" storeLevels={storeLevels} />
                             <DifficultyCard locale={locale} difficulty="custom" storeLevels={storeLevels} />
                         </div>
-                        <div className="bg-(--card-bg) rounded-3xl p-4 md:p-12 backdrop-blur-md border border-(--card-border) w-full animate-[slideUp_1s_ease-out_1.5s_both]">
+                        <div className="bg-(--card-bg) rounded-3xl p-4 md:p-12 backdrop-blur-md border border-(--card-border) w-full">
                             <div className="flex flex-col justify-center items-center gap-6 text-center">
                                 <div className="flex flex-col items-center gap-3">
                                     <Image src="/icons/friend.png" alt="friend" width={72} height={72} />

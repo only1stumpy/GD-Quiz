@@ -11,7 +11,7 @@ export default function Header() {
     <header className="relative bg-transparent py-4 z-100">
       <div className="max-w-300 mx-auto px-8 flex justify-between items-center flex-col md:flex-row gap-1">
         <div className="font-[orbitron] text-2xl font-black bg-linear-45 from-(--neon-blue) to-(--neon-purple) bg-clip-text text-transparent">
-          <Link href="/public">GDQuiz</Link>
+          <Link href="/">GDQuiz</Link>
         </div>
         <div className="flex items-center gap-2">
           <span className="opacity-70 mr-1">Language:</span>

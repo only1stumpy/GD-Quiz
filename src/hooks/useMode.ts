@@ -4,6 +4,8 @@ import { nanoid } from "nanoid";
 import useQuizStore, { useAllLevelsStore } from "@/store/quizStore"
 import { LevelData } from "@/types/level";
 import {API} from "@/lib/api";
+import { createAttemptId, markLocalQuizStart, trackQuizEvent } from "@/lib/quiz-events";
+import { DEFAULT_CUSTOM_LEVEL_COUNT } from "@/types/difficulty";
 import {shuffle} from "@/functions/shuffle";
 import {useNotify} from "@/hooks/useNotify";
 
@@ -12,7 +14,7 @@ export function useMode() {
     const notify = useNotify();
 
     const router = useRouter();
-    const [count, setCount] = useState(10);
+    const [count, setCount] = useState<number>(DEFAULT_CUSTOM_LEVEL_COUNT);
     const [low, setLow] = useState(1);
     const [high, setHigh] = useState(1390);
     const [pos, setPos] = useState(0);
@@ -93,6 +95,7 @@ export function useMode() {
 
             useQuizStore.getState().setDifficulty("custom",{lvlNum: count, rangeStart: low, rangeEnd: high});
             const seed = await createSeedWithRetry(useQuizStore.getState().selectedLevels);
+            markLocalQuizStart(mode, seed);
             router.push(`/quiz/${mode}/${seed}`);
         } finally {
             setIsCreatingSeed(false);
@@ -108,6 +111,7 @@ export function useMode() {
                 notify.error("few", "You must select at least 3 levels");
             } else {
                 const seed = await createSeedWithRetry(shuffle(selectedLevels));
+                markLocalQuizStart(mode, seed);
                 router.push(`/quiz/${mode}/${seed}`);
             }
         } finally {
@@ -129,9 +133,10 @@ export function useMode() {
             } else {
                 const seed = await createSeed();
                 const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://gd-quiz.vercel.app';
-                navigator.clipboard.writeText(
+                await navigator.clipboard.writeText(
                     `${baseUrl}/quiz/friend/${seed}`
                 );
+                trackQuizEvent("share_clicked", mode, createAttemptId(), { levelCount: selectedLevels.length });
                 notify.success("copy");
             }
         } finally {

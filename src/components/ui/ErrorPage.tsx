@@ -8,9 +8,9 @@ type Props = {
 
 export function ErrorPage(props: Props) {
     return (
-        <div className="min-h-screen max-w-3xl mx-auto px-4 py-12 text-white relative animate-[slideUp_1s_ease-out_0.5s_both] flex justify-center items-center flex-col gap-4">
+        <div className="min-h-screen max-w-3xl mx-auto px-4 py-12 text-white relative flex justify-center items-center flex-col gap-4">
             <div className="text-red-500 text-center mb-4">
-                <h1 className="text-5xl text-center mb-4 font-[Russo_One] animate-[slideUp_1s_ease-out_0.5s_both]">
+                <h1 className="text-5xl text-center mb-4 font-[Russo_One]">
                     {props.locale("mode.error")}
                     <ExternalLink href="https://discord.gg/H4EU4KvSkR">
                         {props.locale("main.discord")}

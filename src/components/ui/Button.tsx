@@ -39,7 +39,7 @@ export function Button(props: Props){
 
     return (
         <button
-            className={`bg-linear-45 shadow-[0_0_30px_rgba(0,255,255,0.3)] border-0 text-white text-xl font-bold rounded-[50px] cursor-pointer transition duration-300 ease-linear no-underline inline-block animate-[slideUp_1s_ease-out_1.5s_both] relative overflow-hidden hover:-translate-y-1.5 hover:shadow-[0_20px_40px_rgba(0,255,255,0.5)] before:content-[''] before:absolute before:top-0 before:-left-full before:w-full before:h-full before:bg-linear-to-r  before:from-transparent before:via-white/20 before:to-transparent before:transition-all before:duration-700 hover:before:left-full ${btnClass}`}
+            className={`bg-linear-45 shadow-[0_0_30px_rgba(0,255,255,0.3)] border-0 text-white text-xl font-bold rounded-[50px] cursor-pointer transition duration-300 ease-linear no-underline inline-block relative overflow-hidden hover:-translate-y-1.5 hover:shadow-[0_20px_40px_rgba(0,255,255,0.5)] before:content-[''] before:absolute before:top-0 before:-left-full before:w-full before:h-full before:bg-linear-to-r  before:from-transparent before:via-white/20 before:to-transparent before:transition-all before:duration-700 hover:before:left-full ${btnClass}`}
             onClick={props.onClick}>
             {props.textContent}
         </button>

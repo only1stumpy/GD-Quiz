@@ -2,7 +2,7 @@ import {create} from "zustand";
 import {LevelData} from "@/types/level";
 import {createJSONStorage, persist} from "zustand/middleware";
 import {shuffle} from "@/functions/shuffle";
-import {Difficulty} from "@/types/difficulty";
+import { Difficulty, DEFAULT_CUSTOM_LEVEL_COUNT, FIXED_LEVEL_COUNTS } from "@/types/difficulty";
 
 
 // Типы и интерфейсы
@@ -53,26 +53,18 @@ const useQuizStore = create<QuizState>((set) => ({
     const {lvlNum, rangeStart, rangeEnd, randomStart} = options ?? {};
     const allLevels = useAllLevelsStore.getState().allLevels;
     let levels: LevelData[] = allLevels;
-    let MAX_LEVELS = 10;
+    const levelCount = difficulty === "custom" ? (lvlNum || DEFAULT_CUSTOM_LEVEL_COUNT) : FIXED_LEVEL_COUNTS[difficulty];
     switch (difficulty){
-      case "easy": {
-        MAX_LEVELS = 5;
-        break;
-      }
-      case "normal": {
-        break;
-      }
       case "hard": {
         levels = rangeFilter(allLevels, { randomStart });
         break;
       }
       case "custom": {
-        MAX_LEVELS = lvlNum || 10;
         levels = rangeFilter(allLevels, {rangeStart, rangeEnd});
         break;
       }
     }
-    set({ selectedLevels: shuffle(levels).slice(0, MAX_LEVELS) });
+    set({ selectedLevels: shuffle(levels).slice(0, levelCount) });
   },
 
 }));

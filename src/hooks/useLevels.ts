@@ -4,6 +4,7 @@ import { nanoid } from "nanoid";
 import { useRouter } from "next/navigation";
 import {Difficulty} from "@/types/difficulty";
 import {API} from "@/lib/api";
+import { markLocalQuizStart } from "@/lib/quiz-events";
 import {useNotify} from "@/hooks/useNotify";
 
 
@@ -72,6 +73,7 @@ export function useLevels(setIsLoading: (value: (((prevState: boolean) => boolea
                 }
             }
 
+            markLocalQuizStart(mode, seed);
             router.push(`/quiz/${mode}/${seed}`);
         } catch (err: unknown) {
             if (err instanceof Error) {

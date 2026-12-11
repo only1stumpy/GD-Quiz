@@ -14,13 +14,23 @@ const redis = new Redis({
 });
 
 // Rate limiters for different endpoints
+const rateLimitNamespace = process.env.VERCEL_ENV === "preview"
+  ? "@upstash/ratelimit:preview"
+  : "@upstash/ratelimit";
+
 export const rateLimiters = {
+  // Quiz telemetry is non-critical; keep invalid or automated traffic out of Postgres.
+  events: new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(60, "1 m"),
+    prefix: `${rateLimitNamespace}:events`,
+  }),
   // POST /api/seed - 10 requests per minute per IP
   seedCreate: new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(10, "1 m"),
     analytics: true,
-    prefix: "@upstash/ratelimit:seed-create",
+    prefix: `${rateLimitNamespace}:seed-create`,
   }),
 
   // GET /api/seed/get - 30 requests per minute per IP
@@ -28,7 +38,7 @@ export const rateLimiters = {
     redis,
     limiter: Ratelimit.slidingWindow(30, "1 m"),
     analytics: true,
-    prefix: "@upstash/ratelimit:seed-get",
+    prefix: `${rateLimitNamespace}:seed-get`,
   }),
 
   // GET /api/levels - 20 requests per minute per IP
@@ -36,7 +46,7 @@ export const rateLimiters = {
     redis,
     limiter: Ratelimit.slidingWindow(20, "1 m"),
     analytics: true,
-    prefix: "@upstash/ratelimit:levels",
+    prefix: `${rateLimitNamespace}:levels`,
   }),
 };
 
@@ -56,7 +66,8 @@ export function getClientIp(req: NextRequest): string {
  */
 export async function applyRateLimit(
   req: NextRequest,
-  limiter: Ratelimit
+  limiter: Ratelimit,
+  failClosed = false,
 ): Promise<NextResponse | null> {
   const ip = getClientIp(req);
 
@@ -84,6 +95,7 @@ export async function applyRateLimit(
     // Rate limit passed - return null to indicate success
     return null;
   } catch (error) {
+    if (failClosed) return new NextResponse(null, { status: 503 });
     // If rate limiting fails (e.g., Redis is down), log error but allow request
     // This prevents rate limiting from becoming a single point of failure
     console.error("Rate limiting error:", error);
