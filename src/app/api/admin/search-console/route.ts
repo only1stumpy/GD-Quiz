@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_COOKIE, applyAdminHeaders, hasAdminSession, verifyAdminForm } from "@/lib/admin-auth";
 import { redis } from "@/lib/ratelimit";
-import { makeGscFlow, gscOAuthConfig, GSC_ORIGIN, GSC_FLOW_COOKIE, GSC_FLOW_TTL } from "@/lib/search-console-oauth";
+import { makeGscFlow, stageProductionGscGrant, gscOAuthConfig, GSC_ORIGIN, GSC_FLOW_COOKIE, GSC_FLOW_TTL } from "@/lib/search-console-oauth";
 import { syncSearchConsole } from "@/lib/search-console";
 
 export const maxDuration = 60;
@@ -18,8 +18,11 @@ export async function POST(request: NextRequest) {
     const session = request.cookies.get(ADMIN_COOKIE)?.value;
     if (!form || !session || !verifyAdminForm(request, form.get("csrf")) || !(await hasAdminSession(session))) return back("session");
     try {
+        if (form.get("action") === "transfer") {
+            return back(await stageProductionGscGrant() ? "transferred" : "failed");
+        }
         if (form.get("action") === "sync") {
-            if (!(await redis.set("gdquiz:gsc:stage-1-preview:v1:sync", 1, { nx: true, ex: 60 }))) return back("busy");
+            if (!(await redis.set("gdquiz:gsc:" + (process.env.VERCEL_ENV === "production" ? "production" : "stage-1-preview") + ":v1:sync", 1, { nx: true, ex: 60 }))) return back("busy");
             const result = await syncSearchConsole();
             return back(result.state === "updated" ? "updated" : result.state === "no_final_rows" ? "empty" : "failed");
         }
