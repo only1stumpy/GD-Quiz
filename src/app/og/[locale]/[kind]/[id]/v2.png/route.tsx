@@ -1,4 +1,5 @@
 import { getTranslations, getFormatter } from "next-intl/server";
+import { quizSubtitle } from "@/i18n/og-copy";
 import { isAppLocale } from "@/i18n/locales";
 import { isTheme } from "@/lib/themes";
 import { renderOgCard, type Card } from "@/lib/og-card";
@@ -7,7 +8,7 @@ import { challengeExamples, isShareMode, seedPattern, shareIdPattern } from "@/l
 import { FIXED_LEVEL_COUNTS } from "@/types/difficulty";
 
 const publicKinds = ["home", "quiz", "privacy", "mode-custom", "mode-friend", "play", "result", "palette"];
-const demo = ["Grief", "The Golden", "Acu"].map(text => ({ text }));
+const abstractSort = [{}, {}, {}];
 
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string; kind: string; id: string }> }) {
     const { locale, kind, id } = await params;
@@ -19,8 +20,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
     }
     const t = await getTranslations({ locale });
     const f = await getFormatter({ locale });
-    const list = t("main.globalList");
-    const launch = t("home.button");
     const challenge = t("results.playThisSeed");
     const countLabel = (count: number) => `${t("quizPage.lvlNum")}: ${f.number(count)}`;
     const modeRows = (["easy", "normal", "hard"] as const).map(name => ({
@@ -32,39 +31,35 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
     if (isResult) {
         const result = await getPublicResult(id).catch(() => undefined);
         if (!result) {
-            card = { kicker: list, title: t("results.title"), body: t("results.unavailable"), action: launch, rows: modeRows };
+            card = { title: t("results.unavailable") };
             ttl = result === undefined ? 0 : 30;
         } else {
             card = {
-                theme: result.theme, kicker: t("results.title"), title: t(`quizPage.${result.mode}Button`),
+                theme: result.theme, title: t(`quizPage.${result.mode}Button`), numbered: true,
                 score: `${f.number(result.score)} / ${f.number(result.rows.length)}`, action: challenge,
                 rows: result.rows.slice(0, 3).map((row, index) => ({ text: row.name, correct: row.rank === index + 1 })),
-                status: t("results.cardYour"),
             };
             ttl = expiresIn(result.expiresAt);
         }
     } else if (isRound) {
         const round = await findChallenge(mode, id).catch(() => undefined);
         card = round ? {
-            kicker: list, title: t(`quizPage.${mode}Button`), body: countLabel(round.levels.length), action: challenge, unranked: true,
+            title: t(`quizPage.${mode}Button`), detail: countLabel(round.levels.length), action: challenge,
             rows: challengeExamples(round.levels).map(text => ({ text })),
-        } : { kicker: list, title: t("seo.play.title"), action: launch, rows: modeRows };
+        } : { title: t("quizPage.title"), rows: modeRows };
         ttl = round ? expiresIn(round.expiresAt) : round === undefined ? 0 : 30;
     } else if (kind === "quiz") {
-        card = { kicker: list, title: t("quizPage.title"), body: t("quizPage.hardRange"), action: launch, rows: modeRows };
+        card = { title: t("quizPage.title"), rows: modeRows };
     } else if (kind === "mode-custom") {
-        card = { kicker: list, title: t("mode.titleCustom"), action: t("mode.playButton"), status: t("mode.range"),
-            rows: [{ text: t("mode.rangeFrom") }, { text: t("mode.rangeTo") }, { text: t("quizPage.lvlNum") }] };
+        card = { title: t("mode.titleCustom"), rows: abstractSort };
     } else if (kind === "mode-friend") {
-        card = { kicker: list, title: t("mode.titleFriend"), body: t("quizPage.friendDesc"), action: t("mode.copyButton"), rows: demo };
+        card = { title: t("mode.titleFriend"), rows: abstractSort };
     } else if (kind === "privacy") {
-        const topics = locale === "ru" ? ["Данные", "Статистика", "Публичные ссылки"] : ["Data", "Analytics", "Public links"];
-        card = { kicker: "GDQuiz", title: t("main.privacy"), body: t("seo.privacy.description"), status: "GDQUIZ.COM", unranked: true,
-            rows: topics.map(text => ({ text })) };
+        card = { title: t("main.privacy") };
     } else if (kind === "result" || kind === "play") {
-        card = { kicker: list, title: t(`seo.${kind}.title`), action: launch, rows: modeRows };
+        card = { title: t(kind === "result" ? "results.title" : "quizPage.title"), rows: abstractSort };
     } else {
-        card = { theme: isTheme(id) ? id : "lime", kicker: list, title: "Geometry Dash", body: t("home.ultimate"), action: launch, rows: demo, unranked: true };
+        card = { theme: isTheme(id) ? id : "lime", title: quizSubtitle[locale], brandHero: true, rows: abstractSort };
     }
     return renderOgCard(card, ttl);
 }
