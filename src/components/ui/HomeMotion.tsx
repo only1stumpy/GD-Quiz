@@ -4,17 +4,15 @@ import {
     useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject,
 } from "react";
 
-const levels = [
-    { name: "Grief", mark: "G", tint: "violet" },
-    { name: "The Golden", mark: "T", tint: "gold" },
-    { name: "Acu", mark: "A", tint: "aqua" },
-] as const;
+type TopDemon = { id: number; placement: number; name: string };
+
+const rankTints = ["violet", "gold", "aqua"] as const;
 const ranked = [0, 1, 2];
 const shuffled = [2, 1, 0];
 const demoSwaps = [[1, 2, 0], [1, 0, 2], ranked];
 const swapDuration = 620;
 const cardStagger = 34;
-const swapInterval = swapDuration + (levels.length - 1) * cardStagger + 80;
+const swapInterval = swapDuration + (ranked.length - 1) * cardStagger + 80;
 
 // Schedule each beat from the previous one so a backgrounded tab cannot batch all swaps.
 function playRankingDemo(
@@ -64,6 +62,8 @@ function resetTilt(ref: RefObject<HTMLDivElement | null>) {
 }
 
 export function HomeMotion({ replayLabel }: { replayLabel: string }) {
+    const [levels, setLevels] = useState<TopDemon[] | null>(null);
+    const hasLevels = levels !== null;
     const [order, setOrder] = useState(shuffled);
     const [isRanked, setIsRanked] = useState(false);
     const [effectsKey, setEffectsKey] = useState(0);
@@ -76,6 +76,23 @@ export function HomeMotion({ replayLabel }: { replayLabel: string }) {
     const frame = useRef<number>(0);
     const hasMotion = useRef(false);
     const canTilt = useRef(false);
+    const observer = useRef<IntersectionObserver | null>(null);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        const loadTop = async () => {
+            try {
+                const response = await fetch("/api/demonlist/top", { signal: controller.signal });
+                if (!response.ok) return;
+                const { levels: top } = await response.json() as { levels: TopDemon[] };
+                if (!controller.signal.aborted && top.length === ranked.length) setLevels(top);
+            } catch {
+                // An upstream error must not block the quiz or invent a ranking.
+            }
+        };
+        void loadTop();
+        return () => controller.abort();
+    }, []);
 
     useLayoutEffect(() => {
         const tiles = Array.from(list.current?.querySelectorAll<HTMLElement>("[data-rank-card]") ?? []);
@@ -98,9 +115,10 @@ export function HomeMotion({ replayLabel }: { replayLabel: string }) {
             }
         }
         positions.current = nextPositions;
-    }, [order]);
+    }, [order, levels]);
 
     useEffect(() => {
+        if (!hasLevels) return;
         const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
         const fine = window.matchMedia("(min-width: 48rem) and (hover: hover) and (pointer: fine)");
         const apply = () => {
@@ -108,6 +126,8 @@ export function HomeMotion({ replayLabel }: { replayLabel: string }) {
             hasMotion.current = motion.matches;
             if (!canTilt.current) resetTilt(deck);
             if (!hasMotion.current) {
+                observer.current?.disconnect();
+                observer.current = null;
                 window.clearTimeout(timer.current);
                 moves.current.forEach((move) => move.cancel());
                 setOrder(ranked);
@@ -117,21 +137,36 @@ export function HomeMotion({ replayLabel }: { replayLabel: string }) {
         apply();
         motion.addEventListener?.("change", apply);
         fine.addEventListener?.("change", apply);
-        if (hasMotion.current) {
-            playRankingDemo(timer, setOrder, () => setIsRanked(true));
+        if (hasMotion.current && stage.current) {
+            const start = () => playRankingDemo(timer, setOrder, () => setIsRanked(true));
+            if ("IntersectionObserver" in window) {
+                observer.current = new IntersectionObserver((entries) => {
+                    if (!observer.current || !entries.some((entry) => entry.isIntersecting)) return;
+                    observer.current.disconnect();
+                    observer.current = null;
+                    start();
+                }, { threshold: 0.25 });
+                observer.current.observe(stage.current);
+            } else {
+                start();
+            }
         }
         return () => {
+            observer.current?.disconnect();
+            observer.current = null;
             motion.removeEventListener?.("change", apply);
             fine.removeEventListener?.("change", apply);
             window.clearTimeout(timer.current);
             cancelAnimationFrame(frame.current);
             moves.current.forEach((animation) => animation.cancel());
         };
-    }, []);
+    }, [hasLevels]);
 
     function replay() {
+        if (!hasLevels || !hasMotion.current) return;
+        observer.current?.disconnect();
+        observer.current = null;
         window.clearTimeout(timer.current);
-        if (!hasMotion.current) return;
         moves.current.forEach((move) => move.cancel());
         positions.current.clear();
         setOrder(shuffled);
@@ -175,19 +210,23 @@ export function HomeMotion({ replayLabel }: { replayLabel: string }) {
             <div className="hero-deck-tilt" ref={deck}>
                 <div className="glass-display">
                     <div className="glass-display-top" aria-hidden="true">
-                        <span>GDQuiz / Demonlist</span>
+                        <span>Global Demonlist / Top 3</span>
                         <span className="glass-display-dots"><i /><i /><i /></span>
                     </div>
                     <div className="hero-deck-glare" aria-hidden="true" />
                     <div className="hero-deck-sweep" key={`sweep-${effectsKey}`} aria-hidden="true" />
+                    {levels && <ol className="sr-only" aria-label="Global Demonlist Top 3">
+                        {levels.map(({id, name}) => <li key={id}>{name}</li>)}
+                    </ol>}
                     <ol className="glass-demo-list" ref={list} aria-hidden="true" data-ranked={isRanked}>
                         {order.map((key, rank) => {
-                            const level = levels[key];
+                            const level = levels?.[key];
+                            const id = level?.id ?? -(key + 1);
                             return (
-                                <li key={level.name} data-rank-card={level.name} data-rank-tint={level.tint}>
+                                <li key={id} data-rank-card={id} data-rank-tint={rankTints[key]}>
                                     <span className="demo-rank">0{rank + 1}</span>
-                                    <span className="demo-icon">{level.mark}</span>
-                                    <strong>{level.name}</strong>
+                                    <span className="demo-icon">{level ? Array.from(level.name)[0].toUpperCase() : "·"}</span>
+                                    <strong className="min-w-0 truncate" title={level?.name}>{level?.name ?? "—"}</strong>
                                     <span className="demo-grip">
                                         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                                             {isRanked
@@ -200,7 +239,7 @@ export function HomeMotion({ replayLabel }: { replayLabel: string }) {
                         })}
                     </ol>
                     <div className="hero-deck-controls">
-                        <button type="button" className="hero-replay" onClick={replay} aria-label={replayLabel} title={replayLabel}>
+                        <button type="button" className="hero-replay" onClick={replay} disabled={!hasLevels} aria-label={replayLabel} title={replayLabel}>
                             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                                 <path d="M2.5 7a5.5 5.5 0 1 1 1.25 4.5M2.5 3v4.25h4.25" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>
