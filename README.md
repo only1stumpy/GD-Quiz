@@ -2,7 +2,7 @@
 
 > Интерактивный квиз для фанатов Geometry Dash — ранжируй сложнейшие уровни через drag-and-drop и сравнивай свой результат с официальным Demon List.
 
-**[▶ Играть на gdquiz.com](https://gdquiz.com)** · [GitHub](https://github.com/only1stumpy/gd-quiz)
+**[▶ Играть на gdquiz.com](https://gdquiz.com)** · [GitHub](https://github.com/only1stumpy/gd-quiz) · [Что нового](CHANGELOG.md)
 
 ---
 
