@@ -20,7 +20,6 @@ export default function Home() {
             <Analytics />
             <section className="hero-layout" aria-labelledby="home-title">
                 <div className="hero-copy">
-                    <p className="hero-kicker">{locale("main.globalList")}</p>
                     <h1 id="home-title" className="site-home-title">GDQuiz</h1>
                     <p className="hero-lead">{locale("home.desc")}</p>
                     <div className="hero-actions">
