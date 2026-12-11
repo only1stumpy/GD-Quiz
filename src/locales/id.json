@@ -29,6 +29,7 @@
     "close": "Tutup petunjuk"
   },
   "home": {
+    "replayMotion": "Putar ulang demo peringkat",
     "desc": "Seberapa baik kamu mengenal Geometry Dash? Urutkan demon dari tersulit ke termudah, lalu bandingkan dengan Global Demonlist.",
     "button": "Mulai tantangan",
     "hardest": "Level tersulit",

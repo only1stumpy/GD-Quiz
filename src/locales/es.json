@@ -29,6 +29,7 @@
     "close": "Cerrar instrucciones"
   },
   "home": {
+    "replayMotion": "Repetir la demostración de clasificación",
     "desc": "¿Cuánto sabes de Geometry Dash? Ordena los demonios de más difícil a más fácil y compara tu clasificación con la Global Demonlist.",
     "button": "Empezar el reto",
     "hardest": "Niveles más difíciles",

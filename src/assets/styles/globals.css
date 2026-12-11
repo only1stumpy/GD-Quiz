@@ -330,19 +330,52 @@ body {
 /* Keep the public backdrop at y=0 even when the header has its own top margin. */
 body.site-body { display:flow-root; }
 
-/* Home motion is decorative: every heading, label and control is visible on the first paint. */
-.hero-light-trail {
-  position:absolute; inset:10% 12%; z-index:-1; pointer-events:none; border-radius:43%;
-  background:conic-gradient(from 190deg,#c39cff00 6%,#c39cff78 21%,#baf4ff00 39%,#5ddaff76 72%,#5ddaff00 89%);
-  transform:rotate(-18deg);
-  opacity:.65;
+/* Home animation has no hidden initial content or persistent decorative loop. */
+.hero-deck-atmosphere { position:absolute; inset:1% 0; z-index:-1; pointer-events:none; }
+.hero-orbit { position:absolute; display:block; inset:13% 3%; border-radius:50%; }
+.hero-orbit--outer {
+  border:1px solid #a8c0ff45;
+  box-shadow:inset 0 7px 0 -6px #c3bcff,0 -8px 0 -7px #a2e8ff;
+  transform:rotate(-19deg);
 }
-.glass-display { position:relative; isolation:isolate; overflow:hidden; }
-.glass-display::after {
-  content:""; position:absolute; inset:-20%; pointer-events:none; z-index:-1;
-  background:linear-gradient(112deg,transparent 37%,#b6caff24 46%,#e6faff7b 49%,#ffffff99 50%,#b8eaff40 53%,transparent 62%);
-  opacity:.28; transform:translateX(-24%);
+.hero-orbit--inner {
+  inset:17% 1%;
+  border:1px solid #bea2ff33;
+  box-shadow:inset 0 -7px 0 -6px #9cefff;
+  transform:rotate(16deg);
 }
+.hero-orbit-hit {
+  position:absolute; inset:25% 9%; border-radius:50%;
+  background:radial-gradient(ellipse,#d9bbff66,transparent 69%);
+  opacity:0;
+}
+.hero-deck-tilt { --rx:0deg; --ry:0deg; transform:perspective(850px) rotateX(var(--rx)) rotateY(var(--ry)); }
+.hero-showcase .glass-display { position:relative; isolation:isolate; overflow:hidden; }
+.hero-deck-glare,.hero-deck-sweep { position:absolute; inset:0; pointer-events:none; z-index:-1; }
+.hero-deck-glare {
+  background:radial-gradient(ellipse at 50% 45%,#e8dcff85,transparent 65%);
+  opacity:.22;
+  transform:translate3d(var(--glare-x,0%),var(--glare-y,0%),0) scale(1.24);
+}
+.hero-deck-sweep {
+  inset:-38% -45%;
+  background:linear-gradient(110deg,transparent 38%,#c8d1ff15 46%,#fff8 50%,#a6f4ff2b 53%,transparent 61%);
+  opacity:0;
+  transform:translate3d(-68%,0,0);
+}
+.glass-demo-list { position:relative; }
+.glass-demo-list li { position:relative; }
+.glass-demo-list [data-rank-tint="violet"] .demo-icon { --tint:#ecdaff; }
+.glass-demo-list [data-rank-tint="gold"] .demo-icon { --tint:#ffedc5; }
+.glass-demo-list [data-rank-tint="aqua"] .demo-icon { --tint:#c8f6ff; }
+.glass-demo-list[data-ranked="true"] .demo-grip { color:#b7faff; }
+.hero-deck-controls { display:flex; margin-block-start:.49rem; justify-content:flex-end; }
+.hero-replay {
+  display:grid; place-items:center; min-width:2.75rem; min-height:2.75rem; padding:.3rem;
+  cursor:pointer; color:#e3eaff; border:1px solid transparent; border-radius:.7rem;
+}
+.hero-replay:hover,.hero-replay:focus-visible { background:#d3dcff16; border-color:#c5d8ff73; }
+.hero-replay:focus-visible { outline:2px solid #b9ecff; outline-offset:1px; }
 .hero-actions .ui-button { position:relative; isolation:isolate; overflow:hidden; }
 .hero-actions .ui-button::after {
   content:""; position:absolute; z-index:-1; inset:-33%; pointer-events:none;
@@ -350,49 +383,63 @@ body.site-body { display:flow-root; }
   transform:translateX(-85%); opacity:.76;
 }
 .hero-cta-arrow { display:inline-block; }
-.glass-demo-list li { position:relative; }
-.glass-demo-list li::before {
-  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-  background:linear-gradient(105deg,#d2f0ff2b,transparent 55%);
-  opacity:0;
-}
 .feature-grid>* { min-width:0; }
-@keyframes gd-home-in { from { transform:translateY(8px); } to { transform:translateY(0); } }
-@keyframes gd-deck-trail {
-  0%,100% { transform:rotate(-18deg) translate(-.15rem,.35rem) scale(.96); opacity:.44; }
-  50% { transform:rotate(9deg) translate(.45rem,-.38rem) scale(1.05); opacity:.84; }
+@keyframes gd-home-copy-in {
+  from { transform:translate3d(0,14px,0); opacity:.88; }
+  to { transform:translate3d(0,0,0); opacity:1; }
 }
-@keyframes gd-deck-glint {
-  0%,25% { transform:translateX(-82%); opacity:.18; }
-  50% { opacity:.66; }
-  73%,100% { transform:translateX(84%); opacity:.08; }
+@keyframes gd-orbit-out {
+  0% { transform:rotate(-45deg) scale(.74); opacity:.1; }
+  54% { opacity:1; }
+  100% { transform:rotate(-19deg) scale(1); opacity:1; }
 }
-@keyframes gd-rank-land {
-  0% { transform:translateX(12px); }
-  65% { transform:translateX(-2px); }
-  100% { transform:translateX(0); }
+@keyframes gd-orbit-in {
+  0% { transform:rotate(42deg) scale(1.14); opacity:.15; }
+  58% { opacity:.88; }
+  100% { transform:rotate(16deg) scale(1); opacity:1; }
+}
+@keyframes gd-orbit-hit {
+  0%, 28% { transform:scale(.65); opacity:0; }
+  45% { opacity:.87; }
+  100% { transform:scale(1.38); opacity:0; }
+}
+@keyframes gd-rank-sweep {
+  0% { transform:translate3d(-68%,0,0); opacity:0; }
+  21% { opacity:.72; }
+  100% { transform:translate3d(76%,0,0); opacity:0; }
+}
+@keyframes gd-home-reveal {
+  from { opacity:.66; transform:translate3d(0,18px,0); }
+  to { opacity:1; transform:translate3d(0,0,0); }
 }
 @keyframes gd-cta-flare { from { transform:translateX(-85%); } to { transform:translateX(85%); } }
-@media(prefers-reduced-motion:no-preference) {
-  .hero-copy { animation:gd-home-in 430ms cubic-bezier(.18,.85,.25,1) both; }
-  .glass-display::after { animation:gd-deck-glint 2.6s cubic-bezier(.27,.63,.28,.99) .25s both; }
-  .glass-demo-list li { animation:gd-rank-land 540ms cubic-bezier(.22,.77,.36,1) both; transition:border-color 155ms ease, translate 180ms ease; }
-  .glass-demo-list li:nth-child(2) { animation-delay:70ms; }
-  .glass-demo-list li:nth-child(3) { animation-delay:140ms; }
-  .glass-demo-list li::before { transition:opacity 155ms ease; }
-  .hero-cta-arrow { transition:transform 180ms cubic-bezier(.2,1,.45,1); }
+@media (prefers-reduced-motion:no-preference) {
+  .hero-copy > * { animation:gd-home-copy-in 570ms cubic-bezier(.17,.84,.28,1) both; }
+  .hero-copy > :nth-child(2) { animation-delay:36ms; }
+  .hero-copy > :nth-child(3) { animation-delay:64ms; }
+  .hero-copy > :nth-child(4) { animation-delay:88ms; }
+  .hero-orbit--outer { animation:gd-orbit-out 1.3s cubic-bezier(.17,.84,.28,1) both; }
+  .hero-orbit--inner { animation:gd-orbit-in 1.52s cubic-bezier(.17,.84,.28,1) 100ms both; }
+  .hero-orbit-hit { animation:gd-orbit-hit 1.45s ease-out 525ms both; }
+  .hero-deck-sweep { animation:gd-rank-sweep 1.34s cubic-bezier(.22,.62,.24,1) 710ms both; }
+  .hero-deck-tilt,.hero-deck-glare { transition:transform 370ms cubic-bezier(.2,.8,.37,1); }
+  .hero-deck-tilt[data-tilting],.hero-deck-tilt[data-tilting] .hero-deck-glare { transition-duration:80ms; }
+  .hero-cta-arrow { transition:transform 200ms cubic-bezier(.2,1,.45,1); }
   .hero-actions .ui-button:is(:hover,:focus-visible) .hero-cta-arrow { transform:translate(3px,-3px); }
   .hero-actions .ui-button:is(:hover,:focus-visible)::after { animation:gd-cta-flare 660ms ease-out both; }
-  @media(hover:hover) {
-    .glass-demo-list li:hover { translate:4px 0; border-color:#f2eaff9b; }
-    .glass-demo-list li:hover::before { opacity:1; }
-  }
-  @media(min-width:48rem) {
-    .hero-light-trail { animation:gd-deck-trail 7s ease-in-out infinite; }
-    .glass-display::after { animation:gd-deck-glint 5.6s ease-in-out .2s infinite; }
-  }
+  [data-home-revealed] > * { animation:gd-home-reveal 660ms cubic-bezier(.17,.84,.28,1) both; }
+  [data-home-revealed] > :nth-child(2) { animation-delay:65ms; }
+  [data-home-revealed] > :nth-child(3) { animation-delay:130ms; }
 }
-
+@media (prefers-reduced-motion:reduce) {
+  .hero-deck-controls { display:none; }
+}
+@media (max-width:47.99rem) {
+  .hero-deck-tilt { transform:none; }
+  .hero-orbit--inner { display:none; }
+  .hero-deck-glare { display:none; }
+  .hero-deck-controls { margin-block-start:.2rem; }
+}
 
 /* Optical layers: static light, clear edges, optional blur on three surfaces. */
 :root { --shell:72rem; --gutter:clamp(.85rem,2.8vw,2rem); --glass-muted:#cbd6f0; }

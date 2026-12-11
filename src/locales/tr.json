@@ -29,6 +29,7 @@
     "close": "Talimatları kapat"
   },
   "home": {
+    "replayMotion": "Sıralama gösterimini yeniden oynat",
     "desc": "Geometry Dash’i ne kadar iyi biliyorsun? Demonları en zordan en kolaya sırala ve sonucunu Global Demonlist ile karşılaştır.",
     "button": "Mücadeleyi başlat",
     "hardest": "En zor bölümler",

@@ -29,6 +29,7 @@
     "close": "Spielanleitung schließen"
   },
   "home": {
+    "replayMotion": "Rangdemo erneut abspielen",
     "desc": "Wie gut kennst du Geometry Dash? Sortiere Dämonen von schwer bis leicht und vergleiche dein Ranking mit der Global Demonlist.",
     "button": "Challenge starten",
     "hardest": "Schwierigste Level",

@@ -29,6 +29,7 @@
     "close": "Close instructions"
   },
   "home": {
+    "replayMotion": "Replay ranking demo",
     "desc": "How well do you know Geometry Dash? Rank demons from hardest to easiest, then see how your picks compare with the Global Demonlist.",
     "button": "Start Challenge",
     "hardest": "Hardest levels",
