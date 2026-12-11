@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_COOKIE, applyAdminHeaders, hasAdminSession, verifyAdminForm } from "@/lib/admin-auth";
 import { redis } from "@/lib/ratelimit";
@@ -15,7 +16,7 @@ export async function POST(request: NextRequest) {
     if (type !== "application/x-www-form-urlencoded" || !Number.isInteger(bytes) || bytes < 1 || bytes > 1024) return respond(400);
     const form = await request.formData().catch(() => null);
     const session = request.cookies.get(ADMIN_COOKIE)?.value;
-    if (!form || !session || !verifyAdminForm(request, form.get("csrf")) || !(await hasAdminSession(session))) return respond(403);
+    if (!form || !session || !verifyAdminForm(request, form.get("csrf")) || !(await hasAdminSession(session))) return back("session");
     try {
         if (form.get("action") === "sync") {
             if (!(await redis.set("gdquiz:gsc:stage-1-preview:v1:sync", 1, { nx: true, ex: 60 }))) return back("busy");
@@ -24,7 +25,17 @@ export async function POST(request: NextRequest) {
         }
         if (form.get("action") !== "connect") return respond(400);
         const flow = await makeGscFlow(session);
-        const response = applyAdminHeaders(NextResponse.redirect(flow.url, 303));
+        // Chromium applies the admin form-action policy to redirects of form submissions.
+        // Commit a same-origin document first; then navigate without widening the admin CSP.
+        const nonce = randomBytes(16).toString("base64");
+        const target = flow.url.href.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+        const html = `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Подключение Google | GDQuiz</title><main><h1>Подключение Google</h1><p>Открываем страницу согласия.</p><a id="google" href="${target}" rel="noreferrer">Продолжить в Google</a></main><script nonce="${nonce}">location.replace(document.getElementById("google").href);</script></html>`;
+        const response = applyAdminHeaders(new NextResponse(html, { headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Content-Security-Policy": `default-src 'none'; script-src 'nonce-${nonce}'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+            "Referrer-Policy": "no-referrer",
+        } }));
+        response.headers.set("Referrer-Policy", "no-referrer");
         response.cookies.set(GSC_FLOW_COOKIE, flow.binder, { httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: GSC_FLOW_TTL });
         return response;
     } catch {
