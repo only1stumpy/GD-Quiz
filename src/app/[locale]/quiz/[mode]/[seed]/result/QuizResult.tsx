@@ -14,11 +14,11 @@ const shareAction = "ui-button text-sm";
 export default function ResultPage() {
     const { locale } = useLocales();
     const format = useFormatter();
-    const { mode, seedPath, loading, receipt, result, shareUrl, goToModes } = useResults();
+    const { mode, seed, seedPath, loading, receipt, result, shareUrl, goToModes } = useResults();
     const score = result ? `${format.number(result.score)} / ${format.number(result.total)}` : "";
     const modeLabel = ["easy", "normal", "hard", "custom", "friend"].includes(mode)
         ? locale(`quizPage.${mode}Button`) : "";
-    const share = useResultShare({ shareUrl, score, modeLabel, cardTitle: locale("results.shareTitle"), mode, receipt, correctPlaces: result?.correctPlaces });
+    const share = useResultShare({ shareUrl, score, modeLabel, cardTitle: locale("results.shareTitle"), mode, seed, receipt, correctPlaces: result?.correctPlaces });
     const canSeeScore = Boolean(result && receipt);
 
     return (
@@ -43,7 +43,7 @@ export default function ResultPage() {
                         </p>
                         <p className="mb-5 text-sm text-(--chrome-muted)">{locale("results.scoreExplain")}</p>
                         <div className="flex flex-wrap justify-center gap-2">
-                            <button type="button" onClick={share.share} className={shareAction} disabled={!shareUrl}>{locale("results.shareResult")}</button>
+                            <button type="button" onClick={share.share} className={shareAction} disabled={!shareUrl || share.busy} aria-busy={share.busy} aria-describedby="public-share-note">{locale(share.busy ? "main.loading" : "results.shareResult")}</button>
                             {share.imageUrl && (
                                 <a href={share.imageUrl} download="gdquiz-result.png" className={shareAction} onClick={share.logShare}>
                                     {locale("results.downloadCard")}
@@ -53,13 +53,16 @@ export default function ResultPage() {
                                 {locale("results.copySeed")}
                             </button>
                         </div>
+                        <p id="public-share-note" className="mt-3 text-xs text-(--chrome-muted)">{locale("results.publicNote")}</p>
                         <p className="mt-2 min-h-5 text-sm text-(--chrome-muted)" role="status">
                             {share.status === "copied" ? locale("results.copiedSeed") :
+                             share.status === "result-copied" ? locale("results.resultCopied") :
+                             share.status === "publish-error" ? locale("results.publishError") :
                              share.status === "error" ? locale("results.shareFallback") : null}
                         </p>
                         {shareUrl && (
-                            <input type="url" readOnly value={shareUrl} onFocus={event => event.currentTarget.select()}
-                                   aria-label={locale("results.copySeed")}
+                            <input type="url" readOnly value={share.status === "copied" ? shareUrl : share.resultUrl ?? shareUrl} onFocus={event => event.currentTarget.select()}
+                                   aria-label={locale(share.resultUrl && share.status !== "copied" ? "results.publicLink" : "results.copySeed")}
                                    className="mx-auto block w-full max-w-lg rounded-md border border-white/15 bg-(--palette-tray) px-3 py-2 text-center text-sm text-slate-200 focus-visible:outline-2 focus-visible:outline-(--palette-accent-light)" />
                         )}
                     </section>

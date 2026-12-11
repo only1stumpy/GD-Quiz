@@ -19,6 +19,11 @@ const rateLimitNamespace = process.env.VERCEL_ENV === "preview"
   : "@upstash/ratelimit";
 
 export const rateLimiters = {
+  resultPublish: new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(10, "1 m"),
+    prefix: `${rateLimitNamespace}:result-publish`,
+  }),
   adminLogin: new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(6, "10 m"),
