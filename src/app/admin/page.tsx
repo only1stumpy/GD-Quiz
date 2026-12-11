@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, ADMIN_FORM_TOKEN_HEADER, hasAdminSession } from "@/lib/admin-auth";
 import { getAdminMetrics, isPeak } from "@/lib/admin-metrics";
 import { searchConsoleConfigured } from "@/lib/search-console";
+import { gscOAuthConfig } from "@/lib/search-console-oauth";
 
 const dates = new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 const numbers = new Intl.NumberFormat("ru-RU");
@@ -32,7 +33,7 @@ const modes: Record<string, string> = {
 const sourceLabel = (source: string) => sources[source] ?? "Другой источник";
 const modeLabel = (mode: string) => modes[mode] ?? "Другой режим";
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ gsc?: string | string[] }> }) {
     const [jar, requestHeaders] = await Promise.all([cookies(), headers()]);
     if (!(await hasAdminSession(jar.get(ADMIN_COOKIE)?.value))) redirect("/admin/login");
     const csrf = requestHeaders.get(ADMIN_FORM_TOKEN_HEADER) ?? "";
@@ -43,7 +44,19 @@ export default async function AdminPage() {
     const visits = data?.visits.reduce((sum, row) => sum + row.visits, 0) ?? 0;
     const clicks = data?.search.reduce((sum, row) => sum + row.clicks, 0) ?? 0;
     const impressions = data?.search.reduce((sum, row) => sum + row.impressions, 0) ?? 0;
-    const gscEnabled = searchConsoleConfigured();
+    const gscEnabled = await searchConsoleConfigured().catch(() => false);
+    const gscOAuthAvailable = Boolean(gscOAuthConfig());
+    const status = (await searchParams).gsc;
+    const statusMessages = new Map([
+        ["connected", "Google подключен. Нажми «Импортировать данные» для первого отчета."],
+        ["updated", "Данные Search Console обновлены."],
+        ["empty", "Google пока не вернул окончательных данных."],
+        ["busy", "Импорт уже выполняется. Попробуй через минуту."],
+        ["expired", "Сессия подключения истекла. Начни подключение заново."],
+        ["denied", "Доступ Google не предоставлен."],
+        ["failed", "Google не подключился или импорт не удался. Если доступ истек, переподключи аккаунт."],
+    ]);
+    const gscMessage = typeof status === "string" ? statusMessages.get(status) : undefined;
 
     return (
         <div className="grid gap-7">
@@ -85,7 +98,16 @@ export default async function AdminPage() {
                 </div>
                 <section className={panel}>
                     <h2 className="mb-3 text-xl font-semibold">Google Search Console</h2>
-                    {!gscEnabled && <p className="mb-4 text-amber-200">Ежедневный импорт не настроен. Добавь сервисный аккаунт с доступом на чтение Search Console в настройках проекта.</p>}
+                    {gscOAuthAvailable && <div className="mb-4 grid gap-3">
+                        {gscMessage && <p role="status" className="text-sm text-slate-300">{gscMessage}</p>}
+                        <p className="text-sm text-slate-300">GDQuiz загружает только данные gdquiz.com. Google выдает доступ только на чтение и отзывает тестовый токен через 7 дней.</p>
+                        <form action="/api/admin/search-console" method="post" className="flex flex-wrap gap-2">
+                            <input type="hidden" name="csrf" value={csrf} />
+                            <button type="submit" name="action" value="connect" className="rounded-lg border border-slate-500 px-4 py-2">{gscEnabled ? "Переподключить Google" : "Подключить Google"}</button>
+                            {gscEnabled && <button type="submit" name="action" value="sync" className="rounded-lg border border-sky-500 px-4 py-2">Импортировать данные</button>}
+                        </form>
+                    </div>}
+                    {!gscOAuthAvailable && !gscEnabled && <p className="mb-4 text-amber-200">Импорт не настроен. Добавь сервисный аккаунт с доступом на чтение Search Console в настройках проекта.</p>}
                     {gscEnabled && !data.latestSearchDay && <p className="mb-4 text-slate-300">Первый импорт пока не завершен.</p>}
                     {data.search.length > 0 && <>
                         <div className="mb-6">

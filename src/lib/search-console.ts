@@ -2,9 +2,9 @@ import "server-only";
 import { createSign } from "node:crypto";
 import { z } from "zod";
 import prisma from "@/lib/db";
+import { gscRefreshSettings, GSC_SCOPE as SCOPE } from "@/lib/search-console-oauth";
 
 const ACCESS_ENDPOINT = "https://oauth2.googleapis.com/token";
-const SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const PAGE_SIZE = 5000;
 type Dimension = "property" | "query" | "country";
 
@@ -29,8 +29,23 @@ function serviceAccount() {
     return { email, privateKey, property };
 }
 
-export function searchConsoleConfigured() {
-    return Boolean(process.env.GSC_CLIENT_EMAIL && process.env.GSC_PRIVATE_KEY && process.env.GSC_SITE_URL);
+export async function searchConsoleConfigured() {
+    return Boolean((await gscRefreshSettings()) || (process.env.GSC_CLIENT_EMAIL && process.env.GSC_PRIVATE_KEY && process.env.GSC_SITE_URL));
+}
+
+async function getUserAccessToken({clientId, clientSecret, refreshToken}: NonNullable<Awaited<ReturnType<typeof gscRefreshSettings>>>) {
+    const response = await fetch(ACCESS_ENDPOINT, {
+        method: "POST",
+        body: new URLSearchParams({
+            grant_type: "refresh_token", client_id: clientId, client_secret: clientSecret, refresh_token: refreshToken, scope: SCOPE,
+        }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error(`Google OAuth refresh failed (${response.status})`);
+    const {access_token, scope} = z.object({access_token: z.string().min(1), scope: z.string().optional()}).parse(await response.json());
+    if (scope !== undefined && scope.trim() !== SCOPE) throw new Error("Search Console OAuth must use only its read-only scope");
+    return access_token;
 }
 
 async function getAccessToken({ email, privateKey }: NonNullable<ReturnType<typeof serviceAccount>>) {
@@ -93,12 +108,13 @@ async function snapshot(
 }
 
 export async function syncSearchConsole() {
-    const settings = serviceAccount();
+    const oauth = await gscRefreshSettings();
+    const settings = oauth ?? serviceAccount();
     if (!settings) return { state: "not_configured" as const };
     const prior = await prisma.searchConsoleMetric.findFirst({ where: { dimension: "property" }, select: { day: true } });
     const startDate = daysAgo(prior ? 9 : 30);
     const endDate = daysAgo(3);
-    const token = await getAccessToken(settings);
+    const token = "refreshToken" in settings ? await getUserAccessToken(settings) : await getAccessToken(settings);
     const groups = await Promise.all((["property", "query", "country"] as const)
         .map((dimension) => snapshot(settings.property, token, dimension, startDate, endDate)));
     const includedDays = groups[0].map(({ day }) => day);
