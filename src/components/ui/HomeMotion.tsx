@@ -10,7 +10,29 @@ const levels = [
     { name: "Acu", mark: "A", tint: "aqua" },
 ] as const;
 const ranked = [0, 1, 2];
-const shuffled = [2, 0, 1];
+const shuffled = [2, 1, 0];
+const demoSwaps = [[1, 2, 0], [1, 0, 2], ranked];
+const swapDuration = 620;
+const cardStagger = 34;
+const swapInterval = swapDuration + (levels.length - 1) * cardStagger + 80;
+
+// Schedule each beat from the previous one so a backgrounded tab cannot batch all swaps.
+function playRankingDemo(
+    timer: { current: number },
+    onSwap: (order: number[]) => void,
+    onFinish: () => void,
+) {
+    let beat = 0;
+    const advance = () => {
+        if (beat === demoSwaps.length) {
+            onFinish();
+            return;
+        }
+        onSwap(demoSwaps[beat++]);
+        timer.current = window.setTimeout(advance, swapInterval);
+    };
+    timer.current = window.setTimeout(advance, 780);
+}
 
 export function useHomeReveals<T extends HTMLElement>() {
     const container = useRef<T>(null);
@@ -72,7 +94,7 @@ export function HomeMotion({ replayLabel }: { replayLabel: string }) {
                     { transform: `translate3d(0, ${delta}px, 0)`, offset: 0 },
                     { transform: `translate3d(${direction * 12}px, ${delta * 0.58}px, 0) scale(1.035)`, offset: 0.28 },
                     { transform: "translate3d(0,0,0) scale(1)", offset: 1 },
-                ], { duration: 620, delay: i * 34, easing: "cubic-bezier(.19,.72,.23,1)", fill: "backwards" }));
+                ], { duration: swapDuration, delay: i * cardStagger, easing: "cubic-bezier(.19,.72,.23,1)", fill: "backwards" }));
             }
         }
         positions.current = nextPositions;
@@ -96,10 +118,7 @@ export function HomeMotion({ replayLabel }: { replayLabel: string }) {
         motion.addEventListener?.("change", apply);
         fine.addEventListener?.("change", apply);
         if (hasMotion.current) {
-            timer.current = window.setTimeout(() => {
-                setOrder(ranked);
-                setIsRanked(true);
-            }, 870);
+            playRankingDemo(timer, setOrder, () => setIsRanked(true));
         }
         return () => {
             motion.removeEventListener?.("change", apply);
@@ -113,13 +132,12 @@ export function HomeMotion({ replayLabel }: { replayLabel: string }) {
     function replay() {
         window.clearTimeout(timer.current);
         if (!hasMotion.current) return;
+        moves.current.forEach((move) => move.cancel());
+        positions.current.clear();
         setOrder(shuffled);
         setIsRanked(false);
         setEffectsKey((key) => key + 1);
-        timer.current = window.setTimeout(() => {
-            setOrder(ranked);
-            setIsRanked(true);
-        }, 880);
+        playRankingDemo(timer, setOrder, () => setIsRanked(true));
     }
 
     function onPointerMove(event: PointerEvent<HTMLDivElement>) {
