@@ -4,6 +4,7 @@ import { useRef, type KeyboardEvent } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useLocales } from "@/hooks/useLocales";
 import LanguageSelector from "@/components/ui/LanguageSelector";
+import ThemeSelector from "@/components/ui/ThemeSelector";
 
 const modes = [
     { key: "easy", href: "/quiz?mode=easy#mode-easy" },
@@ -16,7 +17,8 @@ const modes = [
 export default function Header() {
     const { locale } = useLocales();
     const pathname = usePathname();
-    const showModeNavigation = pathname !== "/" && !pathname.startsWith("/palette/");
+    const showPalettePreview = pathname.startsWith("/palette/");
+    const showModeNavigation = pathname !== "/" && !showPalettePreview;
     const disclosure = useRef<HTMLDetailsElement>(null);
     const activeMode = modes.find(({ key }) => pathname.split("/")[2] === key);
 
@@ -72,7 +74,10 @@ export default function Header() {
                         </details>
                     </nav>
                 )}
-                <div className="site-language"><LanguageSelector /></div>
+                <div className="site-language site-preferences">
+                    {!showPalettePreview && <ThemeSelector />}
+                    <LanguageSelector />
+                </div>
             </div>
         </header>
     );

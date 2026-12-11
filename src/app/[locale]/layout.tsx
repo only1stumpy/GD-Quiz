@@ -6,6 +6,8 @@ import {isAppLocale, locales} from "@/i18n/locales";
 import VisitTracker from "@/components/VisitTracker";
 import { Inter, Orbitron, Russo_One } from "next/font/google";
 import "@/assets/styles/globals.css";
+import "@/assets/styles/themes.css";
+import {defaultTheme, initThemeScript} from "@/lib/themes";
 import "next-range-slider/dist/main.css";
 import "react-toastify/dist/ReactToastify.css";
 import BgWrapper from "@/components/ui/BgWrapper";
@@ -49,7 +51,8 @@ const MainLayout = async ({ children, params }: LayoutProps<"/[locale]">) => {
   if (!isAppLocale(locale)) notFound();
   setRequestLocale(locale);
   return (
-      <html lang={locale}>
+      <html lang={locale} data-site-theme={defaultTheme} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{__html: initThemeScript}} /></head>
       <body
           className={`${inter.variable} ${orbitron.variable} ${russo.variable} site-body antialiased`}
       >
