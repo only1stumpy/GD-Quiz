@@ -1,7 +1,7 @@
 import type { LevelChoice, LevelData } from "@/types/level";
 
 export type SeedSettings =
-  | { mode: "easy" | "normal" | "hard" }
+  | { mode: "easy" | "normal" | "hard"; list?:import("./lists").ListId }
   | { mode: "custom"; count: number; low: number; high: number }
   | { mode: "friend"; levelIds: number[] };
 

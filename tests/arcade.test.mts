@@ -1,3 +1,7 @@
+import global from "../src/lib/global-snapshot.json";
+import others from "../src/lib/other-snapshots.json";
+import {judgeDuel,pickDemon} from "../src/lib/higher-lower-rules";
+import {isFeaturedDuelDemon} from "../src/lib/duel-featured-demons";
 import {expect,test} from "bun:test";
 import {play,clues,normalize,tolerance} from "../src/lib/arcade";
 import {modes,available} from "../src/lib/lists";
@@ -16,6 +20,27 @@ test("missing values, rank direction and normalization",()=>{
  expect(normalize(" Á-c_u ")).toBe("acu");
  expect(tolerance(100,0)).toBe(15);
  expect(tolerance(100,30)).toBe(0);
+});
+test("real list weighting and Bloodlust vs Bloodbath",()=>{
+ const pool=global.rows.map(x=>({...x,placement:x.rank}));
+ const left=pool.find(x=>x.name==="Bloodlust")!,right=pool.find(x=>x.name==="Bloodbath")!;
+ expect(judgeDuel({left,right},"left").correct).toBe(true);
+ expect(judgeDuel({left:right,right:left},"right").correct).toBe(true);
+ let featured=0;
+ for(let i=0;i<2000;i++)if(isFeaturedDuelDemon(pickDemon(pool,String(i),0,[],[])!))featured++;
+ expect(featured).toBeGreaterThan(1100);
+ expect(featured).toBeLessThan(1500);
+});
+test("exact hit, inclusive tolerance and loss",()=>{
+ const b=play("roulette","challenge","key",0)!;
+ const rank=others.challenge.find(x=>x.name===b.question)!.rank;
+ for(const diff of [0,15,16]){
+    const value=rank>50?rank-diff:rank+diff;
+    const next=play("roulette","challenge","key",1,b.token,String(value))!;
+    expect(next.done).toBe(diff>15);
+    expect(next.result?.delta).toBe(diff);
+    expect(next).toEqual(play("roulette","challenge","key",1,b.token,String(value))!);
+ }
 });
 test("supported pools and bounds",()=>{
  for(const mode of modes)for(const list of ["global","ill","challenge"] as const){

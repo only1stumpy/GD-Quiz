@@ -9,4 +9,8 @@ export async function generateMetadata({params}: PageProps<"/[locale]/quiz">) {
   return pageMetadata(locale, "quiz", "/quiz");
 }
 
-export default QuizClient;
+export default async function Page({searchParams}:PageProps<"/[locale]/quiz">){
+  const {list="global"}=await searchParams;
+  if(list!=="global"&&list!=="ill"&&list!=="challenge")notFound();
+  return <QuizClient list={list}/>;
+}

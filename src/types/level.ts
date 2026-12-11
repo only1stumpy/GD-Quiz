@@ -1,4 +1,5 @@
 export type LevelData = {
+  list?: import("@/lib/lists").ListId;
   id: number;
   ingame_id: number;
   placement: number;

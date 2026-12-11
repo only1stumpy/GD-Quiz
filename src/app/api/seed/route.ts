@@ -1,3 +1,4 @@
+import {alternatePool} from "@/lib/alternate-pool";
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
@@ -12,10 +13,11 @@ import { FIXED_LEVEL_COUNTS } from "@/types/difficulty";
 export const maxDuration = 40;
 
 const position = z.number().int().positive().max(100_000);
+const list=z.enum(["global","challenge","ill"]).optional();
 const schema = z.discriminatedUnion("mode", [
-  z.strictObject({ mode: z.literal("easy") }),
-  z.strictObject({ mode: z.literal("normal") }),
-  z.strictObject({ mode: z.literal("hard") }),
+  z.strictObject({ mode: z.literal("easy"),list }),
+  z.strictObject({ mode: z.literal("normal"),list }),
+  z.strictObject({ mode: z.literal("hard"),list }),
   z.strictObject({ mode: z.literal("custom"), count: z.number().int().min(3).max(100), low: position, high: position }),
   z.strictObject({ mode: z.literal("friend"), levelIds: z.array(z.number().int().positive().max(2_147_483_647)).min(3).max(100) }),
 ]);
@@ -67,11 +69,12 @@ export async function POST(req: NextRequest) {
   if (mode === "custom" && input.low > input.high) return failure(400, "Invalid range");
   const count = mode === "custom" ? input.count : mode === "friend" ? input.levelIds.length : FIXED_LEVEL_COUNTS[mode];
   try {
-    await ensureDemonlistCatalog();
+    const external="list" in input && input.list && input.list!=="global"?alternatePool(input.list).filter(x=>x.videoId):null;
+    if(!external)await ensureDemonlistCatalog();
     const where = mode === "custom"
       ? { placement: { gte: input.low, lte: input.high } }
       : mode === "friend" ? { id: { in: input.levelIds } } : undefined;
-    const candidates = await prisma.demonlistLevel.findMany({
+    const candidates = external ?? await prisma.demonlistLevel.findMany({
       where, select: { id: true, placement: true },
     });
     if (candidates.length < count) return failure(422, "Not enough playable levels in this selection");
@@ -80,7 +83,7 @@ export async function POST(req: NextRequest) {
       const seed = randomBytes(9).toString("base64url");
       const selection = chooseSeedLevels(seed, mode, candidates, count);
       if (selection.length < count) return failure(422, "Not enough playable levels in this selection");
-      const levels = await prisma.demonlistLevel.findMany({
+      const levels = external ?? await prisma.demonlistLevel.findMany({
         where: { id: { in: selection.map(({ id }) => id) } },
         select: { id: true, placement: true, payload: true },
       });

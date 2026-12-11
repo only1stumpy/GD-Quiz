@@ -10,7 +10,7 @@ const marks: Record<Difficulty,string> = { easy:"I", normal:"II", hard:"III", cu
 type Props = {
     locale: (key: string) => string;
     difficulty: Difficulty;
-    start: (input: SeedSettings) => Promise<void>;
+    start: (input: Extract<SeedSettings,{mode:"easy"|"normal"|"hard"}>) => Promise<void>;
     disabled?: boolean;
 };
 

@@ -1,3 +1,4 @@
+import {alternatePool} from "@/lib/alternate-pool";
 import { randomBytes } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
@@ -12,7 +13,7 @@ import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
 export const maxDuration = 40;
 const limit = 6144;
 const inputSchema = z.discriminatedUnion("action", [
-    z.strictObject({action: z.literal("start")}),
+    z.strictObject({action: z.literal("start"), list:z.enum(["global","challenge","ill"]).optional()}),
     z.strictObject({action: z.literal("guess"), token: z.string().regex(tokenPattern), side: z.enum(["left", "right"])}),
 ]);
 
@@ -68,13 +69,13 @@ export async function POST(req: NextRequest) {
         const secret = process.env.CSRF_SECRET ?? "";
         const reply = (run: Run): HigherLowerRound => ({pair: publicPair(duelOrder(run.pair, run.seed, run.streak)), token: sealRun(run, secret)});
         if (input.action === "start") {
-            const pool = await getCatalog();
+            const pool = input.list && input.list!=="global"?alternatePool(input.list):await getCatalog();
             const seed = randomBytes(16).toString("hex");
             const anchor = pickDemon(pool, seed, 0, [], []);
             if (!anchor) return json({}, 503);
             const challenger = pickDemon(pool, seed, 1, [anchor.id], [anchor.placement], anchor);
             if (!challenger) return json({}, 503);
-            return json(reply({seed, pair: {anchor, challenger}, streak: 0, expires: Date.now() + RUN_DURATION,
+            return json(reply({seed, list:input.list, pair: {anchor, challenger}, streak: 0, expires: Date.now() + RUN_DURATION,
                 used: [anchor.id, challenger.id], usedRanks: [anchor.placement, challenger.placement]}));
         }
         const run = openRun(input.token, secret, Date.now());
@@ -86,7 +87,8 @@ export async function POST(req: NextRequest) {
         const streak = run.streak + Number(correct);
         const answer: HigherLowerAnswer = {correct, winner, streak, placements: {left: left.placement, right: right.placement}, next: null};
         if (correct && streak < STREAK_LIMIT) {
-            const pair = nextDuelPair(await getCatalog(), run.seed, streak + 1, run.used, run.usedRanks, result);
+            const pool=run.list && run.list!=="global"?alternatePool(run.list):await getCatalog();
+            const pair = nextDuelPair(pool, run.seed, streak + 1, run.used, run.usedRanks, result);
             if (pair) answer.next = reply({...run, streak, pair,
                 used: [...run.used, pair.challenger.id], usedRanks: [...run.usedRanks, pair.challenger.placement]});
         }

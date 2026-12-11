@@ -10,6 +10,6 @@ export type Cell = {value:string|number|null; mark:string};
 export type Board = {
     token:string; expires:number; now:number; score:number; done:boolean;
     question?:string; choices?:string[]; max?:number; tolerance?:number;
-    guesses?:{name:string;cells:Cell[]}[];
+    guesses?:{id:number;name:string;cells:Cell[]}[];
     result?:{correct:boolean;answer:string;delta?:number};
 };

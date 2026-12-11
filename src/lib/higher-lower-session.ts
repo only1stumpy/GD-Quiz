@@ -7,6 +7,7 @@ const TAG_SIZE = 16;
 export const RUN_DURATION = 45 * 60 * 1000;
 
 export type Run = {
+    list?: "global"|"challenge"|"ill";
     pair: Pair;
     seed: string;
     expires: number;

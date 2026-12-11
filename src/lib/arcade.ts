@@ -68,7 +68,7 @@ export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,a
         return {...base,token:encode(state,key),done,score:won()?9-history.length:0,
             guesses:history.map(id=>{
                 const x=rows.find(r=>String(r.id)===id)!;
-                return {name:x.name,cells:clues(x,target)};
+                return {id:x.id,name:x.name,cells:clues(x,target)};
             }),result:done?{answer:target.name,correct:won()}:undefined};
     }
     const field=mode==="verifier"?"verifier":mode==="placement"?"added":mode==="completions"?"count":"rank";

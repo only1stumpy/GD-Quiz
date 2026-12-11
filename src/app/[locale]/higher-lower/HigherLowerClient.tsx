@@ -1,5 +1,7 @@
 "use client";
 
+import type {ListId} from "@/lib/lists";
+import {ListPicker} from "@/components/ui/ListPicker";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -13,7 +15,6 @@ import type { HigherLowerAnswer, HigherLowerRound, PublicDemon, Side } from "@/l
 
 type Play = {round: HigherLowerRound; streak: number; attempt: string | null; answer?: HigherLowerAnswer; selection?: Side; incoming?: Side};
 type Failure = "network" | "expired" | "limited";
-const recordKey = "gdquiz:higher-lower:best";
 const game = "higher-lower";
 const handoff = "higher-lower-duel";
 const sides: Side[] = ["left", "right"];
@@ -51,7 +52,7 @@ function DemonCard({demon, side, rank, result, disabled, selected, entering, lea
     );
 }
 
-function getBest() {
+function getBest(recordKey:string) {
     try {
         const value = Number(localStorage.getItem(recordKey));
         return Number.isInteger(value) && value >= 0 && value <= 50 ? value : 0;
@@ -77,7 +78,8 @@ async function playRequest<T>(data: object, signal: AbortSignal): Promise<T> {
     return response.json() as Promise<T>;
 }
 
-export default function HigherLowerClient() {
+export default function HigherLowerClient({list}:{list:ListId}) {
+    const recordKey="gdquiz:higher-lower:best"+(list==="global"?"":":"+list);
     const t = useTranslations("games.higher-lower");
     const fmt = useFormatter();
     const locale = useLocale();
@@ -100,15 +102,15 @@ export default function HigherLowerClient() {
         setError(undefined);
         setBusy(true);
         try {
-            const round = await playRequest<HigherLowerRound>({action: "start"}, request.signal);
+            const round = await playRequest<HigherLowerRound>({action: "start",list}, request.signal);
             if (request.signal.aborted) return;
             const attempt = createAttemptId();
             setPlay({round, streak: 0, attempt});
             setShare(undefined);
             setPicked(undefined);
-            trackQuizEvent("game_started", game, attempt);
+            trackQuizEvent("game_started", game, attempt,{source:list});
             if (replay) {
-                trackQuizEvent("game_replayed", game, attempt);
+                trackQuizEvent("game_replayed", game, attempt,{source:list});
                 requestAnimationFrame(() => heading.current?.focus());
             }
         } catch (error) {
@@ -122,7 +124,7 @@ export default function HigherLowerClient() {
     }
 
     const onMount = useEffectEvent(() => {
-        setBest(getBest());
+        setBest(getBest(recordKey));
         initial.current ??= takeLocaleHandoff<Play>(handoff);
         if (initial.current) {
             setPlay(initial.current);
@@ -158,12 +160,12 @@ export default function HigherLowerClient() {
             const answer = await playRequest<HigherLowerAnswer>({action: "guess", side, token: play.round.token}, request.signal);
             if (request.signal.aborted) return;
             setPlay({...play, streak: answer.streak, answer, selection: side});
-            if (play.streak === 0) trackQuizEvent("game_first_answer", game, play.attempt);
+            if (play.streak === 0) trackQuizEvent("game_first_answer", game, play.attempt,{source:list});
             if (answer.streak > best) {
                 setBest(answer.streak);
-                try { localStorage.setItem(recordKey, String(Math.max(getBest(), answer.streak))); } catch { /* Storage disabled */ }
+                try { localStorage.setItem(recordKey, String(Math.max(getBest(recordKey), answer.streak))); } catch { /* Storage disabled */ }
             }
-            if (!answer.next) trackQuizEvent("game_finished", game, play.attempt, {score: answer.streak});
+            if (!answer.next) trackQuizEvent("game_finished", game, play.attempt, {score: answer.streak,source:list});
             if (!answer.next) requestAnimationFrame(() => nextButton.current?.focus());
         } catch (error) {
             if (!request.signal.aborted) setError(reason(error));
@@ -194,12 +196,12 @@ export default function HigherLowerClient() {
     async function shareResult() {
         if (!play?.answer || play.answer.next) return;
         const path = isAppLocale(locale) ? localizePath("/higher-lower", locale) : "/higher-lower";
-        const url = new URL(path, window.location.origin).href;
+        const url = new URL(path+(list==="global"?"":"?list="+list), window.location.origin).href;
         const text = t("shareText", {count: play.streak});
         if (navigator.share) {
             try {
                 await navigator.share({text, url});
-                trackQuizEvent("game_shared", game, play.attempt);
+                trackQuizEvent("game_shared", game, play.attempt,{source:list});
                 return;
             } catch (error) {
                 if (error instanceof DOMException && error.name === "AbortError") return;
@@ -209,7 +211,7 @@ export default function HigherLowerClient() {
         try {
             await navigator.clipboard.writeText(full);
             setShare({text: full, copied: true});
-            trackQuizEvent("game_shared", game, play.attempt);
+            trackQuizEvent("game_shared", game, play.attempt,{source:list});
         } catch {
             setShare({text: full, copied: false});
         }
@@ -221,6 +223,7 @@ export default function HigherLowerClient() {
     return (
         <section className="site-width mode-shell comparison-shell" aria-labelledby="compare-title">
             <Link href="/" className="comparison-back">{t("back")}</Link>
+            <ListPicker list={list} path="/higher-lower"/>
             <header className="comparison-heading">
                 <div>
                     <h1 id="compare-title" className="mode-heading">{t("title")}</h1>

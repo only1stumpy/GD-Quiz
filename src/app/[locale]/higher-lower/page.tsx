@@ -9,4 +9,8 @@ export async function generateMetadata({params}: PageProps<"/[locale]/higher-low
     return pageMetadata(locale, "higher-lower", "/higher-lower");
 }
 
-export default HigherLowerClient;
+export default async function Page({searchParams}:PageProps<"/[locale]/higher-lower">){
+    const {list="global"}=await searchParams;
+    if(list!=="global"&&list!=="ill"&&list!=="challenge")notFound();
+    return <HigherLowerClient key={list} list={list}/>;
+}

@@ -20,13 +20,13 @@ async function request<T>(params:object,signal:AbortSignal):Promise<T>{
 }
 export default function Arcade({mode,list}:Props){
     const t=useTranslations("games"),a=useTranslations("arcade");
-    return <main className="arcade">
+    return <section className="arcade">
         <Link className="comparison-back" href="/">{t("higher-lower.back")}</Link>
         <h1>{t(mode+".title")}</h1>
         <p>{t(mode+".summary")}</p>
         <ListPicker list={list} path={"/games/"+mode}/>
         {available(mode,list)?<Game key={mode+list} mode={mode} list={list}/>:<p role="status">{a("unavailable")}</p>}
-    </main>;
+    </section>;
 }
 function Game({mode,list}:Props){
     const t=useTranslations("games.higher-lower"),a=useTranslations("arcade"),title=useTranslations("games")(mode+".title");
@@ -58,7 +58,7 @@ function Game({mode,list}:Props){
                 if(replay)trackQuizEvent("game_replayed",mode,attempt.current,{source:list});
             }else attempt.current=storage.get(key+":id")||attempt.current;
             if(answer!==undefined){
-                trackQuizEvent("game_first_answer",mode,attempt.current,{source:list});
+                if(!board?.score&&!board?.guesses?.length)trackQuizEvent("game_first_answer",mode,attempt.current,{source:list});
                 if(next.done)trackQuizEvent("game_finished",mode,attempt.current,{score:next.score,source:list});
             }
             const record=Math.max(next.score,Number(storage.get(key+":best"))||0);
@@ -83,11 +83,11 @@ function Game({mode,list}:Props){
         const end=performance.now()+board.expires-board.now;
         const tick=()=>{
             const remaining=Math.ceil((end-performance.now())/1000);
-            if(remaining<=0){reset();return}
-            setClock(new Date(remaining*1000).toISOString().slice(11,19));
+            if(remaining<=0){clearInterval(timer);reset();return}
+            setClock(remaining===86400?"24:00:00":new Date(remaining*1000).toISOString().slice(11,19));
         };
-        tick();
         const timer=setInterval(tick,1000);
+        tick();
         return ()=>clearInterval(timer);
     },[board,mode]);
     useEffect(()=>{
@@ -95,7 +95,7 @@ function Game({mode,list}:Props){
         const ctrl=new AbortController();
         const timer=setTimeout(()=>{
             request<Suggestion[]>({list,mode,query:input},ctrl.signal).then(rows=>{
-                if(!ctrl.signal.aborted){setHits(rows);setIndex(0)}
+                if(!ctrl.signal.aborted){setHits(rows.filter(x=>!board.guesses?.some(g=>g.id===x.id)));setIndex(0)}
             }).catch(()=>{if(!ctrl.signal.aborted)setError("network")});
         },230);
         return ()=>{ctrl.abort();clearTimeout(timer)};
@@ -115,7 +115,7 @@ function Game({mode,list}:Props){
         {board&&<>
             <div className="arcade-stats">
                 <strong>{board.guesses?board.guesses.length+" / 8":t("streak")+" · "+board.score}</strong>
-                {mode==="daily"?<time>{clock} UTC</time>:<span>{t("best")} · {best}</span>}
+                {mode==="daily"?<time>⏳ {clock} · 00:00 UTC</time>:<span>{t("best")} · {best}</span>}
             </div>
             <h2 ref={heading} tabIndex={-1}>{board.done?(board.result?.correct?"✓":"×")+" "+title:board.question}</h2>
             <div aria-live="polite">

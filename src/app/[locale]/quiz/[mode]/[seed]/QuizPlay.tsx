@@ -53,7 +53,7 @@ export default function QuizPage() {
 
     return (
         <section className="site-width play-shell">
-            {showHowToPlay && <HowToPlay onClose={handleShowHowToPlay} num={levelCount} />}
+            {showHowToPlay && <HowToPlay list={(currentLevel??watchedLevels[0])?.list} onClose={handleShowHowToPlay} num={levelCount} />}
             {isLoading ? (
                 <QuizPending />
             ) : (
