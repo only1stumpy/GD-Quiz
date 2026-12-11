@@ -29,7 +29,7 @@ export default function ThemeFavicon() {
         icon.rel = "icon";
         icon.setAttribute("sizes", "64x64");
         icon.dataset.gdqThemeIcon = theme;
-        const defaultIcon = document.querySelector<HTMLLinkElement>('link[rel="icon"]:not([data-gdq-theme-icon])');
+        const defaultIcon = document.querySelector<HTMLLinkElement>('link[rel="icon"][href^="/favicon.ico"]:not([data-gdq-theme-icon])');
         const path = theme === "lime"
             ? (defaultIcon?.getAttribute("href") ?? "/favicon.ico")
             : themedIcons[theme];
