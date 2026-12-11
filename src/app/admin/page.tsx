@@ -1,6 +1,6 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_COOKIE, hasAdminSession } from "@/lib/admin-auth";
+import { ADMIN_COOKIE, ADMIN_FORM_TOKEN_HEADER, hasAdminSession } from "@/lib/admin-auth";
 import { getAdminMetrics, isPeak } from "@/lib/admin-metrics";
 import { searchConsoleConfigured } from "@/lib/search-console";
 
@@ -33,7 +33,9 @@ const sourceLabel = (source: string) => sources[source] ?? "Другой ист�
 const modeLabel = (mode: string) => modes[mode] ?? "Другой режим";
 
 export default async function AdminPage() {
-    if (!(await hasAdminSession((await cookies()).get(ADMIN_COOKIE)?.value))) redirect("/admin/login");
+    const [jar, requestHeaders] = await Promise.all([cookies(), headers()]);
+    if (!(await hasAdminSession(jar.get(ADMIN_COOKIE)?.value))) redirect("/admin/login");
+    const csrf = requestHeaders.get(ADMIN_FORM_TOKEN_HEADER) ?? "";
     const data = await getAdminMetrics().catch(() => {
         console.error("Admin metrics query failed");
         return null;
@@ -48,6 +50,7 @@ export default async function AdminPage() {
             <header className="flex flex-wrap items-center justify-between gap-4">
                 <div><h1 className="text-3xl font-bold">Аналитика GDQuiz</h1><p className="mt-2 text-slate-300">Игра: последние 28 дней · Поиск: последние 28 дней с окончательными данными</p></div>
                 <form action="/api/admin/session" method="post">
+                    <input type="hidden" name="csrf" value={csrf} />
                     <button type="submit" name="action" value="logout" className="rounded-lg border border-slate-500 px-4 py-2">Выйти</button>
                 </form>
             </header>

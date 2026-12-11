@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
     ADMIN_COOKIE, ADMIN_COOKIE_SECURE, ADMIN_TTL_SECONDS, adminConfigured, applyAdminHeaders,
-    createAdminSession, revokeAdminSession, verifyAdminPassword,
+    createAdminSession, revokeAdminSession, rotateAdminFormCookie, verifyAdminForm, verifyAdminPassword,
 } from "@/lib/admin-auth";
 import { rateLimiters, applyRateLimit } from "@/lib/ratelimit";
 
@@ -14,10 +14,6 @@ function failure(status: number, message: string) {
 }
 
 export async function POST(request: NextRequest) {
-    const fetchSite = request.headers.get("sec-fetch-site");
-    if (request.headers.get("origin") !== request.nextUrl.origin || (fetchSite && fetchSite !== "same-origin")) {
-        return failure(403,"Запрос отклонен.");
-    }
     if (!adminConfigured()) return failure(503,"Вход в админку пока не настроен.");
     const bytes = Number(request.headers.get("content-length"));
     if (!Number.isInteger(bytes) || bytes < 1 || bytes > 4096 ||
@@ -27,6 +23,10 @@ export async function POST(request: NextRequest) {
 
     const form = await request.formData().catch(() => null);
     if (!form) return failure(400,"Не удалось прочитать форму.");
+    // Sender metadata can be suppressed; require the matching signed, host-only cookie instead.
+    if (!verifyAdminForm(request, form.get("csrf"))) {
+        return failure(403,"Форма устарела или не открыта в этом браузере. Открой админку заново и повтори.");
+    }
     const prior = request.cookies.get(ADMIN_COOKIE)?.value;
     try {
         if (form.get("action") === "logout") {
@@ -53,6 +53,7 @@ export async function POST(request: NextRequest) {
         const token = await createAdminSession();
         const response = applyAdminHeaders(NextResponse.redirect(new URL("/admin", request.url), 303));
         response.cookies.set(ADMIN_COOKIE, token, { ...cookieOptions, maxAge: ADMIN_TTL_SECONDS });
+        rotateAdminFormCookie(response);
         return response;
     } catch {
         console.error("Admin session operation failed");

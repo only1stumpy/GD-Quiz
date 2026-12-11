@@ -6,6 +6,9 @@ import { redis } from "@/lib/ratelimit";
 export const ADMIN_COOKIE_SECURE = process.env.VERCEL === "1" || process.env.ADMIN_SECURE_COOKIES === "1";
 export const ADMIN_COOKIE = ADMIN_COOKIE_SECURE ? "__Host-gdquiz-admin" : "gdquiz-admin-local";
 export const ADMIN_TTL_SECONDS = 4 * 3600;
+export const ADMIN_FORM_TOKEN_HEADER = "x-gdquiz-admin-form-token";
+const formCookieName = ADMIN_COOKIE_SECURE ? "__Host-gdquiz-admin-form" : "gdquiz-admin-form-local";
+const FORM_TTL = ADMIN_TTL_SECONDS + 300;
 const opaqueToken = /^[a-zA-Z0-9_-]{43}$/;
 
 function passwordHash() {
@@ -27,6 +30,41 @@ export async function verifyAdminPassword(password: string) {
     const actual = await new Promise<Buffer>((resolve, reject) =>
         scrypt(password, stored.salt, stored.hash.length, options, (error, value) => error ? reject(error) : resolve(value)));
     return timingSafeEqual(actual, stored.hash);
+}
+
+function formMac(value: string) {
+    return createHmac("sha256", process.env.ADMIN_SESSION_SECRET!)
+        .update("gdquiz-admin-form:" + value).digest("base64url");
+}
+
+function mintFormToken() {
+    const expiry = Math.floor(Date.now() / 1000) + FORM_TTL;
+    const payload = `${expiry}.${randomBytes(24).toString("base64url")}`;
+    return `${payload}.${formMac(payload)}`;
+}
+
+function formTokenValid(token: string) {
+    if (!adminConfigured() || !/^\d{10}\.[A-Za-z0-9_-]{32}\.[A-Za-z0-9_-]{43}$/.test(token)) return false;
+    const [expiry, seed, mac] = token.split(".");
+    const now = Math.floor(Date.now() / 1000);
+    if (Number(expiry) <= now || Number(expiry) > now + FORM_TTL) return false;
+    return timingSafeEqual(Buffer.from(mac), Buffer.from(formMac(`${expiry}.${seed}`)));
+}
+
+function setFormCookie(response: NextResponse, token: string) {
+    response.cookies.set(formCookieName, token, { httpOnly: true, secure: ADMIN_COOKIE_SECURE,
+        sameSite: "strict", path: "/", maxAge: FORM_TTL });
+}
+
+export function rotateAdminFormCookie(response: NextResponse) {
+    setFormCookie(response, mintFormToken());
+}
+
+export function verifyAdminForm(request: NextRequest, submitted: FormDataEntryValue | null) {
+    const cookie = request.cookies.get(formCookieName)?.value;
+    if (typeof submitted !== "string" || !cookie || submitted.length !== cookie.length ||
+        !formTokenValid(cookie) || !/^[A-Za-z0-9_.-]+$/.test(submitted)) return false;
+    return timingSafeEqual(Buffer.from(cookie), Buffer.from(submitted));
 }
 
 function sessionKey(value: string) {
@@ -88,7 +126,13 @@ export async function checkAdminProxy(request: NextRequest) {
     const incoming = new Headers(request.headers);
     incoming.set("x-nonce", nonce);
     incoming.set("Content-Security-Policy", csp);
+    incoming.delete(ADMIN_FORM_TOKEN_HEADER);
+    const oldFormToken = request.cookies.get(formCookieName)?.value ?? "";
+    const refresh = adminConfigured() && !formTokenValid(oldFormToken);
+    const formToken = refresh ? mintFormToken() : oldFormToken;
+    if (formToken) incoming.set(ADMIN_FORM_TOKEN_HEADER, formToken);
     const response = NextResponse.next({ request: { headers: incoming } });
+    if (refresh) setFormCookie(response, formToken);
     response.headers.set("Content-Security-Policy", csp);
     return applyAdminHeaders(response);
 }
