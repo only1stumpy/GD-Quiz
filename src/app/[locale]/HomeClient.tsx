@@ -5,17 +5,14 @@ import { useLocales } from "@/hooks/useLocales";
 import { buttonClass } from "@/components/ui/Button";
 import { HomeCard } from "@/components/ui/HomeCard";
 import { HomeMotion, useHomeReveals } from "@/components/ui/HomeMotion";
-import { FIXED_LEVEL_COUNTS } from "@/types/difficulty";
-
-const sizes = Object.values(FIXED_LEVEL_COUNTS);
+import { locales } from "@/i18n/locales";
 
 export default function Home() {
     const { locale } = useLocales();
     const container = useHomeReveals<HTMLDivElement>();
     const stats = [
         { value:"1700+", label:locale("home.hardest") },
-        { value:`${Math.min(...sizes)}–${Math.max(...sizes)}`, label:locale("home.levels") },
-        { value:"∞", label:locale("home.att") },
+        { value:locales.length, label:locale("home.interfaceLanguages") },
     ];
 
     return (
