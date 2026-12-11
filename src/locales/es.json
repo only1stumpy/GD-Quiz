@@ -128,6 +128,34 @@
     "copy": "Enlace copiado"
   },
   "seo": {
+    "daily": {
+      "title": "Reto diario · Geometry Dash Quiz",
+      "description": "Adivina el nivel en 8 intentos. Cambia a las 00:00 UTC."
+    },
+    "gdle": {
+      "title": "GD-le · Geometry Dash Quiz",
+      "description": "Usa las flechas y encuentra el nivel en 8 intentos."
+    },
+    "roulette": {
+      "title": "Ruleta · Geometry Dash Quiz",
+      "description": "Adivina el puesto. El margen baja con cada acierto."
+    },
+    "verifier": {
+      "title": "Verificador · Geometry Dash Quiz",
+      "description": "¿Quién verificó este nivel?"
+    },
+    "retro": {
+      "title": "Retro · Geometry Dash Quiz",
+      "description": "¿Qué nivel ocupaba ese puesto del top 10 en esa fecha?"
+    },
+    "completions": {
+      "title": "Victorias · Geometry Dash Quiz",
+      "description": "¿Cuántos jugadores tienen un registro del 100%?"
+    },
+    "placement": {
+      "title": "Puesto inicial · Geometry Dash Quiz",
+      "description": "¿En qué puesto entró el nivel?"
+    },
     "home": {
       "title": "Quiz de Geometry Dash: retos de demonios | GDQuiz",
       "description": "¿Cuánto sabes de Geometry Dash? Ordena sus demonios más difíciles o juega a Más difícil o más fácil con la Global Demonlist."
@@ -153,7 +181,59 @@
       "description": "¿Qué demonio es más difícil? Compara niveles de Geometry Dash de la Global Demonlist y bate tu récord."
     }
   },
+    "arcade": {
+      "rank": "Puesto",
+      "creator": "Creador",
+      "verifier": "Verificador",
+      "version": "Versión",
+      "length": "Duración (s)",
+      "objects": "Objetos",
+      "missing": "Sin datos",
+      "search": "Nombre del nivel",
+      "guess": "Adivinar",
+      "unavailable": "No disponible en esta lista",
+      "changes": "Cambios en la lista",
+      "list": "Lista",
+      "empty": "Sin resultados",
+      "next": "Siguiente",
+      "answer": "Respuesta"
+    },
   "games": {
+    "daily": {
+      "title": "Reto diario",
+      "summary": "Adivina el nivel en 8 intentos. Cambia a las 00:00 UTC.",
+      "action": "Victorias"
+    },
+    "gdle": {
+      "title": "GD-le",
+      "summary": "Usa las flechas y encuentra el nivel en 8 intentos.",
+      "action": "Puesto inicial"
+    },
+    "roulette": {
+      "title": "Ruleta",
+      "summary": "Adivina el puesto. El margen baja con cada acierto.",
+      "action": "Puesto"
+    },
+    "verifier": {
+      "title": "Verificador",
+      "summary": "¿Quién verificó este nivel?",
+      "action": "Verificador"
+    },
+    "retro": {
+      "title": "Retro",
+      "summary": "¿Qué nivel ocupaba ese puesto del top 10 en esa fecha?",
+      "action": "Duración (s)"
+    },
+    "completions": {
+      "title": "Victorias",
+      "summary": "¿Cuántos jugadores tienen un registro del 100%?",
+      "action": "Sin datos"
+    },
+    "placement": {
+      "title": "Puesto inicial",
+      "summary": "¿En qué puesto entró el nivel?",
+      "action": "Adivinar"
+    },
     "heading": "Elige un modo",
     "intro": "¿Cuánto sabes de Geometry Dash? Juega con sus demonios más difíciles, desde Grief hasta The Golden y Acu. Elige un reto.",
     "classic": {

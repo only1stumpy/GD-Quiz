@@ -66,7 +66,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     const button = "inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-700 px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300";
     const primary = button + " border-lime-300/55 bg-lime-300/10 text-lime-200 hover:bg-lime-300/15";
     const preview = process.env.VERCEL_ENV === "preview";
-    const reports = data?.search.map((day, i) => ({
+    const reports = data?.search.map(day => ({
         day: day.day.toISOString().slice(0, 10), label: label(day.day), shortLabel: shortDates.format(day.day),
         clicks: day.clicks, impressions: day.impressions, peak: data.searchPeaks.includes(day.day.toISOString().slice(0, 10)),
         topQueries: data.peakQueries[day.day.toISOString().slice(0, 10)] ?? [],

@@ -12,13 +12,14 @@ const eventSchema = z.strictObject({
     attemptId: z.uuid(),
     mode: z.enum(["easy", "normal", "hard", "custom", "friend", "site", ...gameIds]),
     language: z.enum(["en", "ru", "es", "pt", "pl", "de", "tr", "id"]),
-    source: z.enum(["direct", "internal", "google", "bing", "youtube", "reddit", "discord", "tiktok", "other"]).optional(),
+    source: z.enum(["global","challenge","ill","direct", "internal", "google", "bing", "youtube", "reddit", "discord", "tiktok", "other"]).optional(),
     levelCount: z.number().int().min(1).max(100).optional(),
     score: z.number().int().min(0).max(100).optional(),
 }).refine((event) => {
     if (event.name === "visit") return event.mode === "site" && event.source !== undefined
         && event.levelCount === undefined && event.score === undefined;
-    if (event.source !== undefined || event.mode === "site") return false;
+    if (event.mode === "site" || (event.source !== undefined &&
+        (!event.name.startsWith("game_") || !["global","challenge","ill"].includes(event.source)))) return false;
     const isGameMode = gameIds.some((id) => id === event.mode);
     if (event.name.startsWith("game_")) {
         if (!isGameMode || event.levelCount !== undefined) return false;

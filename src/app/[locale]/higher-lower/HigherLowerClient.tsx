@@ -161,7 +161,7 @@ export default function HigherLowerClient() {
             if (play.streak === 0) trackQuizEvent("game_first_answer", game, play.attempt);
             if (answer.streak > best) {
                 setBest(answer.streak);
-                try { localStorage.setItem(recordKey, String(Math.max(getBest(), answer.streak))); } catch {}
+                try { localStorage.setItem(recordKey, String(Math.max(getBest(), answer.streak))); } catch { /* Storage disabled */ }
             }
             if (!answer.next) trackQuizEvent("game_finished", game, play.attempt, {score: answer.streak});
             if (!answer.next) requestAnimationFrame(() => nextButton.current?.focus());

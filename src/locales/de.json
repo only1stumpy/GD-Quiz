@@ -128,6 +128,34 @@
     "copy": "Link kopiert"
   },
   "seo": {
+    "daily": {
+      "title": "Tagesrätsel · Geometry Dash Quiz",
+      "description": "Errate das Level in 8 Versuchen. Wechsel um 00:00 UTC."
+    },
+    "gdle": {
+      "title": "GD-le · Geometry Dash Quiz",
+      "description": "Finde das Level mit Pfeilen in 8 Versuchen."
+    },
+    "roulette": {
+      "title": "Roulette · Geometry Dash Quiz",
+      "description": "Rate den Rang. Die Toleranz sinkt mit jedem Treffer."
+    },
+    "verifier": {
+      "title": "Verifizierer · Geometry Dash Quiz",
+      "description": "Wer hat dieses Level verifiziert?"
+    },
+    "retro": {
+      "title": "Retro · Geometry Dash Quiz",
+      "description": "Welches Level war an diesem Tag auf diesem Top-10-Platz?"
+    },
+    "completions": {
+      "title": "Sieger · Geometry Dash Quiz",
+      "description": "Wie viele Spieler haben einen 100%-Eintrag?"
+    },
+    "placement": {
+      "title": "Einstieg · Geometry Dash Quiz",
+      "description": "Auf welchem Rang stieg das Level ein?"
+    },
     "home": {
       "title": "Geometry-Dash-Quiz: Dämonen-Challenges | GDQuiz",
       "description": "Wie gut kennst du Geometry Dash? Sortiere die härtesten Dämonen oder spiele Schwerer oder leichter mit der Global Demonlist."
@@ -153,7 +181,59 @@
       "description": "Welcher Dämon ist schwerer? Vergleiche Geometry-Dash-Level aus der Global Demonlist und überbiete deinen Rekord."
     }
   },
+    "arcade": {
+      "rank": "Rang",
+      "creator": "Ersteller",
+      "verifier": "Verifizierer",
+      "version": "Version",
+      "length": "Dauer (s)",
+      "objects": "Objekte",
+      "missing": "Keine Daten",
+      "search": "Levelname",
+      "guess": "Raten",
+      "unavailable": "Für diese Liste nicht verfügbar",
+      "changes": "Änderungen der Liste",
+      "list": "Liste",
+      "empty": "Keine Treffer",
+      "next": "Weiter",
+      "answer": "Antwort"
+    },
   "games": {
+    "daily": {
+      "title": "Tagesrätsel",
+      "summary": "Errate das Level in 8 Versuchen. Wechsel um 00:00 UTC.",
+      "action": "Sieger"
+    },
+    "gdle": {
+      "title": "GD-le",
+      "summary": "Finde das Level mit Pfeilen in 8 Versuchen.",
+      "action": "Einstieg"
+    },
+    "roulette": {
+      "title": "Roulette",
+      "summary": "Rate den Rang. Die Toleranz sinkt mit jedem Treffer.",
+      "action": "Rang"
+    },
+    "verifier": {
+      "title": "Verifizierer",
+      "summary": "Wer hat dieses Level verifiziert?",
+      "action": "Verifizierer"
+    },
+    "retro": {
+      "title": "Retro",
+      "summary": "Welches Level war an diesem Tag auf diesem Top-10-Platz?",
+      "action": "Dauer (s)"
+    },
+    "completions": {
+      "title": "Sieger",
+      "summary": "Wie viele Spieler haben einen 100%-Eintrag?",
+      "action": "Keine Daten"
+    },
+    "placement": {
+      "title": "Einstieg",
+      "summary": "Auf welchem Rang stieg das Level ein?",
+      "action": "Raten"
+    },
     "heading": "Wähle einen Modus",
     "intro": "Wie gut kennst du Geometry Dash? Spiele Quizze über die härtesten Dämonen, von Grief bis The Golden und Acu. Wähle deine Herausforderung.",
     "classic": {

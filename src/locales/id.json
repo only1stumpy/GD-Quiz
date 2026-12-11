@@ -128,6 +128,34 @@
     "copy": "Tautan disalin"
   },
   "seo": {
+    "daily": {
+      "title": "Tantangan harian · Geometry Dash Quiz",
+      "description": "Tebak level dalam 8 percobaan. Berganti pukul 00:00 UTC."
+    },
+    "gdle": {
+      "title": "GD-le · Geometry Dash Quiz",
+      "description": "Ikuti panah untuk menemukan level dalam 8 percobaan."
+    },
+    "roulette": {
+      "title": "Rolet · Geometry Dash Quiz",
+      "description": "Tebak peringkat. Toleransi menyusut setiap jawaban benar."
+    },
+    "verifier": {
+      "title": "Verifikator · Geometry Dash Quiz",
+      "description": "Siapa yang memverifikasi level ini?"
+    },
+    "retro": {
+      "title": "Retro · Geometry Dash Quiz",
+      "description": "Level apa yang menempati posisi 10 besar ini pada tanggal tersebut?"
+    },
+    "completions": {
+      "title": "Pemenang · Geometry Dash Quiz",
+      "description": "Berapa pemain yang punya catatan 100%?"
+    },
+    "placement": {
+      "title": "Posisi awal · Geometry Dash Quiz",
+      "description": "Pada peringkat berapa level ini masuk daftar?"
+    },
     "home": {
       "title": "Kuis Geometry Dash: tantangan level demon | GDQuiz",
       "description": "Seberapa baik kamu mengenal Geometry Dash? Urutkan demon tersulit atau mainkan Lebih sulit atau lebih mudah bersama Global Demonlist."
@@ -153,7 +181,59 @@
       "description": "Demon mana yang lebih sulit? Bandingkan level Geometry Dash dari Global Demonlist dan pecahkan rekormu."
     }
   },
+    "arcade": {
+      "rank": "Peringkat",
+      "creator": "Pembuat",
+      "verifier": "Verifikator",
+      "version": "Versi",
+      "length": "Durasi (d)",
+      "objects": "Objek",
+      "missing": "Tidak ada data",
+      "search": "Nama level",
+      "guess": "Tebak",
+      "unavailable": "Tidak tersedia untuk daftar ini",
+      "changes": "Perubahan daftar",
+      "list": "Daftar",
+      "empty": "Tidak ditemukan",
+      "next": "Lanjut",
+      "answer": "Jawaban"
+    },
   "games": {
+    "daily": {
+      "title": "Tantangan harian",
+      "summary": "Tebak level dalam 8 percobaan. Berganti pukul 00:00 UTC.",
+      "action": "Pemenang"
+    },
+    "gdle": {
+      "title": "GD-le",
+      "summary": "Ikuti panah untuk menemukan level dalam 8 percobaan.",
+      "action": "Posisi awal"
+    },
+    "roulette": {
+      "title": "Rolet",
+      "summary": "Tebak peringkat. Toleransi menyusut setiap jawaban benar.",
+      "action": "Peringkat"
+    },
+    "verifier": {
+      "title": "Verifikator",
+      "summary": "Siapa yang memverifikasi level ini?",
+      "action": "Verifikator"
+    },
+    "retro": {
+      "title": "Retro",
+      "summary": "Level apa yang menempati posisi 10 besar ini pada tanggal tersebut?",
+      "action": "Durasi (d)"
+    },
+    "completions": {
+      "title": "Pemenang",
+      "summary": "Berapa pemain yang punya catatan 100%?",
+      "action": "Tidak ada data"
+    },
+    "placement": {
+      "title": "Posisi awal",
+      "summary": "Pada peringkat berapa level ini masuk daftar?",
+      "action": "Tebak"
+    },
     "heading": "Pilih mode",
     "intro": "Seberapa baik kamu mengenal Geometry Dash? Mainkan kuis seputar demon tersulit, dari Grief sampai The Golden dan Acu. Pilih tantanganmu.",
     "classic": {
