@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/locales";
 import { localizePath } from "@/i18n/routing";
 import { calculateResult, readQuizReceipt, type QuizReceipt } from "@/lib/result-data";
-import { createResultCard } from "@/lib/result-card";
+import { createResultCard, RESULT_CARD_ROW_LIMIT } from "@/lib/result-card";
 import { trackQuizEvent } from "@/lib/quiz-events";
 
 export function useResults() {
@@ -27,18 +27,24 @@ export function useResults() {
     return { mode, seedPath, loading, receipt, result, shareUrl, goToModes: () => router.push("/quiz") };
 }
 
-type ShareOptions = { shareUrl: string; score: string; modeLabel: string; cardTitle: string; mode: string; receipt: QuizReceipt | null };
+type ShareOptions = { shareUrl: string; score: string; modeLabel: string; cardTitle: string; mode: string; receipt: QuizReceipt | null; correctPlaces: ReadonlyMap<number, number> | undefined };
 
-export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, receipt }: ShareOptions) {
-    const key = JSON.stringify([shareUrl, score, modeLabel, cardTitle]);
+export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, receipt, correctPlaces }: ShareOptions) {
+    const language = useLocale();
+    const t = useTranslations("results");
+    const your = t("cardYour");
+    const correct = t("cardCorrect");
+    const more = t("cardMore", { count: Math.max(0, (receipt?.levels.length ?? 0) - RESULT_CARD_ROW_LIMIT) });
+    const key = JSON.stringify([shareUrl, score, modeLabel, cardTitle, language]);
     const [asset, setAsset] = useState<{ key: string; file: File; url: string } | null>(null);
     const [status, setStatus] = useState<{ key: string; value: "copied" | "error" } | null>(null);
 
     useEffect(() => {
         let url: string | null = null;
         let active = true;
-        if (!shareUrl || !score) return;
-        void createResultCard({ url: shareUrl, score, mode: modeLabel, title: cardTitle })
+        if (!shareUrl || !score || !receipt || !correctPlaces) return;
+        void createResultCard({ url: shareUrl, score, mode: modeLabel, title: cardTitle, language,
+            labels: { your, correct, more }, levels: receipt.levels, correctPlaces })
             .then(blob => {
                 if (!active) return;
                 const file = new File([blob], "gdquiz-result.png", { type: "image/png" });
@@ -51,7 +57,7 @@ export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, re
             active = false;
             if (url) URL.revokeObjectURL(url);
         };
-    }, [key, shareUrl, score, modeLabel, cardTitle]);
+    }, [key, shareUrl, score, modeLabel, cardTitle, language, your, correct, more, receipt, correctPlaces]);
 
     const currentAsset = asset?.key === key ? asset : null;
     const logShare = () => trackQuizEvent("share_clicked", mode, receipt?.attemptId ?? null, {
@@ -59,13 +65,18 @@ export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, re
     });
 
     const share = async () => {
-        if (!currentAsset) return;
+        if (!shareUrl) return;
+        if (typeof navigator.share !== "function") return copy();
         setStatus(null);
         try {
-            await navigator.share({ files: [currentAsset.file], title: cardTitle, text: shareUrl });
+            const file = currentAsset?.file;
+            const data = file && navigator.canShare?.({ files: [file] })
+                ? { files: [file], title: cardTitle, text: shareUrl }
+                : { title: cardTitle, url: shareUrl };
+            await navigator.share(data);
             logShare();
         } catch (error) {
-            if (!(error instanceof DOMException && error.name === "AbortError")) setStatus({ key, value: "error" });
+            if (!(error instanceof DOMException && error.name === "AbortError")) await copy();
         }
     };
 
@@ -81,11 +92,5 @@ export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, re
         }
     };
 
-    let canShareFile = false;
-    try {
-        canShareFile = Boolean(currentAsset && navigator.canShare?.({ files: [currentAsset.file] }));
-    } catch {
-        // The download and copy actions work without native file sharing.
-    }
-    return { share, copy, logShare, canShareFile, imageUrl: currentAsset?.url, status: status?.key === key ? status.value : null };
+    return { share, copy, logShare, imageUrl: currentAsset?.url, status: status?.key === key ? status.value : null };
 }

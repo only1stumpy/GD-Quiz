@@ -18,7 +18,7 @@ export default function ResultPage() {
     const score = result ? `${format.number(result.score)} / ${format.number(result.total)}` : "";
     const modeLabel = ["easy", "normal", "hard", "custom", "friend"].includes(mode)
         ? locale(`quizPage.${mode}Button`) : "";
-    const share = useResultShare({ shareUrl, score, modeLabel, cardTitle: locale("results.shareTitle"), mode, receipt });
+    const share = useResultShare({ shareUrl, score, modeLabel, cardTitle: locale("results.shareTitle"), mode, receipt, correctPlaces: result?.correctPlaces });
     const canSeeScore = Boolean(result && receipt);
 
     return (
@@ -43,9 +43,7 @@ export default function ResultPage() {
                         </p>
                         <p className="mb-5 text-sm text-slate-300">{locale("results.scoreExplain")}</p>
                         <div className="flex flex-wrap justify-center gap-2">
-                            {share.canShareFile && (
-                                <button type="button" onClick={share.share} className={shareAction}>{locale("results.shareResult")}</button>
-                            )}
+                            <button type="button" onClick={share.share} className={shareAction} disabled={!shareUrl}>{locale("results.shareResult")}</button>
                             {share.imageUrl && (
                                 <a href={share.imageUrl} download="gdquiz-result.png" className={shareAction} onClick={share.logShare}>
                                     {locale("results.downloadCard")}

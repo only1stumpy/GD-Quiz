@@ -1,68 +1,145 @@
-type CardOptions = { url: string; score: string; mode: string; title: string };
+import type { LevelData } from "@/types/level";
 
-function centeredText(ctx: CanvasRenderingContext2D, text: string, y: number, maxWidth: number) {
-    ctx.fillText(text, ctx.canvas.width / 2, y, maxWidth);
+type CardOptions = {
+    url: string;
+    score: string;
+    mode: string;
+    title: string;
+    language: string;
+    labels: { your: string; correct: string; more: string };
+    levels: LevelData[];
+    correctPlaces: ReadonlyMap<number, number>;
+};
+
+const WIDTH = 1200;
+const GUTTER = 64;
+const HEADER = 286;
+const ROW = 68;
+export const RESULT_CARD_ROW_LIMIT = 10;
+
+function fit(ctx: CanvasRenderingContext2D, text: string, width: number) {
+    if (ctx.measureText(text).width <= width) return text;
+    let prefix = "";
+    for (const char of text) {
+        if (ctx.measureText(prefix + char + "…").width > width) break;
+        prefix += char;
+    }
+    return prefix + "…";
 }
 
-export async function createResultCard({ url, score, mode, title }: CardOptions): Promise<Blob> {
+function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius: number, fill: string, border?: string) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (border) {
+        ctx.strokeStyle = border;
+        ctx.stroke();
+    }
+}
+
+export async function createResultCard({ url, score, mode, title, language, labels, levels, correctPlaces }: CardOptions): Promise<Blob> {
     const canvas = document.createElement("canvas");
-    canvas.width = 1200;
-    canvas.height = 630;
+    const shown = levels.slice(0, RESULT_CARD_ROW_LIMIT);
+    const extra = levels.length - shown.length;
+    const footer = HEADER + 72 + shown.length * ROW + (extra ? 40 : 0);
+    canvas.width = WIDTH;
+    canvas.height = footer + 112;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas unavailable");
-    const bg = ctx.createLinearGradient(0, 0, 1200, 630);
-    bg.addColorStop(0, "#111832");
-    bg.addColorStop(1, "#251535");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 1200, 630);
 
-    ctx.strokeStyle = "#677ba4";
+    const number = new Intl.NumberFormat(language);
+    const accent = "#c5f45c";
+    const white = "#f4f7fa";
+    const muted = "#c2cbd7";
+    const backdrop = ctx.createLinearGradient(0, 0, WIDTH, canvas.height);
+    backdrop.addColorStop(0, "#2a333e");
+    backdrop.addColorStop(0.5, "#11151c");
+    backdrop.addColorStop(1, "#171e26");
+    ctx.fillStyle = backdrop;
+    ctx.fillRect(0, 0, WIDTH, canvas.height);
+
     ctx.lineWidth = 2;
-    ctx.strokeRect(38, 38, 1124, 554);
+    panel(ctx, 30, 30, WIDTH - 60, canvas.height - 60, 30, "#131922b8", "#54606e");
+    ctx.textBaseline = "middle";
+    ctx.font = "900 48px system-ui, sans-serif";
+    ctx.fillStyle = white;
+    ctx.fillText("GD", GUTTER, 96);
+    const brandWidth = ctx.measureText("GD").width;
+    ctx.fillStyle = accent;
+    ctx.fillText("Quiz", GUTTER + brandWidth, 96);
+
+    ctx.fillStyle = muted;
+    ctx.font = "650 30px system-ui, sans-serif";
+    ctx.fillText(fit(ctx, title, 650), GUTTER, 161);
+    ctx.font = "550 25px system-ui, sans-serif";
+    ctx.fillText(fit(ctx, mode, 650), GUTTER, 208);
+
+    panel(ctx, 788, 65, 348, 165, 26, "#263222", "#739341");
     ctx.textAlign = "center";
-    const brand = ctx.createLinearGradient(405, 0, 795, 0);
-    brand.addColorStop(0, "#69eeff");
-    brand.addColorStop(1, "#d4b6ff");
-    ctx.font = "900 66px system-ui, sans-serif";
-    ctx.fillStyle = brand;
-    centeredText(ctx, "GDQuiz", 126, 1030);
+    let scoreSize = 86;
+    ctx.font = `900 ${scoreSize}px system-ui, sans-serif`;
+    while (ctx.measureText(score).width > 288 && scoreSize > 32) {
+        ctx.font = `900 ${--scoreSize}px system-ui, sans-serif`;
+    }
+    ctx.fillStyle = accent;
+    ctx.fillText(score, 962, 147);
+    ctx.textAlign = "left";
 
-    ctx.fillStyle = "#e9edff";
-    ctx.font = "600 34px system-ui, sans-serif";
-    centeredText(ctx, title, 196, 1030);
-    ctx.font = "900 142px system-ui, sans-serif";
-    ctx.fillStyle = "#f7faff";
-    centeredText(ctx, score, 355, 1030);
+    ctx.font = "700 23px system-ui, sans-serif";
+    ctx.fillStyle = muted;
+    ctx.fillText(fit(ctx, labels.your, 674), GUTTER + 18, HEADER + 14);
+    ctx.textAlign = "center";
+    ctx.fillText(fit(ctx, labels.correct, 180), 885, HEADER + 14);
+    ctx.fillText("GDL", 1057, HEADER + 14);
 
-    ctx.fillStyle = "#a7daf4";
-    ctx.font = "600 35px system-ui, sans-serif";
-    centeredText(ctx, mode, 424, 1030);
-    ctx.fillStyle = "#e9edff";
-    // Keep the complete challenge link on the image, even for old IDs.
-    function wrap(width: number) {
-        const rows: string[] = [];
-        let row = "";
-        for (const character of url) {
-            if (ctx!.measureText(row + character).width > width && row) {
-                rows.push(row);
-                row = "";
-            }
-            row += character;
+    shown.forEach((level, index) => {
+        const y = HEADER + 44 + ROW * index;
+        const guessed = index + 1;
+        const correct = correctPlaces.get(level.id);
+        const exact = correct === guessed;
+        panel(ctx, GUTTER, y, WIDTH - GUTTER * 2, 56, 14, exact ? "#263521" : "#202832", exact ? "#6d8c45" : "#354150");
+        ctx.textAlign = "left";
+        ctx.font = "750 25px system-ui, sans-serif";
+        ctx.fillStyle = exact ? accent : muted;
+        ctx.fillText(`#${number.format(guessed)}`, GUTTER + 18, y + 28);
+        ctx.font = "700 30px system-ui, sans-serif";
+        ctx.fillStyle = white;
+        ctx.fillText(fit(ctx, level.name, 602), GUTTER + 112, y + 28);
+        ctx.textAlign = "center";
+        ctx.font = "700 25px system-ui, sans-serif";
+        ctx.fillStyle = exact ? accent : white;
+        ctx.fillText(correct === undefined ? "–" : `#${number.format(correct)}`, 885, y + 28);
+        ctx.fillStyle = muted;
+        ctx.fillText(`#${number.format(level.placement)}`, 1057, y + 28);
+    });
+
+    ctx.textAlign = "left";
+    ctx.font = "600 22px system-ui, sans-serif";
+    ctx.fillStyle = muted;
+    if (extra) ctx.fillText(fit(ctx, labels.more, WIDTH - GUTTER * 2), GUTTER, footer - 21);
+    ctx.strokeStyle = "#4a5868";
+    ctx.beginPath();
+    ctx.moveTo(GUTTER, footer + 5);
+    ctx.lineTo(WIDTH - GUTTER, footer + 5);
+    ctx.stroke();
+
+    // Keep the original URL complete so older challenge links are still visible.
+    ctx.font = "500 21px system-ui, sans-serif";
+    const lines: string[] = [];
+    let line = "";
+    for (const char of url) {
+        if (line && ctx.measureText(line + char).width > WIDTH - GUTTER * 2) {
+            lines.push(line);
+            line = "";
         }
-        if (row) rows.push(row);
-        return rows;
+        line += char;
     }
-    let size = 29;
-    ctx.font = `500 ${size}px system-ui, sans-serif`;
-    let rows = wrap(1000);
-    while (rows.length > 2 && size > 16) {
-        size -= 2;
-        ctx.font = `500 ${size}px system-ui, sans-serif`;
-        rows = wrap(1000);
-    }
-    const gap = Math.min(34, 96 / Math.max(1, rows.length));
-    if (gap < size) ctx.font = `500 ${gap}px system-ui, sans-serif`;
-    rows.forEach((line, index) => centeredText(ctx, line, 478 + gap * (index + 1), 1030));
+    if (line) lines.push(line);
+    const spacing = Math.min(25, 48 / Math.max(1, lines.length));
+    if (spacing < 21) ctx.font = `500 ${spacing}px system-ui, sans-serif`;
+    lines.forEach((part, i) => ctx.fillText(part, GUTTER, footer + 34 + i * spacing));
+
     return new Promise((resolve, reject) => {
         canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Could not create PNG")), "image/png");
     });
