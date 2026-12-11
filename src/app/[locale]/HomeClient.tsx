@@ -25,7 +25,7 @@ export default function Home() {
                     <p className="hero-lead">{locale("home.desc")}</p>
                     <div className="hero-actions">
                         <Link href="/quiz" className={buttonClass("main")}>
-                            {locale("home.button")} <span className="hero-cta-arrow" aria-hidden="true">↗</span>
+                            {locale("home.button")}
                         </Link>
                         <p className="hero-by">{locale("home.by", {author:"only1stumpy"})}</p>
                     </div>
