@@ -1,0 +1,9 @@
+# GDQuiz Stage 1 rollout
+
+1. Verify the target environment. Apply `stage1-levels.sql` and `stage1-analytics.sql` once to the intended Postgres database (Stage 0 `events` must already exist).
+2. Preview requires its own `GDQUIZ_PREVIEW_DATABASE_URL` and never writes to production. The first catalog access can populate a new empty DB; the daily job refreshes verified Global Demonlist data.
+3. Generate an admin password hash with `scripts/hash-admin-password.mjs` on stdin (keep the password out of shell history); set `ADMIN_PASSWORD_HASH` and a separate high-entropy `ADMIN_SESSION_SECRET` only for the intended deployment. Visit `/admin`. Sessions last up to eight hours. Changing the session secret invalidates all existing sessions.
+4. For automatic Search Console imports, enable Search Console API in a Google Cloud project, create a dedicated service account and grant read access on the exact verified property. Add `GSC_SITE_URL` (e.g. `sc-domain:gdquiz.com`), `GSC_CLIENT_EMAIL` and the account's private key as sensitive Vercel variables. Do not send the key in chat or commit it. Only the scheduled job reads it.
+5. The existing daily Vercel cron authenticates using `CRON_SECRET` and runs catalog sync, Google Search Console import and expired seed cleanup independently. Initial import backfills finalized dates; later runs refresh a rolling window. Search Console position is weighted by impressions and property totals do not sum query/country details.
+
+Browser session data is pseudonymous: a one-per-tab-session marker is saved only in sessionStorage, a random request ID deduplicates the visit, and only normalized source categories are written. Raw source URLs, IPs and user-agent strings are not written to events. The legacy Redis limiter continues to use client IP for request limits.

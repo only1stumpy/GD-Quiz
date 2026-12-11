@@ -1,4 +1,9 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import {NextIntlClientProvider} from "next-intl";
+import {setRequestLocale} from "next-intl/server";
+import {notFound} from "next/navigation";
+import {isAppLocale, locales} from "@/i18n/locales";
+import VisitTracker from "@/components/VisitTracker";
 import { Inter, Orbitron, Russo_One } from "next/font/google";
 import "@/assets/styles/globals.css";
 import "next-range-slider/dist/main.css";
@@ -7,7 +12,6 @@ import BgWrapper from "@/components/ui/BgWrapper";
 import Header from "@/components/ui/Header";
 import Footer from "@/components/ui/Footer";
 import { ToastContainer } from "react-toastify";
-import HtmlWrapper from "@/components/ui/HtmlWrapper";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -26,18 +30,8 @@ const russo = Russo_One({
 });
 
 export const metadata: Metadata = {
-  title: "Geometry Dash Quiz: Rank Demonlist Levels | GDQuiz",
-  description:
-      "How well do you know Geometry Dash? Rank demons from hardest to easiest in this free quiz, then compare your picks with the Global Demonlist.",
-  icons: {
-    icon: "/favicon.ico",
-  },
-  other: {
-    "google-adsense-account": "ca-pub-2548493071724055",
-  },
-    alternates: {
-        canonical: 'https://www.gdquiz.com/',
-    },
+  icons: { icon: "/favicon.ico" },
+  other: { "google-adsense-account": "ca-pub-2548493071724055" },
 };
 
 export const viewport = {
@@ -46,12 +40,21 @@ export const viewport = {
   maximumScale: 5,
 };
 
-const MainLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
+export function generateStaticParams() {
+  return locales.map((locale) => ({locale}));
+}
+
+const MainLayout = async ({ children, params }: LayoutProps<"/[locale]">) => {
+  const {locale} = await params;
+  if (!isAppLocale(locale)) notFound();
+  setRequestLocale(locale);
   return (
-      <HtmlWrapper>
+      <html lang={locale}>
       <body
           className={`${inter.variable} ${orbitron.variable} ${russo.variable} antialiased`}
       >
+      <NextIntlClientProvider>
+      <VisitTracker />
       <BgWrapper />
       <Header />
       <main>{children}</main>
@@ -62,8 +65,9 @@ const MainLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
           hideProgressBar
           theme="dark"
       />
+      </NextIntlClientProvider>
       </body>
-      </HtmlWrapper>
+      </html>
   );
 };
 

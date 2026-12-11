@@ -1,27 +1,16 @@
-import useLanguageStore from "@/store/useLanguageStore"
-import en from "@/locales/en.json"
-import ru from "@/locales/ru.json"
+import {useLocale, useTranslations} from "next-intl";
+import {defaultLocale, isAppLocale} from "@/i18n/locales";
 
-const locales = { en, ru }
+type Values = Record<string, string | number | Date>;
+export type LocaleText = (key: string, values?: Values) => string;
 
-
-function getNestedValue(obj: Record<string, unknown>, key: string): string {
-    const result = key.split(".").reduce((current, k) => {
-        if (typeof current === "object" && current !== null) {
-            return (current as Record<string, unknown>)[k];
-        }
-        return undefined;
-    }, obj as unknown);
-
-    return (typeof result === "string" ? result : null) ?? key;
-}
-// Хук для i18n
 export function useLocales() {
-    const language = useLanguageStore((state) => state.language)
-    const locale = locales[language as keyof typeof locales]
-
+    const t = useTranslations();
+    const active = useLocale();
+    const language = isAppLocale(active) ? active : defaultLocale;
     return {
-        locale: (key: string) => getNestedValue(locale as Record<string, unknown>, key),
+        locale: (key: string, values?: Values) => t(key, values),
+        rich: t.rich,
         language,
-    }
+    };
 }

@@ -1,15 +1,13 @@
 "use client";
 import { Analytics } from "@vercel/analytics/next";
-import { useScrollReveal } from "@/hooks/useScrollReveal";
-import Link from "next/link";
+import {Link} from "@/i18n/navigation";
 import {useLocales} from "@/hooks/useLocales";
-import {Button} from "@/components/ui/Button";
+import {buttonClass} from "@/components/ui/Button";
 import {HomeCard} from "@/components/ui/HomeCard";
 import {FIXED_LEVEL_COUNTS} from "@/types/difficulty";
 
 
 export default function Home() {
-  useScrollReveal()  // Эффект появления при скролле
   const { locale } = useLocales() // i18n
   const items = [
     {title: "1700+", description: locale("home.hardest")},
@@ -22,24 +20,22 @@ export default function Home() {
         <Analytics/>
         <section className="min-h-screen flex items-center justify-center relative p-4 md:p-8 ">
           <div className="text-center max-w-200 z-10">
-            <h1 className="text-title font-black font-[orbitron] bg-linear-45 from-(--neon-blue) via-(--neon-purple) to-(--neon-green) bg-clip-text text-transparent motion-safe:animate-[glow_2s_ease-in-out_infinite_alternate]">
+            <h1 className="text-title font-black font-[orbitron] bg-linear-45 from-(--neon-blue) via-(--neon-purple) to-(--neon-green) bg-clip-text text-transparent site-home-title">
               GDQuiz
             </h1>
 
             <p className="text-subtitle mb-6 opacity-90">
-              by only1stumpy
+              {locale("home.by", {author: "only1stumpy"})}
             </p>
 
             <p className="text-xl mb-12 opacity-80">
               {locale("home.desc")}
             </p>
-            <Link href="/quiz">
-              <Button textContent={locale("home.button")} type="main"/>
-            </Link>
+            <Link href="/quiz" className={buttonClass("main")}>{locale("home.button")}</Link>
           </div>
         </section>
         <section
-            className="scroll-reveal bg-(--card-bg) rounded-3xl p-6 md:p-12 my-6 md:my-12 mx-4 md:mx-8 backdrop-blur-md border border-(--card-border)">
+            className="bg-(--card-bg) rounded-3xl p-6 md:p-12 my-6 md:my-12 mx-4 md:mx-8 border border-(--card-border)">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-8 text-center">
             {
               items.map((item, index) => {

@@ -6,15 +6,19 @@ import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
 
 const MAX_BYTES = 1024;
 const eventSchema = z.strictObject({
-    name: z.enum(["quiz_started", "quiz_finished", "share_clicked", "seed_opened"]),
+    name: z.enum(["quiz_started", "quiz_finished", "share_clicked", "seed_opened", "visit"]),
     attemptId: z.uuid(),
-    mode: z.enum(["easy", "normal", "hard", "custom", "friend"]),
-    language: z.enum(["en", "ru"]),
+    mode: z.enum(["easy", "normal", "hard", "custom", "friend", "site"]),
+    language: z.enum(["en", "ru", "es", "pt", "pl", "de", "tr", "id"]),
+    source: z.enum(["direct", "internal", "google", "bing", "youtube", "reddit", "discord", "tiktok", "other"]).optional(),
     levelCount: z.number().int().min(1).max(100).optional(),
     score: z.number().int().min(0).max(100).optional(),
 }).refine((event) => event.name === "quiz_finished"
     ? event.score !== undefined && event.levelCount !== undefined && event.score <= event.levelCount
-    : event.score === undefined);
+    : event.score === undefined)
+    .refine((event) => event.name === "visit"
+        ? event.mode === "site" && event.source !== undefined && event.levelCount === undefined
+        : event.mode !== "site" && event.source === undefined);
 
 async function readSmallBody(req: NextRequest) {
     const reader = req.body?.getReader();

@@ -1,14 +1,9 @@
-import { MetadataRoute } from "next";
+import type {MetadataRoute} from "next";
+import {siteOrigin} from "@/i18n/metadata";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: "/quiz/",
-      },
-    ],
-    sitemap: "https://www.gdquiz.com/sitemap.xml",
+    rules: {userAgent: "*", allow: "/", disallow: ["/admin", "/admin/", "/api/"]},
+    sitemap: `${siteOrigin}/sitemap.xml`,
   };
 }

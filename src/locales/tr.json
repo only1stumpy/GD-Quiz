@@ -1,0 +1,151 @@
+{
+  "main": {
+    "discord": "Discord sunucusu",
+    "or": " veya ",
+    "globalList": "Global Demonlist",
+    "list": "Liste",
+    "mode": "Mod",
+    "navigation": "Ana gezinme",
+    "allModes": "Tüm modlar",
+    "chooseLanguage": "Dil seç",
+    "languageSuggestion": "{language} diline geçilsin mi?",
+    "keepLanguage": "Geçerli dili koru",
+    "privacy": "Gizlilik politikası",
+    "close": "Kapat",
+    "menu": "Gezinme menüsünü aç",
+    "homeLink": "GDQuiz ana sayfası",
+    "settings": "Ayarlar",
+    "loading": "Yükleniyor…"
+  },
+  "footer": {
+    "created": "❤️ ile hazırlayan",
+    "bugs": "Bir hata mı buldun? Bana yaz: "
+  },
+  "HowToPlay": {
+    "title": "Nasıl oynanır?",
+    "instructions": "<list>Global Demonlist</list> içinden rastgele {num, number} demon göreceksin. En zordan en kolaya sırala.",
+    "video": "Her bölümün videosunu izle, ardından kartları sıralamak için sürükle.",
+    "tuned": "Yenilikler için takip et: ",
+    "close": "Talimatları kapat"
+  },
+  "home": {
+    "desc": "Geometry Dash’i ne kadar iyi biliyorsun? Demonları en zordan en kolaya sırala ve sonucunu Global Demonlist ile karşılaştır.",
+    "button": "Mücadeleyi başlat",
+    "hardest": "En zor bölümler",
+    "levels": "Standart quizdeki bölüm sayısı",
+    "att": "Deneme",
+    "legendary": "Efsanevi bölümler",
+    "brutal": "Amethyst’ten The Golden ve Black Flag’e: en zor bölümleri sıralayabilir misin?",
+    "epic": "Etkileyici videolar",
+    "vid": "Sıralamadan önce deneyimli oyuncuların imkânsız bölümleri nasıl geçtiğini izle.",
+    "ultimate": "Son sınav",
+    "mastery": "Sıralamanı Global Demonlist ile karşılaştır. Her bölümü doğru yere koyabilir misin?",
+    "by": "yapan: {author}"
+  },
+  "quizPage": {
+    "title": "Zorluk seç",
+    "lvlNum": "Bölüm sayısı",
+    "easyRange": "Aralık: tüm liste",
+    "easyButton": "Kolay",
+    "normalRange": "Aralık: tüm liste",
+    "normalButton": "Normal",
+    "hardRange": "Aralık: rastgele 100 ardışık sıra",
+    "hardButton": "Zor",
+    "customRange": "Aralık: sen seç",
+    "customButton": "Özel",
+    "customCount": "Sen seç",
+    "friendTitle": "Arkadaşların için bir mücadele oluştur",
+    "friendDesc": "Bölümleri seç ve quiz bağlantısını paylaş.",
+    "friendButton": "Arkadaşlar"
+  },
+  "mode": {
+    "error": "Bölümler yüklenemedi. Bana yaz: ",
+    "backButton": "Modlara dön",
+    "range": "Aralık",
+    "playButton": "Oyna",
+    "search": "Bölüm ara…",
+    "selected": "{count, number} bölüm seçildi",
+    "copyButton": "Bağlantıyı kopyala",
+    "noMode": "Bu mod yok",
+    "loading": "Bölümler yükleniyor…",
+    "empty": "Eşleşen bölüm yok",
+    "more": "Daha fazla yükle",
+    "removeLevel": "{name} bölümünü kaldır",
+    "retry": "Tekrar dene",
+    "titleFriend": "Arkadaşların için mücadele oluştur",
+    "titleCustom": "Özel quiz oluştur",
+    "rangeFrom": "Başlangıç sırası",
+    "rangeTo": "Bitiş sırası"
+  },
+  "quiz": {
+    "loading": "Quiz yükleniyor…",
+    "instructions": "Oyun kurallarını göster",
+    "title": "Bölümleri izle",
+    "level": "Bölüm {current} / {total}",
+    "videoTitle": "{name} – Geometry Dash bölüm videosu",
+    "dragToReorder": "Sırayı değiştirmek için sürükle",
+    "next": "Sonraki bölüm",
+    "top": "Bölümleri sırala →",
+    "topTitle": "Sıralaman",
+    "topInstructions": "Kartları sürükle; en zor bölüm en üste gelsin.",
+    "submit": "Sıralamayı gönder",
+    "watchOnYouTube": "YouTube’da izle"
+  },
+  "results": {
+    "title": "Sonuçlar",
+    "thanks": "Oynadığın için teşekkürler! Bize katıl: ",
+    "desc": "Yeşil doğruyu, kırmızı yanlışı gösterir.",
+    "errors": "Hatalar",
+    "place": "senin sıralamanda",
+    "relativePlace": "{count} bölüm arasında doğru sıra: {position}",
+    "realPlace": "Global Demonlist sırası",
+    "playAgain": "Tekrar oyna"
+  },
+  "video": {
+    "hide": "Videoyu gizle",
+    "show": "Videoyu göster",
+    "ariaTitle": "{level} – Geometry Dash bölüm videosu"
+  },
+  "errors": {
+    "fetchLevels": "Bölümler yüklenemedi. Tekrar dene.",
+    "seed": "Quiz oluşturulamadı. Tekrar dene.",
+    "few": "En az 3 bölüm seç.",
+    "title": "Bir sorun oluştu",
+    "description": "Sayfayı yenile veya ana sayfaya dön.",
+    "retry": "Tekrar dene",
+    "home": "Ana sayfaya dön",
+    "validation": "Bölüm sayısını ve seçilen aralığı kontrol et.",
+    "catalogUnavailable": "Bölüm kataloğu kullanılamıyor. Biraz sonra tekrar dene.",
+    "seedUnavailable": "Bu quiz hazırlanamadı. Tekrar dene.",
+    "rangeTooSmall": "Seçilen aralıkta çok az bölüm var.",
+    "invalidRange": "Geçerli bir sıra aralığı seç.",
+    "maxFriendLevels": "En fazla 100 bölüm seçebilirsin.",
+    "copy": "Bağlantı kopyalanamadı. Tekrar dene."
+  },
+  "success": {
+    "fetchLevels": "Bölümler yüklendi",
+    "copy": "Bağlantı kopyalandı"
+  },
+  "seo": {
+    "home": {
+      "title": "Geometry Dash Quizi: Demonları Sırala – GDQuiz",
+      "description": "Geometry Dash’i ne kadar iyi biliyorsun? Ücretsiz quizde demonları zorluğa göre sırala ve sonucunu Global Demonlist ile karşılaştır."
+    },
+    "quiz": {
+      "title": "Geometry Dash Quiz Modları – GDQuiz",
+      "description": "Zorluğu seç, bölüm aralığını özelleştir veya arkadaşların için bir Geometry Dash mücadelesi oluştur."
+    },
+    "privacy": {
+      "title": "Gizlilik Politikası – GDQuiz",
+      "description": "GDQuiz’in verileri nasıl işlediğini öğrenmek için gizlilik politikasını oku."
+    },
+    "play": {
+      "title": "Geometry Dash Mücadelesi Oyna – GDQuiz",
+      "description": "Geometry Dash bölümlerini en zordan en kolaya sırala."
+    },
+    "result": {
+      "title": "Quiz Sonuçları – GDQuiz",
+      "description": "Geometry Dash sıralamanı Global Demonlist ile karşılaştır."
+    }
+  }
+}

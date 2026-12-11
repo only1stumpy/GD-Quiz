@@ -1,69 +1,91 @@
-import {useEffect, useMemo, useState} from "react";
-import {LevelData} from "@/types/level";
-import {useRouter} from "next/navigation";
-import {safeLocalStorage} from "@/functions/safeLocalStorage";
-
+import { useEffect, useMemo, useState } from "react";
+import { useParams } from "next/navigation";
+import { useLocale } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import type { AppLocale } from "@/i18n/locales";
+import { localizePath } from "@/i18n/routing";
+import { calculateResult, readQuizReceipt, type QuizReceipt } from "@/lib/result-data";
+import { createResultCard } from "@/lib/result-card";
+import { trackQuizEvent } from "@/lib/quiz-events";
 
 export function useResults() {
-
-    const [userTop, setUserTop] = useState<LevelData[]>([]);
-    const [correctOrder, setCorrectOrder] = useState<LevelData[]>([]);
-    const [mistakeCount, setMistakeCount] = useState(0);
-
+    const { mode, seed } = useParams<{ mode: string; seed: string }>();
+    const language = useLocale() as AppLocale;
     const router = useRouter();
+    const key = `${mode}/${seed}`;
+    const [loaded, setLoaded] = useState<{ key: string; receipt: QuizReceipt | null } | null>(null);
+    const [origin, setOrigin] = useState("");
+    const loading = loaded?.key !== key;
+    const receipt = loading ? null : loaded.receipt;
+    const result = useMemo(() => receipt ? calculateResult(receipt.levels) : null, [receipt]);
+    const seedPath = `/quiz/${mode}/${encodeURIComponent(seed)}`;
+
+    useEffect(() => setLoaded({ key, receipt: readQuizReceipt(mode, seed) }), [key, mode, seed]);
+    useEffect(() => setOrigin(window.location.origin), []);
+    const shareUrl = origin ? new URL(localizePath(seedPath, language), origin).href : "";
+
+    return { mode, seedPath, loading, receipt, result, shareUrl, goToModes: () => router.push("/quiz") };
+}
+
+type ShareOptions = { shareUrl: string; score: string; modeLabel: string; cardTitle: string; mode: string; receipt: QuizReceipt | null };
+
+export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, receipt }: ShareOptions) {
+    const key = JSON.stringify([shareUrl, score, modeLabel, cardTitle]);
+    const [asset, setAsset] = useState<{ key: string; file: File; url: string } | null>(null);
+    const [status, setStatus] = useState<{ key: string; value: "copied" | "error" } | null>(null);
 
     useEffect(() => {
-        const stored = safeLocalStorage.getItem<LevelData[]>("gdquiz_levels");
-        if (!stored || !Array.isArray(stored)) {
-            console.error("No valid quiz data found in localStorage");
-            return;
+        let url: string | null = null;
+        let active = true;
+        if (!shareUrl || !score) return;
+        void createResultCard({ url: shareUrl, score, mode: modeLabel, title: cardTitle })
+            .then(blob => {
+                if (!active) return;
+                const file = new File([blob], "gdquiz-result.png", { type: "image/png" });
+                url = URL.createObjectURL(file);
+                setAsset({ key, file, url });
+            }).catch(() => {
+                // A failed image must not disable sharing the link.
+            });
+        return () => {
+            active = false;
+            if (url) URL.revokeObjectURL(url);
+        };
+    }, [key, shareUrl, score, modeLabel, cardTitle]);
+
+    const currentAsset = asset?.key === key ? asset : null;
+    const logShare = () => trackQuizEvent("share_clicked", mode, receipt?.attemptId ?? null, {
+        levelCount: receipt?.levels.length,
+    });
+
+    const share = async () => {
+        if (!currentAsset) return;
+        setStatus(null);
+        try {
+            await navigator.share({ files: [currentAsset.file], title: cardTitle, text: shareUrl });
+            logShare();
+        } catch (error) {
+            if (!(error instanceof DOMException && error.name === "AbortError")) setStatus({ key, value: "error" });
         }
-
-        setUserTop(stored);
-
-        const correct = [...stored].sort((a, b) => a.placement - b.placement);
-        setCorrectOrder(correct);
-
-        let count = 0;
-
-        stored.forEach((level, i) => {
-            const correctIndex = correct.findIndex((l) => l.id === level.id);
-            if (correctIndex !== i) {
-                count++;
-            }
-        });
-
-        setMistakeCount(count);
-    }, []);
-
-    const correctIndexMap = useMemo(() =>
-            new Map(correctOrder.map((l, i) => [l.id, i])),
-        [correctOrder]);
-
-    const getCardColor = (level: LevelData, index: number) => {
-        const correctIndex = correctIndexMap.get(level.id);
-        if (correctIndex === undefined) return "bg-gray-700";
-        return correctIndex === index ? "bg-green-700/30" : "bg-red-700/30";
     };
 
-    const sortedByPlacement = useMemo(() =>
-            [...userTop].sort((a, b) => a.placement - b.placement),
-        [userTop]);
-
-    const getRelativePlace = (level: LevelData) =>
-        sortedByPlacement.findIndex(l => l.id === level.id) + 1;
-
-    const restart = () => {
-        safeLocalStorage.removeItem("gdquiz_levels");
-        router.push("/quiz");
+    const copy = async () => {
+        if (!shareUrl) return;
+        setStatus(null);
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            setStatus({ key, value: "copied" });
+            logShare();
+        } catch {
+            setStatus({ key, value: "error" });
+        }
     };
-    const numberOfLevels = userTop.length;
-    return {
-        mistakeCount,
-        userTop,
-        getCardColor,
-        numberOfLevels,
-        getRelativePlace,
-        restart
+
+    let canShareFile = false;
+    try {
+        canShareFile = Boolean(currentAsset && navigator.canShare?.({ files: [currentAsset.file] }));
+    } catch {
+        // The download and copy actions work without native file sharing.
     }
+    return { share, copy, logShare, canShareFile, imageUrl: currentAsset?.url, status: status?.key === key ? status.value : null };
 }

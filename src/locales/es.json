@@ -1,0 +1,151 @@
+{
+  "main": {
+    "discord": "Servidor de Discord",
+    "or": " o ",
+    "globalList": "Global Demonlist",
+    "list": "Lista",
+    "mode": "Modo",
+    "navigation": "Navegación principal",
+    "allModes": "Todos los modos",
+    "chooseLanguage": "Elegir idioma",
+    "languageSuggestion": "¿Cambiar a {language}?",
+    "keepLanguage": "Mantener el idioma",
+    "privacy": "Política de privacidad",
+    "close": "Cerrar",
+    "menu": "Abrir el menú de navegación",
+    "homeLink": "Inicio de GDQuiz",
+    "settings": "Ajustes",
+    "loading": "Cargando…"
+  },
+  "footer": {
+    "created": "Hecho con ❤️ por",
+    "bugs": "¿Encontraste un error? Escríbeme por "
+  },
+  "HowToPlay": {
+    "title": "Cómo jugar",
+    "instructions": "{num, plural, one {Verás # demonio aleatorio} other {Verás # demonios aleatorios}} de la <list>Global Demonlist</list>. Ordénalos de más difícil a más fácil.",
+    "video": "Mira un vídeo de cada nivel y arrastra las tarjetas para ordenarlas.",
+    "tuned": "Sigue las novedades en nuestro ",
+    "close": "Cerrar instrucciones"
+  },
+  "home": {
+    "desc": "¿Cuánto sabes de Geometry Dash? Ordena los demonios de más difícil a más fácil y compara tu clasificación con la Global Demonlist.",
+    "button": "Empezar el reto",
+    "hardest": "Niveles más difíciles",
+    "levels": "Niveles por partida estándar",
+    "att": "Intentos",
+    "legendary": "Niveles legendarios",
+    "brutal": "De Amethyst a The Golden y Black Flag, ¿puedes ordenar los niveles más difíciles?",
+    "epic": "Jugadas increíbles",
+    "vid": "Mira cómo jugadores expertos superan niveles imposibles antes de ordenarlos.",
+    "ultimate": "La prueba definitiva",
+    "mastery": "Compara tu clasificación con la Global Demonlist. ¿Puedes acertar todos los niveles?",
+    "by": "de {author}"
+  },
+  "quizPage": {
+    "title": "Elige una dificultad",
+    "lvlNum": "Cantidad de niveles",
+    "easyRange": "Intervalo: toda la lista",
+    "easyButton": "Fácil",
+    "normalRange": "Intervalo: toda la lista",
+    "normalButton": "Normal",
+    "hardRange": "Intervalo: 100 posiciones consecutivas al azar",
+    "hardButton": "Difícil",
+    "customRange": "Intervalo: a tu elección",
+    "customButton": "Personalizado",
+    "customCount": "A tu elección",
+    "friendTitle": "Crea un reto para tus amigos",
+    "friendDesc": "Elige tus niveles y comparte un enlace al reto.",
+    "friendButton": "Amigos"
+  },
+  "mode": {
+    "error": "No se pudieron cargar los niveles. Escríbeme por ",
+    "backButton": "Volver a los modos",
+    "range": "Intervalo",
+    "playButton": "Jugar",
+    "search": "Buscar niveles…",
+    "selected": "{count, plural, one {# nivel seleccionado} other {# niveles seleccionados}}",
+    "copyButton": "Copiar enlace",
+    "noMode": "Este modo no existe",
+    "loading": "Cargando niveles…",
+    "empty": "No hay niveles que coincidan",
+    "more": "Cargar más",
+    "removeLevel": "Eliminar {name}",
+    "retry": "Volver a intentar",
+    "titleFriend": "Crea un reto para tus amigos",
+    "titleCustom": "Crea un reto personalizado",
+    "rangeFrom": "Desde el puesto",
+    "rangeTo": "Hasta el puesto"
+  },
+  "quiz": {
+    "loading": "Cargando el reto…",
+    "instructions": "Mostrar cómo jugar",
+    "title": "Ver niveles",
+    "level": "Nivel {current} de {total}",
+    "videoTitle": "{name} – demostración del nivel de Geometry Dash",
+    "dragToReorder": "Arrastra para reordenar",
+    "next": "Siguiente nivel",
+    "top": "Ordenar niveles →",
+    "topTitle": "Tu clasificación",
+    "topInstructions": "Arrastra las tarjetas y pon arriba el nivel más difícil.",
+    "submit": "Enviar clasificación",
+    "watchOnYouTube": "Ver en YouTube"
+  },
+  "results": {
+    "title": "Resultados",
+    "thanks": "¡Gracias por jugar! Únete a nuestro ",
+    "desc": "En verde los aciertos; en rojo los errores.",
+    "errors": "Errores",
+    "place": "en tu clasificación",
+    "relativePlace": "Puesto correcto entre {count}: {position}",
+    "realPlace": "Puesto en la Global Demonlist",
+    "playAgain": "Volver a jugar"
+  },
+  "video": {
+    "hide": "Ocultar vídeo",
+    "show": "Mostrar vídeo",
+    "ariaTitle": "{level} – demostración de Geometry Dash"
+  },
+  "errors": {
+    "fetchLevels": "No se pudieron cargar los niveles. Inténtalo de nuevo.",
+    "seed": "No se pudo crear el reto. Inténtalo de nuevo.",
+    "few": "Elige al menos 3 niveles.",
+    "title": "Algo salió mal",
+    "description": "Actualiza la página o vuelve al inicio.",
+    "retry": "Volver a intentar",
+    "home": "Ir al inicio",
+    "validation": "Revisa el número de niveles y el intervalo elegido.",
+    "catalogUnavailable": "El catálogo no está disponible. Inténtalo más tarde.",
+    "seedUnavailable": "No se pudo preparar este reto. Inténtalo de nuevo.",
+    "rangeTooSmall": "El intervalo elegido tiene muy pocos niveles.",
+    "invalidRange": "Elige un intervalo de puestos válido.",
+    "maxFriendLevels": "Puedes elegir como máximo 100 niveles.",
+    "copy": "No se pudo copiar el enlace. Inténtalo de nuevo."
+  },
+  "success": {
+    "fetchLevels": "Niveles cargados",
+    "copy": "Enlace copiado"
+  },
+  "seo": {
+    "home": {
+      "title": "Quiz de Geometry Dash: ordena los demonios – GDQuiz",
+      "description": "¿Cuánto sabes de Geometry Dash? Ordena los demonios de más difícil a más fácil en este quiz gratis y compara tu resultado con la Global Demonlist."
+    },
+    "quiz": {
+      "title": "Modos del quiz de Geometry Dash – GDQuiz",
+      "description": "Elige la dificultad, personaliza el intervalo de niveles o crea un reto de Geometry Dash para tus amigos."
+    },
+    "privacy": {
+      "title": "Política de privacidad – GDQuiz",
+      "description": "Lee la política de privacidad y descubre cómo GDQuiz gestiona los datos."
+    },
+    "play": {
+      "title": "Juega un reto de Geometry Dash – GDQuiz",
+      "description": "Ordena los niveles de Geometry Dash de más difícil a más fácil."
+    },
+    "result": {
+      "title": "Resultados del quiz – GDQuiz",
+      "description": "Compara tu clasificación de Geometry Dash con la Global Demonlist."
+    }
+  }
+}

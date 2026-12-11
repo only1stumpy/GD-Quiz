@@ -1,131 +1,55 @@
-import getVideoId from "@/functions/getVideoId";
-import { LevelData } from "@/types/level";
 import { NextRequest, NextResponse } from "next/server";
-import { LRUCache } from "lru-cache";
+import { z } from "zod";
+import type { Prisma } from "@prisma/client";
+import prisma from "@/lib/db";
+import { ensureDemonlistCatalog } from "@/lib/demonlist-sync";
 import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
 
-const embedCache = new LRUCache<string, boolean>({
-  max: 500,
-  ttl: 1000 * 60 * 60, // 1 hour
-  updateAgeOnGet: true,
-  allowStale: false,
+export const maxDuration = 40;
+
+const schema = z.object({
+  q: z.string().trim().max(80).default(""),
+  limit: z.coerce.number().int().min(1).max(50).default(24),
+  offset: z.coerce.number().int().min(0).max(20_000).default(0),
+  summary: z.literal("1").optional(),
 });
 
-const checkEmbedAvailability = async (videoUrl: string) => {
-  const videoId = getVideoId(videoUrl);
-  if (!videoId) return false;
-
-  if (embedCache.has(videoId)) {
-    return embedCache.get(videoId)!;
-  }
-
-  try {
-    const oembedResponse = await fetch(
-      `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}`
-    );
-
-    if (!oembedResponse.ok) {
-      embedCache.set(videoId, false);
-      return false;
-    }
-
-    embedCache.set(videoId, true);
-    return true;
-  } catch {
-    embedCache.set(videoId, false);
-    return false;
-  }
-};
-
-const checkVideosParallel = async (levels: LevelData[], maxParallel = 5) => {
-  const embeddableLevels: LevelData[] = [];
-  const levelsToCheck = [...levels];
-
-  while (levelsToCheck.length > 0) {
-    const batch = levelsToCheck.splice(0, maxParallel);
-    const results = await Promise.all(
-      batch.map((level) => checkEmbedAvailability(level.verification_url))
-    );
-
-    results.forEach((isEmbeddable, index) => {
-      if (isEmbeddable) {
-        embeddableLevels.push(batch[index]);
-      }
-    });
-  }
-
-  return embeddableLevels;
-};
-
-// Cache for 1 hour
-export const revalidate = 3600;
-
 export async function GET(req: NextRequest) {
-  // Apply rate limiting
-  const rateLimitResponse = await applyRateLimit(req, rateLimiters.levels);
-  if (rateLimitResponse) {
-    return rateLimitResponse;
-  }
-
-  const apiUrl = "https://api.demonlist.org/level/classic/list";
+  const params = schema.safeParse(Object.fromEntries(req.nextUrl.searchParams));
+  if (!params.success) return NextResponse.json({ success: false, error: "Invalid query" }, { status: 400 });
+  const limited = await applyRateLimit(req, rateLimiters.levels);
+  if (limited) return limited;
+  const { q, limit, offset, summary } = params.data;
 
   try {
-    const res = await fetch(apiUrl, {
-      next: { revalidate: 3600 }, // Cache for 1 hour
-    });
-
-    if (!res.ok) {
-      throw new Error(`Failed to fetch levels: ${res.status} ${res.statusText}`);
-    }
-
-    const data = await res.json();
-
-    if (!data.data?.levels || !Array.isArray(data.data.levels)) {
-      throw new Error("Invalid response format from demon list API");
-    }
-
-    const levelsWithVideo = data.data.levels.filter(
-        (level: { verification_url: string }) => level.verification_url
-    );
-
-    if (levelsWithVideo.length === 0) {
+    await ensureDemonlistCatalog();
+    if (summary) {
+      const stats = await prisma.demonlistLevel.aggregate({
+        _min: { placement: true }, _max: { placement: true }, _count: { id: true },
+      });
+      if (!stats._count.id) return NextResponse.json({ success: false, error: "Catalog unavailable" }, { status: 503 });
       return NextResponse.json({
-        success: true,
-        count: 0,
-        data: [],
-        message: "No levels with videos found",
+        success: true, min: stats._min.placement, max: stats._max.placement, count: stats._count.id,
       });
     }
 
-    const result = await checkVideosParallel(levelsWithVideo);
-
-    const response = NextResponse.json({
-      success: true,
-      count: result.length,
-      data: result,
+    const rank = q.match(/^#(\d{1,7})$/)?.[1];
+    const literal = q.replace(/[\\%_]/g, "\\$&");
+    const where: Prisma.DemonlistLevelWhereInput | undefined = rank
+      ? { placement: Number(rank) }
+      : q
+        ? { OR: [{ name: { contains: literal, mode: "insensitive" } }, { holder: { contains: literal, mode: "insensitive" } }] }
+        : undefined;
+    const rows = await prisma.demonlistLevel.findMany({
+      where, orderBy: [{ placement: "asc" }, { id: "asc" }], skip: offset, take: limit + 1,
+      select: { id: true, placement: true, name: true, holder: true },
     });
-
-    // CORS headers - restrict in production
-    const allowedOrigin = process.env.NODE_ENV === "production"
-      ? process.env.NEXT_PUBLIC_SITE_URL || "https://gdquiz.com"
-      : "http://localhost:3000";
-
-    response.headers.set("Access-Control-Allow-Origin", allowedOrigin);
-    response.headers.set("Access-Control-Allow-Methods", "GET, OPTIONS");
-    response.headers.set("Access-Control-Allow-Headers", "Content-Type");
-    response.headers.set("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=7200");
-
-    return response;
-  } catch (error) {
-    console.error("Error fetching levels:", error);
-
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Failed to fetch levels",
-        message: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({
+      success: true, data: rows.slice(0, limit),
+      nextOffset: rows.length > limit ? offset + limit : null,
+    });
+  } catch {
+    console.error("Could not read the Global Demonlist catalog");
+    return NextResponse.json({ success: false, error: "Catalog unavailable" }, { status: 503 });
   }
 }

@@ -1,0 +1,151 @@
+{
+  "main": {
+    "discord": "Server Discord",
+    "or": " atau ",
+    "globalList": "Global Demonlist",
+    "list": "Daftar",
+    "mode": "Mode",
+    "navigation": "Navigasi utama",
+    "allModes": "Semua mode",
+    "chooseLanguage": "Pilih bahasa",
+    "languageSuggestion": "Beralih ke {language}?",
+    "keepLanguage": "Pertahankan bahasa",
+    "privacy": "Kebijakan privasi",
+    "close": "Tutup",
+    "menu": "Buka menu navigasi",
+    "homeLink": "Beranda GDQuiz",
+    "settings": "Pengaturan",
+    "loading": "Memuat…"
+  },
+  "footer": {
+    "created": "Dibuat dengan ❤️ oleh",
+    "bugs": "Menemukan bug? Hubungi saya di "
+  },
+  "HowToPlay": {
+    "title": "Cara bermain",
+    "instructions": "Kamu akan melihat {num, number} demon acak dari <list>Global Demonlist</list>. Urutkan dari yang tersulit ke termudah.",
+    "video": "Tonton video tiap level, lalu seret kartu untuk mengurutkannya.",
+    "tuned": "Ikuti kabar terbaru di ",
+    "close": "Tutup petunjuk"
+  },
+  "home": {
+    "desc": "Seberapa baik kamu mengenal Geometry Dash? Urutkan demon dari tersulit ke termudah, lalu bandingkan dengan Global Demonlist.",
+    "button": "Mulai tantangan",
+    "hardest": "Level tersulit",
+    "levels": "Level per kuis standar",
+    "att": "Percobaan",
+    "legendary": "Level legendaris",
+    "brutal": "Dari Amethyst hingga The Golden dan Black Flag, bisakah kamu mengurutkan level yang paling sulit?",
+    "epic": "Aksi luar biasa",
+    "vid": "Tonton pemain andal menaklukkan level yang mustahil sebelum menyusun peringkatmu.",
+    "ultimate": "Ujian sesungguhnya",
+    "mastery": "Bandingkan peringkatmu dengan Global Demonlist. Bisakah kamu menebak semua posisi?",
+    "by": "oleh {author}"
+  },
+  "quizPage": {
+    "title": "Pilih tingkat kesulitan",
+    "lvlNum": "Jumlah level",
+    "easyRange": "Rentang: seluruh daftar",
+    "easyButton": "Mudah",
+    "normalRange": "Rentang: seluruh daftar",
+    "normalButton": "Normal",
+    "hardRange": "Rentang: 100 posisi berurutan yang dipilih secara acak",
+    "hardButton": "Sulit",
+    "customRange": "Rentang: pilihanmu",
+    "customButton": "Kustom",
+    "customCount": "Pilihanmu",
+    "friendTitle": "Buat tantangan untuk teman",
+    "friendDesc": "Pilih levelmu sendiri dan bagikan tautan kuisnya.",
+    "friendButton": "Teman"
+  },
+  "mode": {
+    "error": "Level gagal dimuat. Hubungi saya di ",
+    "backButton": "Kembali ke daftar mode",
+    "range": "Rentang",
+    "playButton": "Main",
+    "search": "Cari level…",
+    "selected": "{count, number} level dipilih",
+    "copyButton": "Salin tautan",
+    "noMode": "Mode ini tidak tersedia",
+    "loading": "Memuat level…",
+    "empty": "Tidak ada level yang cocok",
+    "more": "Muat lebih banyak",
+    "removeLevel": "Hapus {name}",
+    "retry": "Coba lagi",
+    "titleFriend": "Buat tantangan untuk teman",
+    "titleCustom": "Buat kuis kustom",
+    "rangeFrom": "Dari peringkat",
+    "rangeTo": "Hingga peringkat"
+  },
+  "quiz": {
+    "loading": "Memuat kuis…",
+    "instructions": "Tampilkan cara bermain",
+    "title": "Lihat level",
+    "level": "Level {current} dari {total}",
+    "videoTitle": "{name} – video level Geometry Dash",
+    "dragToReorder": "Seret untuk mengubah urutan",
+    "next": "Level berikutnya",
+    "top": "Urutkan level →",
+    "topTitle": "Peringkatmu",
+    "topInstructions": "Seret kartu dan letakkan level tersulit di bagian atas.",
+    "submit": "Kirim peringkat",
+    "watchOnYouTube": "Tonton di YouTube"
+  },
+  "results": {
+    "title": "Hasil",
+    "thanks": "Terima kasih sudah bermain! Bergabunglah di ",
+    "desc": "Hijau berarti benar, merah berarti salah.",
+    "errors": "Kesalahan",
+    "place": "di peringkatmu",
+    "relativePlace": "Posisi yang benar dari {count}: {position}",
+    "realPlace": "Peringkat Global Demonlist",
+    "playAgain": "Main lagi"
+  },
+  "video": {
+    "hide": "Sembunyikan video",
+    "show": "Tampilkan video",
+    "ariaTitle": "{level} – video Geometry Dash"
+  },
+  "errors": {
+    "fetchLevels": "Level gagal dimuat. Coba lagi.",
+    "seed": "Kuis gagal dibuat. Coba lagi.",
+    "few": "Pilih minimal 3 level.",
+    "title": "Terjadi kesalahan",
+    "description": "Muat ulang halaman atau kembali ke beranda.",
+    "retry": "Coba lagi",
+    "home": "Ke beranda",
+    "validation": "Periksa jumlah level dan rentang yang dipilih.",
+    "catalogUnavailable": "Katalog level tidak tersedia. Coba lagi nanti.",
+    "seedUnavailable": "Kuis ini gagal disiapkan. Coba lagi.",
+    "rangeTooSmall": "Rentang yang dipilih memuat terlalu sedikit level.",
+    "invalidRange": "Pilih rentang peringkat yang valid.",
+    "maxFriendLevels": "Kamu hanya bisa memilih maksimal 100 level.",
+    "copy": "Tautan gagal disalin. Coba lagi."
+  },
+  "success": {
+    "fetchLevels": "Level dimuat",
+    "copy": "Tautan disalin"
+  },
+  "seo": {
+    "home": {
+      "title": "Kuis Geometry Dash: Urutkan Demon – GDQuiz",
+      "description": "Seberapa baik kamu mengenal Geometry Dash? Urutkan demon berdasarkan tingkat kesulitan dalam kuis gratis dan bandingkan dengan Global Demonlist."
+    },
+    "quiz": {
+      "title": "Mode Kuis Geometry Dash – GDQuiz",
+      "description": "Pilih tingkat kesulitan, sesuaikan rentang level, atau buat tantangan Geometry Dash untuk teman."
+    },
+    "privacy": {
+      "title": "Kebijakan Privasi – GDQuiz",
+      "description": "Baca kebijakan privasi dan pelajari cara GDQuiz menangani data."
+    },
+    "play": {
+      "title": "Mainkan Tantangan Geometry Dash – GDQuiz",
+      "description": "Urutkan level Geometry Dash dari tersulit ke termudah."
+    },
+    "result": {
+      "title": "Hasil Kuis – GDQuiz",
+      "description": "Bandingkan peringkat Geometry Dash-mu dengan Global Demonlist."
+    }
+  }
+}

@@ -1,80 +1,108 @@
+import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import prisma from "@/lib/db";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import {Prisma} from "@prisma/client";
+import prisma from "@/lib/db";
+import { ensureDemonlistCatalog } from "@/lib/demonlist-sync";
 import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
 import { validateCsrfToken } from "@/lib/csrf";
+import { chooseSeedLevels } from "@/lib/seed-generator";
+import { FIXED_LEVEL_COUNTS } from "@/types/difficulty";
 
-const levelSchema = z.object({
-  id: z.number(),
-  name: z.string(),
-  placement: z.number(),
-  verification_url: z.string().url(),
-});
+export const maxDuration = 40;
 
-const seedRequestSchema = z.object({
-  seed: z.string().min(1).max(100),
-  mode: z.enum(["easy", "normal", "hard", "custom", "friend"]),
-  levels: z.array(levelSchema).min(1).max(100),
-});
+const position = z.number().int().positive().max(100_000);
+const schema = z.discriminatedUnion("mode", [
+  z.strictObject({ mode: z.literal("easy") }),
+  z.strictObject({ mode: z.literal("normal") }),
+  z.strictObject({ mode: z.literal("hard") }),
+  z.strictObject({ mode: z.literal("custom"), count: z.number().int().min(3).max(100), low: position, high: position }),
+  z.strictObject({ mode: z.literal("friend"), levelIds: z.array(z.number().int().positive().max(2_147_483_647)).min(3).max(100) }),
+]);
+
+function failure(status: number, error: string) {
+  return NextResponse.json({ success: false, error }, { status });
+}
+
+async function readSmallJson(req: NextRequest) {
+  const limit = 2048;
+  if (Number(req.headers.get("content-length")) > limit) return null;
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let body = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return JSON.parse(body + decoder.decode()) as unknown;
+      bytes += value.byteLength;
+      if (bytes > limit) {
+        void reader.cancel().catch(() => {});
+        return null;
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 export async function POST(req: NextRequest) {
-  // Apply rate limiting
-  const rateLimitResponse = await applyRateLimit(req, rateLimiters.seedCreate);
-  if (rateLimitResponse) {
-    return rateLimitResponse;
-  }
-
-  // Validate CSRF token
-  if (!validateCsrfToken(req)) {
-    return NextResponse.json(
-      { success: false, error: "Invalid CSRF token" },
-      { status: 403 }
-    );
-  }
-
+  const rateLimited = await applyRateLimit(req, rateLimiters.seedCreate);
+  if (rateLimited) return rateLimited;
+  if (!validateCsrfToken(req)) return failure(403, "Invalid CSRF token");
+  let data: unknown;
   try {
-    const body = await req.json();
+    data = await readSmallJson(req);
+  } catch {
+    return failure(400, "Invalid JSON");
+  }
+  const checked = schema.safeParse(data);
+  if (!checked.success) return failure(400, "Invalid input");
+  const input = checked.data;
+  const { mode } = input;
 
-    // Validate input data
-    const validatedData = seedRequestSchema.parse(body);
-
-    // Set expiration to 30 days from now
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 30);
-
-    await prisma.seed.create({
-      data: {
-        seed: validatedData.seed,
-        mode: validatedData.mode,
-        levels: validatedData.levels as Prisma.InputJsonValue,
-        expiresAt
-      },
+  if (mode === "friend" && new Set(input.levelIds).size !== input.levelIds.length) return failure(400, "Duplicate levels");
+  if (mode === "custom" && input.low > input.high) return failure(400, "Invalid range");
+  const count = mode === "custom" ? input.count : mode === "friend" ? input.levelIds.length : FIXED_LEVEL_COUNTS[mode];
+  try {
+    await ensureDemonlistCatalog();
+    const where = mode === "custom"
+      ? { placement: { gte: input.low, lte: input.high } }
+      : mode === "friend" ? { id: { in: input.levelIds } } : undefined;
+    const candidates = await prisma.demonlistLevel.findMany({
+      where, select: { id: true, placement: true },
     });
+    if (candidates.length < count) return failure(422, "Not enough playable levels in this selection");
 
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Failed to save seed:", error);
-
-    // Handle Prisma unique constraint violation (seed collision)
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      return NextResponse.json(
-        { success: false, error: "Seed collision detected. Please retry." },
-        { status: 409 }
-      );
+    for (let retry = 0; retry < 3; retry++) {
+      const seed = randomBytes(9).toString("base64url");
+      const selection = chooseSeedLevels(seed, mode, candidates, count);
+      if (selection.length < count) return failure(422, "Not enough playable levels in this selection");
+      const levels = await prisma.demonlistLevel.findMany({
+        where: { id: { in: selection.map(({ id }) => id) } },
+        select: { id: true, placement: true, payload: true },
+      });
+      const byId = new Map(levels.map((level) => [level.id, level]));
+      const resolved = selection.map(({ id }) => byId.get(id));
+      // Catalog may be refreshed between the two reads. Never save a partial or mixed ranking.
+      if (resolved.some((row, i) => !row || row.placement !== selection[i].placement)) continue;
+      try {
+        await prisma.seed.create({
+          data: {
+            seed, mode, levels: resolved.map((row) => row!.payload) as Prisma.InputJsonValue,
+            expiresAt: new Date(Date.now() + 30 * 86_400_000),
+          },
+        });
+        return NextResponse.json({ success: true, seed }, { status: 201 });
+      } catch (error) {
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) throw error;
+      }
     }
-
-    // Return specific error for validation failures
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        { success: false, error: "Invalid input data", details: error.issues },
-        { status: 400 }
-      );
-    }
-
-    return NextResponse.json(
-      { success: false, error: "Internal server error" },
-      { status: 500 }
-    );
+    return failure(503, "Catalog is refreshing. Try again.");
+  } catch {
+    console.error("Could not create a GDQuiz seed");
+    return failure(503, "Quiz temporarily unavailable");
   }
 }

@@ -26,6 +26,7 @@ model Event {
   attemptId  String   @map("attempt_id") @db.Uuid
   mode       String
   language   String
+  source     String?
   levelCount Int?     @map("level_count")
   score      Int?
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -33,4 +34,28 @@ model Event {
   @@unique([attemptId, name])
   @@index([createdAt])
   @@map("events")
+}
+
+model SearchConsoleMetric {
+  day         DateTime @db.Date
+  dimension   String
+  key         String
+  clicks      Int
+  impressions Int
+  position    Float
+
+  @@id([day, dimension, key])
+  @@index([dimension, day])
+  @@map("search_console_metrics")
+}
+
+model DemonlistLevel {
+  id        Int    @id
+  placement Int
+  name      String
+  holder    String
+  payload   Json
+
+  @@index([placement, id])
+  @@map("demonlist_levels")
 }

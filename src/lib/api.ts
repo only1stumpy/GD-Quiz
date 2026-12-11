@@ -1,150 +1,76 @@
-import {LevelData} from "@/types/level";
+import type { LevelChoice, LevelData } from "@/types/level";
 
-// Cache for CSRF token with expiry
-let csrfToken: string | null = null;
-let csrfTokenExpiry: number | null = null;
+type SeedSettings =
+  | { mode: "easy" | "normal" | "hard" }
+  | { mode: "custom"; count: number; low: number; high: number }
+  | { mode: "friend"; levelIds: number[] };
 
-/**
- * Fetch CSRF token from server
- */
-async function getCsrfToken(): Promise<string> {
-    const now = Date.now();
+export class ApiError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+  }
+}
 
-    // Return cached token if still valid (23 hours for safety margin)
-    if (csrfToken && csrfTokenExpiry && now < csrfTokenExpiry) {
-        return csrfToken;
-    }
+let csrfToken: Promise<string> | undefined;
+let csrfTokenExpires = 0;
 
-    try {
-        const res = await fetch("/api/csrf");
-        if (!res.ok) {
-            throw new Error("Failed to fetch CSRF token");
-        }
-
-        const data = await res.json();
-        if (!data.success || !data.token) {
-            throw new Error("Invalid CSRF token response");
-        }
-
-        csrfToken = data.token;
-        csrfTokenExpiry = now + (23 * 60 * 60 * 1000); // 23 hours
-
-        if (!csrfToken) {
-            throw new Error("CSRF token is null");
-        }
-
-        return csrfToken;
-    } catch (error) {
-        console.error("CSRF token fetch error:", error);
+function getCsrfToken() {
+  if (!csrfToken || Date.now() >= csrfTokenExpires) {
+    csrfTokenExpires = Date.now() + 23 * 60 * 60 * 1000;
+    csrfToken = fetch("/api/csrf", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new ApiError(response.status, "Unable to initialize quiz");
+        const { success, token } = await response.json();
+        if (!success || typeof token !== "string") throw new ApiError(500, "Invalid token response");
+        return token;
+      })
+      .catch((error: unknown) => {
+        csrfToken = undefined;
         throw error;
-    }
+      });
+  }
+  return csrfToken;
+}
+
+async function readJson<T>(response: Response): Promise<T> {
+  if (!response.ok) throw new ApiError(response.status, "GDQuiz request failed");
+  return response.json() as Promise<T>;
 }
 
 export const API = {
-    //  Запрос на получение всех уровней
-     getAllLevels: async(signal: AbortSignal): Promise<LevelData[]> => {
-        try {
-            const res = await fetch("/api/levels", { signal });
+  async getCatalogSummary(signal: AbortSignal) {
+    const response = await fetch("/api/levels?summary=1", { signal });
+    return readJson<{ min: number; max: number; count: number }>(response);
+  },
 
-            if (!res.ok) {
-                throw new Error(`HTTP error! status: ${res.status}`);
-            }
+  async searchLevels(query: string, offset: number, signal: AbortSignal) {
+    const params = new URLSearchParams({ q: query, offset: String(offset), limit: "24" });
+    const response = await fetch(`/api/levels?${params}`, { signal });
+    return readJson<{ data: LevelChoice[]; nextOffset: number | null }>(response);
+  },
 
-            const json = await res.json();
-
-            if (!json.success || !Array.isArray(json.data)) {
-                throw new Error("Invalid response format");
-            }
-
-            return json.data;
-        } catch (err) {
-            if (err instanceof Error && err.name === 'AbortError') {
-                throw err;
-            }
-            throw new Error(err instanceof Error ? err.message : 'Failed to load levels');
-        }
-     },
-    // Запрос на создание сида с заданными параметрами
-    seed: async (seed: string, mode: string, levels: LevelData[]): Promise<Response> => {
-        try {
-            // Get CSRF token before making POST request
-            const token = await getCsrfToken();
-
-            const res = await fetch("/api/seed", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "x-csrf-token": token,
-                },
-                body: JSON.stringify({
-                    seed,
-                    mode,
-                    levels,
-                }),
-            });
-
-            if (!res.ok) {
-                // If CSRF token is invalid, clear cache and retry once
-                if (res.status === 403) {
-                    csrfToken = null;
-                    const retryToken = await getCsrfToken();
-
-                    const retryRes = await fetch("/api/seed", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "x-csrf-token": retryToken,
-                        },
-                        body: JSON.stringify({
-                            seed,
-                            mode,
-                            levels,
-                        }),
-                    });
-
-                    if (!retryRes.ok) {
-                        if (retryRes.status === 403) {
-                            throw new Error("Security validation failed. Please refresh the page and try again.");
-                        }
-                        throw new Error(`Failed to save quiz: ${retryRes.status}`);
-                    }
-
-                    return retryRes;
-                }
-
-                throw new Error(`Failed to save quiz: ${res.status}`);
-            }
-
-            return res;
-        } catch (err) {
-            throw new Error(err instanceof Error ? err.message : 'Failed to save quiz');
-        }
-    },
-    // Запрос на получение сида по seed и mode
-    getSeed: async (seed: string, mode: string, signal: AbortSignal) => {
-        try {
-            const res = await fetch(`/api/seed/get?seed=${seed}&mode=${mode}`, { signal });
-
-            if (!res.ok) {
-                if (res.status === 404) {
-                    throw new Error('Quiz not found');
-                }
-                throw new Error(`HTTP error! status: ${res.status}`);
-            }
-
-            const json = await res.json();
-
-            if (!json.levels || !Array.isArray(json.levels)) {
-                throw new Error("Invalid quiz data");
-            }
-
-            return json;
-        } catch (err) {
-            if (err instanceof Error && err.name === 'AbortError') {
-                throw err;
-            }
-            throw new Error(err instanceof Error ? err.message : 'Failed to load quiz');
-        }
+  async createSeed(input: SeedSettings) {
+    for (let retry = 0; retry < 2; retry++) {
+      const token = await getCsrfToken();
+      const response = await fetch("/api/seed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-csrf-token": token },
+        body: JSON.stringify(input),
+      });
+      if (response.status === 403 && retry === 0) {
+        csrfToken = undefined;
+        continue;
+      }
+      return readJson<{ seed: string }>(response);
     }
+    throw new ApiError(403, "Quiz request forbidden");
+  },
 
-}
+  async getSeed(seed: string, mode: string, signal: AbortSignal) {
+    const params = new URLSearchParams({ seed, mode });
+    const response = await fetch(`/api/seed/get?${params}`, { signal });
+    const data = await readJson<{ levels: LevelData[] }>(response);
+    if (!Array.isArray(data.levels)) throw new ApiError(500, "Invalid quiz response");
+    return data;
+  },
+};

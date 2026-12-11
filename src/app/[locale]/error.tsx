@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocales } from "@/hooks/useLocales";
-import Link from "next/link";
+import {Link} from "@/i18n/navigation";
 
 type Props = {
   error: Error & { digest?: string };

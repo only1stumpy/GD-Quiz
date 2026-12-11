@@ -1,10 +1,9 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { LevelData } from "@/types/level";
 import getVideoId from "@/functions/getVideoId";
-import autoAnimate from "@formkit/auto-animate";
 import {useLocales} from "@/hooks/useLocales";
 
 type Props = {
@@ -20,12 +19,7 @@ export default function SortableLevel(props: Props) {
     });
 
   const [expanded, setExpanded] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
   const videoId = getVideoId(props.level.verification_url);
-
-  useEffect(() => {
-    if (containerRef.current) autoAnimate(containerRef.current);
-  }, []);
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -42,14 +36,14 @@ export default function SortableLevel(props: Props) {
     <div
       ref={setNodeRef}
       style={style}
-      className="bg-(--card-bg) p-4 mb-4 rounded-xl border border-white/10 text-white backdrop-blur-lg"
+      className="sortable-card mb-4 rounded-xl border border-(--card-border) p-4 text-white"
     >
       <div
         className="text-sm opacity-70 mb-1 flex items-center cursor-move select-none"
         {...attributes}
         {...listeners}
         data-dnd-kit-drag-handle
-        aria-label="Drag to reorder"
+        aria-label={locale("quiz.dragToReorder")}
         style={{
           touchAction: "none",
         }}
@@ -65,7 +59,8 @@ export default function SortableLevel(props: Props) {
       <button
         type="button"
         onClick={toggle}
-        className="flex items-center gap-1 text-sm text-(--neon-blue) mb-3 cursor-pointer select-none"
+        aria-expanded={expanded}
+        className="mb-1 flex min-h-11 cursor-pointer select-none items-center gap-2 text-sm text-(--neon-blue)"
       >
         {expanded
           ? locale("video.hide")
@@ -79,7 +74,7 @@ export default function SortableLevel(props: Props) {
         </span>
       </button>
 
-      <div ref={containerRef}>
+      <div>
         {expanded && videoId && (
           <div className="aspect-video w-full rounded-md overflow-hidden border border-white/10">
             <iframe
@@ -87,7 +82,7 @@ export default function SortableLevel(props: Props) {
               allowFullScreen
               loading="lazy"
               className="w-full h-full"
-              title={`${props.level.name} - Geometry Dash level showcase video`}
+              title={locale("video.ariaTitle", { level: props.level.name })}
             />
           </div>
         )}

@@ -1,0 +1,68 @@
+import "server-only";
+import prisma from "@/lib/db";
+
+type VisitDay = { day: string; visits: number };
+type Source = { source: string; visits: number };
+type Funnel = { mode: string; started: number; completed: number; averageScore: number | null };
+type SearchDay = { day: Date; clicks: number; impressions: number; position: number };
+type SearchGroup = { key: string; clicks: number; impressions: number; position: number | null };
+
+export async function getAdminMetrics() {
+    const since = new Date(Date.now() - 28 * 86400000);
+    const [visits, sources, funnel, actions, lastSearchDay] = await Promise.all([
+        prisma.$queryRaw<VisitDay[]>`
+            SELECT (created_at AT TIME ZONE 'UTC')::date::text AS day, COUNT(*)::int AS visits
+            FROM events WHERE name = 'visit' AND created_at >= ${since}
+            GROUP BY 1 ORDER BY 1
+        `,
+        prisma.$queryRaw<Source[]>`
+            SELECT COALESCE(source, 'other') AS source, COUNT(*)::int AS visits
+            FROM events WHERE name = 'visit' AND created_at >= ${since}
+            GROUP BY 1 ORDER BY 2 DESC, 1
+        `,
+        prisma.$queryRaw<Funnel[]>`
+            SELECT s.mode, COUNT(*)::int AS started, COUNT(f.id)::int AS completed, AVG(f.score)::float AS "averageScore"
+            FROM events s
+            LEFT JOIN events f ON f.attempt_id = s.attempt_id AND f.name = 'quiz_finished' AND f.mode = s.mode
+            WHERE s.name = 'quiz_started' AND s.created_at >= ${since}
+            GROUP BY s.mode ORDER BY started DESC, s.mode
+        `,
+        prisma.$queryRaw<{ name: string; total: number }[]>`
+            SELECT name, COUNT(*)::int AS total FROM events
+            WHERE created_at >= ${since} AND name IN ('share_clicked','seed_opened')
+            GROUP BY name ORDER BY name
+        `,
+        prisma.searchConsoleMetric.findFirst({
+            where: { dimension: "property" }, select: { day: true }, orderBy: { day: "desc" },
+        }),
+    ]);
+
+    const start = lastSearchDay ? new Date(lastSearchDay.day.getTime() - 27 * 86400000) : null;
+    async function buckets(dimension: "query" | "country", sinceDay: Date) {
+        return prisma.$queryRaw<SearchGroup[]>`
+            SELECT key, SUM(clicks)::int AS clicks, SUM(impressions)::int AS impressions,
+              SUM(position * impressions) / NULLIF(SUM(impressions), 0) AS position
+            FROM search_console_metrics WHERE day >= ${sinceDay}::date AND dimension = ${dimension}
+            GROUP BY key ORDER BY clicks DESC, impressions DESC, key LIMIT 20
+        `;
+    }
+    const [search, queries, countries] = start ? await Promise.all([
+        prisma.searchConsoleMetric.findMany({
+            where: { dimension: "property", day: { gte: start } },
+            select: { day: true, clicks: true, impressions: true, position: true },
+            orderBy: { day: "asc" },
+        }),
+        buckets("query", start),
+        buckets("country", start),
+    ]) : [[], [], []] as [SearchDay[], SearchGroup[], SearchGroup[]];
+
+    return { visits, sources, funnel, actions, search, queries, countries, latestSearchDay: lastSearchDay?.day };
+}
+
+export function isPeak(count: number, prior: number[]) {
+    if (prior.length < 3) return false;
+    const sorted = [...prior].sort((a, b) => a - b);
+    const middle = Math.floor(sorted.length / 2);
+    const median = sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+    return count >= 2 * median && count - median >= 10;
+}

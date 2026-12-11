@@ -19,6 +19,11 @@ const rateLimitNamespace = process.env.VERCEL_ENV === "preview"
   : "@upstash/ratelimit";
 
 export const rateLimiters = {
+  adminLogin: new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(8, "1 m"),
+    prefix: `${rateLimitNamespace}:admin-login`,
+  }),
   // Quiz telemetry is non-critical; keep invalid or automated traffic out of Postgres.
   events: new Ratelimit({
     redis,

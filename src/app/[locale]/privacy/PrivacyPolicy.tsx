@@ -1,15 +1,12 @@
-"use client";
-import useLanguageStore from "@/store/useLanguageStore";
-
-export default function PrivacyPage() {
-  const language = useLanguageStore((state) => state.language);
+export default function PrivacyPolicy({language}: {language: "en" | "ru"}) {
 
   const content = {
     en: {
       title: "Privacy Policy",
-      lastUpdated: "Last updated: October 30, 2025",
+      lastUpdated: "Last updated: December 11, 2026",
       intro1:
         "This Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your information when You use the Service and tells You about Your privacy rights and how the law protects You.",
+      analytics: "First-party game statistics use a random per-attempt ID and record quiz mode, score and language, plus one visit per tab session with a coarse referral-source category. We do not store IP addresses, browser user agents, full referring URLs or seed values in the game analytics table. IP addresses may be used separately to limit request rates.",
       intro2:
         "We use Your Personal data to provide and improve the Service. By using the Service, You agree to the collection and use of information in accordance with this Privacy Policy.",
       sections: {
@@ -107,7 +104,8 @@ export default function PrivacyPage() {
     },
     ru: {
       title: "Политика конфиденциальности",
-      lastUpdated: "Последнее обновление: 30 октября 2025",
+      analytics: "Собственная статистика квиза использует случайный идентификатор попытки и фиксирует режим, счет и язык. Также учитывается одно посещение за сессию вкладки и общая категория источника перехода. IP-адреса, строка браузера, полные адреса переходов и значения сидов в таблицу игровой статистики не записываются. IP-адрес может отдельно использоваться для ограничения частоты запросов.",
+      lastUpdated: "Последнее обновление: 11 декабря 2026",
       intro1:
         "Эта Политика конфиденциальности описывает наши правила и процедуры сбора, использования и раскрытия вашей информации при использовании Сервиса, а также информирует вас о ваших правах на конфиденциальность и о том, как закон защищает вас.",
       intro2:
@@ -211,7 +209,7 @@ export default function PrivacyPage() {
   const t = content[language];
 
   return (
-    <div className="min-h-screen py-12 px-4 md:px-8">
+    <div lang={language} className="min-h-screen py-12 px-4 md:px-8">
       <div className="max-w-[900px] mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
@@ -222,7 +220,7 @@ export default function PrivacyPage() {
         </div>
 
         {/* Content Container */}
-        <div className="bg-[var(--card-bg)] backdrop-blur-md border border-[var(--card-border)] rounded-3xl p-8 md:p-12">
+        <div className="bg-[var(--card-bg)] border border-[var(--card-border)] rounded-3xl p-8 md:p-12">
           {/* Introduction */}
           <div className="mb-10">
             <p className="mb-4 text-base leading-relaxed opacity-90">{t.intro1}</p>
@@ -290,6 +288,7 @@ export default function PrivacyPage() {
                   </h4>
                   <p className="mb-3 opacity-90">{t.sections.collecting.types.usage.text1}</p>
                   <p className="opacity-90">{t.sections.collecting.types.usage.text2}</p>
+                  <p className="text-sm opacity-90">{t.analytics}</p>
                 </div>
 
                 <div className="bg-[var(--bg-dark)]/30 rounded-xl p-6 border border-[var(--card-border)]/50">

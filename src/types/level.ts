@@ -10,3 +10,5 @@ export type LevelData = {
   verification_url: string;
   date_created: string;
 }
+
+export type LevelChoice = Pick<LevelData, "id" | "placement" | "name" | "holder">;

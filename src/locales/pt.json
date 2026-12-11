@@ -1,0 +1,151 @@
+{
+  "main": {
+    "discord": "Servidor do Discord",
+    "or": " ou ",
+    "globalList": "Global Demonlist",
+    "list": "Lista",
+    "mode": "Modo",
+    "navigation": "Navegação principal",
+    "allModes": "Todos os modos",
+    "chooseLanguage": "Escolher idioma",
+    "languageSuggestion": "Mudar para {language}?",
+    "keepLanguage": "Manter o idioma",
+    "privacy": "Política de privacidade",
+    "close": "Fechar",
+    "menu": "Abrir menu de navegação",
+    "homeLink": "Página inicial do GDQuiz",
+    "settings": "Configurações",
+    "loading": "Carregando…"
+  },
+  "footer": {
+    "created": "Feito com ❤️ por",
+    "bugs": "Achou um erro? Fale comigo no "
+  },
+  "HowToPlay": {
+    "title": "Como jogar",
+    "instructions": "{num, plural, one {Você verá # demônio aleatório} other {Você verá # demônios aleatórios}} da <list>Global Demonlist</list>. Ordene do mais difícil ao mais fácil.",
+    "video": "Assista ao vídeo de cada fase e arraste os cartões para montar seu ranking.",
+    "tuned": "Acompanhe as novidades no nosso ",
+    "close": "Fechar instruções"
+  },
+  "home": {
+    "desc": "Quanto você sabe de Geometry Dash? Ordene os demônios do mais difícil ao mais fácil e compare seu ranking com a Global Demonlist.",
+    "button": "Começar o desafio",
+    "hardest": "Fases mais difíceis",
+    "levels": "Fases por partida padrão",
+    "att": "Tentativas",
+    "legendary": "Fases lendárias",
+    "brutal": "De Amethyst a The Golden e Black Flag, você consegue classificar as fases mais difíceis?",
+    "epic": "Jogadas incríveis",
+    "vid": "Veja jogadores habilidosos vencerem fases impossíveis antes de classificá-las.",
+    "ultimate": "O teste definitivo",
+    "mastery": "Compare seu ranking com a Global Demonlist. Você consegue acertar todas as fases?",
+    "by": "por {author}"
+  },
+  "quizPage": {
+    "title": "Escolha a dificuldade",
+    "lvlNum": "Número de fases",
+    "easyRange": "Faixa: lista inteira",
+    "easyButton": "Fácil",
+    "normalRange": "Faixa: lista inteira",
+    "normalButton": "Normal",
+    "hardRange": "Faixa: 100 posições consecutivas aleatórias",
+    "hardButton": "Difícil",
+    "customRange": "Faixa: à sua escolha",
+    "customButton": "Personalizado",
+    "customCount": "À sua escolha",
+    "friendTitle": "Crie um desafio para amigos",
+    "friendDesc": "Escolha suas fases e compartilhe o link do quiz.",
+    "friendButton": "Amigos"
+  },
+  "mode": {
+    "error": "Não foi possível carregar as fases. Fale comigo no ",
+    "backButton": "Voltar aos modos",
+    "range": "Faixa",
+    "playButton": "Jogar",
+    "search": "Buscar fases…",
+    "selected": "{count, plural, one {# fase escolhida} other {# fases escolhidas}}",
+    "copyButton": "Copiar link",
+    "noMode": "Esse modo não existe",
+    "loading": "Carregando fases…",
+    "empty": "Nenhuma fase encontrada",
+    "more": "Carregar mais",
+    "removeLevel": "Remover {name}",
+    "retry": "Tentar novamente",
+    "titleFriend": "Crie um desafio para amigos",
+    "titleCustom": "Crie um quiz personalizado",
+    "rangeFrom": "Da posição",
+    "rangeTo": "Até a posição"
+  },
+  "quiz": {
+    "loading": "Carregando o quiz…",
+    "instructions": "Mostrar como jogar",
+    "title": "Ver fases",
+    "level": "Fase {current} de {total}",
+    "videoTitle": "{name} – demonstração de fase do Geometry Dash",
+    "dragToReorder": "Arraste para reordenar",
+    "next": "Próxima fase",
+    "top": "Ordenar fases →",
+    "topTitle": "Seu ranking",
+    "topInstructions": "Arraste os cartões e deixe a fase mais difícil no topo.",
+    "submit": "Enviar ranking",
+    "watchOnYouTube": "Assistir no YouTube"
+  },
+  "results": {
+    "title": "Resultados",
+    "thanks": "Valeu por jogar! Entre no nosso ",
+    "desc": "Verde indica acerto; vermelho indica erro.",
+    "errors": "Erros",
+    "place": "no seu ranking",
+    "relativePlace": "Posição correta entre {count}: {position}",
+    "realPlace": "Posição na Global Demonlist",
+    "playAgain": "Jogar de novo"
+  },
+  "video": {
+    "hide": "Ocultar vídeo",
+    "show": "Mostrar vídeo",
+    "ariaTitle": "{level} – demonstração de Geometry Dash"
+  },
+  "errors": {
+    "fetchLevels": "Não foi possível carregar as fases. Tente novamente.",
+    "seed": "Não foi possível criar o quiz. Tente novamente.",
+    "few": "Escolha pelo menos 3 fases.",
+    "title": "Algo deu errado",
+    "description": "Atualize a página ou volte ao início.",
+    "retry": "Tentar novamente",
+    "home": "Voltar ao início",
+    "validation": "Verifique o número de fases e a faixa escolhida.",
+    "catalogUnavailable": "O catálogo de fases está indisponível. Tente mais tarde.",
+    "seedUnavailable": "Não foi possível preparar este quiz. Tente novamente.",
+    "rangeTooSmall": "A faixa escolhida tem poucas fases.",
+    "invalidRange": "Escolha uma faixa válida de posições.",
+    "maxFriendLevels": "Você pode escolher no máximo 100 fases.",
+    "copy": "Não foi possível copiar o link. Tente novamente."
+  },
+  "success": {
+    "fetchLevels": "Fases carregadas",
+    "copy": "Link copiado"
+  },
+  "seo": {
+    "home": {
+      "title": "Quiz de Geometry Dash: classifique os demônios – GDQuiz",
+      "description": "Quanto você sabe de Geometry Dash? Jogue de graça, ordene os demônios por dificuldade e compare seu resultado com a Global Demonlist."
+    },
+    "quiz": {
+      "title": "Modos do quiz de Geometry Dash – GDQuiz",
+      "description": "Escolha a dificuldade, personalize a faixa de fases ou crie um desafio de Geometry Dash para seus amigos."
+    },
+    "privacy": {
+      "title": "Política de privacidade – GDQuiz",
+      "description": "Leia a política de privacidade e saiba como o GDQuiz trata os dados."
+    },
+    "play": {
+      "title": "Jogue um desafio de Geometry Dash – GDQuiz",
+      "description": "Ordene as fases de Geometry Dash da mais difícil à mais fácil."
+    },
+    "result": {
+      "title": "Resultados do quiz – GDQuiz",
+      "description": "Compare seu ranking do Geometry Dash com a Global Demonlist."
+    }
+  }
+}

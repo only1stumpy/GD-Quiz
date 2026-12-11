@@ -6,7 +6,7 @@ export function useNotify() {
     const {locale} = useLocales()
     return {
         error: (errorType: string, error: string) => {
-            toast.error(locale("error."+errorType));
+            toast.error(locale("errors."+errorType));
             console.error(`${errorType}: ${error}`);
         },
         success: (successType:string) => {

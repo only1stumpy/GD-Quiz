@@ -1,95 +1,151 @@
 {
   "main": {
     "discord": "Discord server",
-    "or": " or "
+    "or": " or ",
+    "globalList": "Global Demonlist",
+    "list": "List",
+    "mode": "Mode",
+    "navigation": "Main navigation",
+    "allModes": "All modes",
+    "chooseLanguage": "Choose language",
+    "languageSuggestion": "Switch to {language}?",
+    "keepLanguage": "Keep current language",
+    "privacy": "Privacy Policy",
+    "close": "Close",
+    "menu": "Open navigation menu",
+    "homeLink": "GDQuiz home",
+    "settings": "Settings",
+    "loading": "Loading…"
   },
-  "footer":{
-    "created": "Created with ❤\uFE0F by",
-    "bugs": "If you find any bugs, dm me on "
+  "footer": {
+    "created": "Made with ❤️ by",
+    "bugs": "Found a bug? Contact me on "
   },
   "HowToPlay": {
     "title": "How to Play",
-    "shown": "You will be shown ",
-    "demonlist": " random demons from the ",
-    "task": ". Your task is to rank them from hardest (top) to easiest (bottom).",
-    "video": "Watch the video of each level, then place it in your top using drag-and-drop.",
-    "tuned": "Stay tuned and join our "
+    "instructions": "{num, plural, one {You will see # random demon from the <list>Global Demonlist</list>.} other {You will see # random demons from the <list>Global Demonlist</list>.}} Rank them from hardest to easiest.",
+    "video": "Watch a video of each level, then drag the cards into your ranking.",
+    "tuned": "Get updates on our ",
+    "close": "Close instructions"
   },
   "home": {
     "desc": "How well do you know Geometry Dash? Rank demons from hardest to easiest, then see how your picks compare with the Global Demonlist.",
     "button": "Start Challenge",
-    "hardest": "Hardest Levels",
+    "hardest": "Hardest levels",
     "levels": "Levels per standard quiz",
     "att": "Attempts",
-    "legendary": "Legendary Levels",
-    "brutal": "Face the most brutal and legendary levels from the Geometry Dash demon list. From Amethyst to The Golden to Black Flag - can you rank them correctly?",
-    "epic": "Epic Showcases",
-    "vid": "Watch mind-blowing YouTube videos of the most skilled players conquering impossible levels. See the raw difficulty in action before making your choice.",
-    "ultimate": "Ultimate Test",
-    "mastery": "Prove your mastery by comparing your rankings with the official difficulty list. Only true GD legends can achieve perfect scores!"
+    "legendary": "Legendary levels",
+    "brutal": "From Amethyst to The Golden and Black Flag, can you rank the hardest levels?",
+    "epic": "Epic showcases",
+    "vid": "Watch skilled players tackle impossible levels before you place them in your ranking.",
+    "ultimate": "The ultimate test",
+    "mastery": "Compare your ranking with the Global Demonlist. Can you get every level right?",
+    "by": "by {author}"
   },
   "quizPage": {
-    "title": "Choose the difficulty",
+    "title": "Choose a difficulty",
     "lvlNum": "Number of levels",
-    "easyRange": "Range: all top",
+    "easyRange": "Range: entire list",
     "easyButton": "Easy",
-    "normalRange": "Range: all top",
+    "normalRange": "Range: entire list",
     "normalButton": "Normal",
-    "hardRange": "Range: random 100 range (like top 700-800 or 220-320)",
+    "hardRange": "Range: a random span of 100 ranks",
     "hardButton": "Hard",
-    "customRange": "Range: custom",
+    "customRange": "Range: your choice",
     "customButton": "Custom",
     "customCount": "Your choice",
-    "friendTitle": "Create your own game!",
-    "friendDesc": "You can create your own game with any levels you want. You can choose number of levels, choose any level, copy link and send your friends!",
-    "friendButton": "Friend"
+    "friendTitle": "Create a challenge for friends",
+    "friendDesc": "Pick your own levels and share a link to your quiz.",
+    "friendButton": "Friends"
   },
   "mode": {
-    "error": "Error: Unable to fetch levels. Please dm me on ",
-    "backButton": "Go back",
+    "error": "Unable to load levels. Contact me on ",
+    "backButton": "Back to modes",
     "range": "Range",
     "playButton": "Play",
-    "search": "Search levels...",
-    "selected": "selected",
+    "search": "Search levels…",
+    "selected": "{count, plural, one {# level selected} other {# levels selected}}",
     "copyButton": "Copy link",
-    "noMode": "This mode doesn't exist"
+    "noMode": "This mode does not exist",
+    "loading": "Loading levels…",
+    "empty": "No matching levels",
+    "more": "Load more",
+    "removeLevel": "Remove {name}",
+    "retry": "Try again",
+    "titleFriend": "Make a challenge for friends",
+    "titleCustom": "Create a custom quiz",
+    "rangeFrom": "From rank",
+    "rangeTo": "To rank"
   },
   "quiz": {
-    "loading": "Loading quiz...",
-    "instructions": "Show how to play instructions",
+    "loading": "Loading quiz…",
+    "instructions": "Show how to play",
     "title": "View levels",
-    "level": "Level ",
+    "level": "Level {current} of {total}",
+    "videoTitle": "{name} – Geometry Dash level showcase",
+    "dragToReorder": "Drag to reorder",
     "next": "Next level",
     "top": "Rank levels →",
-    "topTitle": "Your current top",
-    "topInstructions": "Drag the levels. At the top - hardest.",
-    "submit": "Submit top"
+    "topTitle": "Your ranking",
+    "topInstructions": "Drag the cards, with the hardest level at the top.",
+    "submit": "Submit ranking",
+    "watchOnYouTube": "Watch on YouTube"
   },
   "results": {
     "title": "Results",
-    "thanks": "Thank you for playing! Join our ",
-    "desc": "Here are your results, green is correct, red is wrong",
-    "errors": "Sum of errors",
-    "place": "in your top",
-    "relativePlace": "Real place among these ",
-    "realPlace": "Placement in global demon list",
+    "thanks": "Thanks for playing! Join our ",
+    "desc": "Green is correct; red is incorrect.",
+    "errors": "Mistakes",
+    "place": "in your ranking",
+    "relativePlace": "Correct place out of {count}: {position}",
+    "realPlace": "Global Demonlist rank",
     "playAgain": "Play again"
   },
-  "video":{
+  "video": {
     "hide": "Hide video",
-    "show": "Show video"
+    "show": "Show video",
+    "ariaTitle": "{level} – Geometry Dash showcase"
   },
   "errors": {
-    "fetchLevels": "Failed to fetch levels. Please try again later.",
-    "seed": "Failed to seed levels. Please try again later.",
-    "few": "Too few levels selected. Minimum is 3",
+    "fetchLevels": "Couldn’t load levels. Please try again.",
+    "seed": "Couldn’t create the quiz. Please try again.",
+    "few": "Choose at least 3 levels.",
     "title": "Something went wrong",
-    "description": "An error occurred. Try refreshing the page or return to home.",
+    "description": "Refresh the page or return to the home page.",
     "retry": "Try again",
-    "home": "Go home"
+    "home": "Go home",
+    "validation": "Check the number of levels and the selected range.",
+    "catalogUnavailable": "The level catalog is unavailable. Try again soon.",
+    "seedUnavailable": "Couldn’t prepare this quiz. Try again.",
+    "rangeTooSmall": "The selected range has too few levels.",
+    "invalidRange": "Choose a valid rank range.",
+    "maxFriendLevels": "You can choose at most 100 levels.",
+    "copy": "Couldn’t copy the link. Please try again."
   },
   "success": {
-    "fetchLevels": "Levels fetched successfully",
+    "fetchLevels": "Levels loaded",
     "copy": "Link copied to clipboard"
+  },
+  "seo": {
+    "home": {
+      "title": "Geometry Dash Quiz: Rank Demonlist Levels – GDQuiz",
+      "description": "How well do you know Geometry Dash? Rank demons from hardest to easiest in this free quiz, then compare your picks with the Global Demonlist."
+    },
+    "quiz": {
+      "title": "Choose a Geometry Dash Quiz Mode – GDQuiz",
+      "description": "Choose Easy, Normal or Hard to rank 5–10 Geometry Dash demons, customize the level range, or share a challenge with friends."
+    },
+    "privacy": {
+      "title": "Privacy Policy – GDQuiz",
+      "description": "Read the GDQuiz privacy policy and learn how the site handles data."
+    },
+    "play": {
+      "title": "Play a Geometry Dash Challenge – GDQuiz",
+      "description": "Rank Geometry Dash levels from hardest to easiest."
+    },
+    "result": {
+      "title": "Quiz Results – GDQuiz",
+      "description": "See how your Geometry Dash ranking compares with the Global Demonlist."
+    }
   }
 }

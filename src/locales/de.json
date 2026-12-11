@@ -1,0 +1,151 @@
+{
+  "main": {
+    "discord": "Discord-Server",
+    "or": " oder ",
+    "globalList": "Global Demonlist",
+    "list": "Liste",
+    "mode": "Modus",
+    "navigation": "Hauptnavigation",
+    "allModes": "Alle Modi",
+    "chooseLanguage": "Sprache wählen",
+    "languageSuggestion": "Zu {language} wechseln?",
+    "keepLanguage": "Sprache beibehalten",
+    "privacy": "Datenschutzerklärung",
+    "close": "Schließen",
+    "menu": "Navigation öffnen",
+    "homeLink": "GDQuiz-Startseite",
+    "settings": "Einstellungen",
+    "loading": "Wird geladen…"
+  },
+  "footer": {
+    "created": "Mit ❤️ erstellt von",
+    "bugs": "Fehler gefunden? Schreib mir auf "
+  },
+  "HowToPlay": {
+    "title": "So wird gespielt",
+    "instructions": "{num, plural, one {Du siehst # zufälligen Dämon} other {Du siehst # zufällige Dämonen}} aus der <list>Global Demonlist</list>. Sortiere sie vom schwierigsten bis zum leichtesten.",
+    "video": "Sieh dir das Video zu jedem Level an und ziehe die Karten in die richtige Reihenfolge.",
+    "tuned": "Neuigkeiten gibt es auf unserem ",
+    "close": "Spielanleitung schließen"
+  },
+  "home": {
+    "desc": "Wie gut kennst du Geometry Dash? Sortiere Dämonen von schwer bis leicht und vergleiche dein Ranking mit der Global Demonlist.",
+    "button": "Challenge starten",
+    "hardest": "Schwierigste Level",
+    "levels": "Level pro Standardquiz",
+    "att": "Versuche",
+    "legendary": "Legendäre Level",
+    "brutal": "Von Amethyst bis The Golden und Black Flag: Wie würdest du die schwersten Level einordnen?",
+    "epic": "Spektakuläre Runs",
+    "vid": "Sieh erfahrenen Spielern bei fast unmöglichen Leveln zu, bevor du sie einordnest.",
+    "ultimate": "Der ultimative Test",
+    "mastery": "Vergleiche dein Ranking mit der Global Demonlist. Ordnet sich jedes Level richtig ein?",
+    "by": "von {author}"
+  },
+  "quizPage": {
+    "title": "Schwierigkeit wählen",
+    "lvlNum": "Anzahl der Level",
+    "easyRange": "Bereich: ganze Liste",
+    "easyButton": "Leicht",
+    "normalRange": "Bereich: ganze Liste",
+    "normalButton": "Normal",
+    "hardRange": "Bereich: 100 zufällig gewählte aufeinanderfolgende Plätze",
+    "hardButton": "Schwer",
+    "customRange": "Bereich: frei wählbar",
+    "customButton": "Individuell",
+    "customCount": "Frei wählbar",
+    "friendTitle": "Erstelle eine Challenge für Freunde",
+    "friendDesc": "Wähle eigene Level und teile einen Link zum Quiz.",
+    "friendButton": "Freunde"
+  },
+  "mode": {
+    "error": "Level konnten nicht geladen werden. Schreib mir auf ",
+    "backButton": "Zurück zu den Modi",
+    "range": "Bereich",
+    "playButton": "Spielen",
+    "search": "Level suchen…",
+    "selected": "{count, plural, one {# Level ausgewählt} other {# Level ausgewählt}}",
+    "copyButton": "Link kopieren",
+    "noMode": "Diesen Modus gibt es nicht",
+    "loading": "Level werden geladen…",
+    "empty": "Keine passenden Level",
+    "more": "Mehr laden",
+    "removeLevel": "{name} entfernen",
+    "retry": "Erneut versuchen",
+    "titleFriend": "Challenge für Freunde erstellen",
+    "titleCustom": "Individuelles Quiz erstellen",
+    "rangeFrom": "Ab Platz",
+    "rangeTo": "Bis Platz"
+  },
+  "quiz": {
+    "loading": "Quiz wird geladen…",
+    "instructions": "Spielanleitung anzeigen",
+    "title": "Level ansehen",
+    "level": "Level {current} von {total}",
+    "videoTitle": "{name} – Geometry-Dash-Levelvideo",
+    "dragToReorder": "Zum Sortieren ziehen",
+    "next": "Nächstes Level",
+    "top": "Level sortieren →",
+    "topTitle": "Dein Ranking",
+    "topInstructions": "Ziehe die Karten; das schwerste Level kommt ganz nach oben.",
+    "submit": "Ranking einreichen",
+    "watchOnYouTube": "Auf YouTube ansehen"
+  },
+  "results": {
+    "title": "Ergebnisse",
+    "thanks": "Danke fürs Spielen! Komm auf unseren ",
+    "desc": "Grün ist richtig, Rot ist falsch.",
+    "errors": "Fehler",
+    "place": "in deinem Ranking",
+    "relativePlace": "Richtiger Platz von {count}: {position}",
+    "realPlace": "Platz in der Global Demonlist",
+    "playAgain": "Erneut spielen"
+  },
+  "video": {
+    "hide": "Video ausblenden",
+    "show": "Video anzeigen",
+    "ariaTitle": "{level} – Geometry-Dash-Video"
+  },
+  "errors": {
+    "fetchLevels": "Level konnten nicht geladen werden. Versuche es erneut.",
+    "seed": "Quiz konnte nicht erstellt werden. Versuche es erneut.",
+    "few": "Wähle mindestens 3 Level.",
+    "title": "Etwas ist schiefgelaufen",
+    "description": "Lade die Seite neu oder kehre zur Startseite zurück.",
+    "retry": "Erneut versuchen",
+    "home": "Zur Startseite",
+    "validation": "Prüfe die Anzahl der Level und den gewählten Bereich.",
+    "catalogUnavailable": "Der Levelkatalog ist nicht verfügbar. Versuche es später.",
+    "seedUnavailable": "Dieses Quiz konnte nicht vorbereitet werden. Versuche es erneut.",
+    "rangeTooSmall": "Der gewählte Bereich enthält zu wenige Level.",
+    "invalidRange": "Wähle einen gültigen Platzbereich.",
+    "maxFriendLevels": "Du kannst höchstens 100 Level auswählen.",
+    "copy": "Link konnte nicht kopiert werden. Versuche es erneut."
+  },
+  "success": {
+    "fetchLevels": "Level geladen",
+    "copy": "Link kopiert"
+  },
+  "seo": {
+    "home": {
+      "title": "Geometry-Dash-Quiz: Sortiere die Dämonen – GDQuiz",
+      "description": "Wie gut kennst du Geometry Dash? Sortiere Dämonen kostenlos nach Schwierigkeit und vergleiche das Ergebnis mit der Global Demonlist."
+    },
+    "quiz": {
+      "title": "Spielmodi im Geometry-Dash-Quiz – GDQuiz",
+      "description": "Wähle die Schwierigkeit, passe den Levelbereich an oder erstelle eine Geometry-Dash-Challenge für Freunde."
+    },
+    "privacy": {
+      "title": "Datenschutzerklärung – GDQuiz",
+      "description": "Lies die Datenschutzerklärung und erfahre, wie GDQuiz mit Daten umgeht."
+    },
+    "play": {
+      "title": "Geometry-Dash-Challenge spielen – GDQuiz",
+      "description": "Sortiere Geometry-Dash-Level vom schwierigsten bis zum leichtesten."
+    },
+    "result": {
+      "title": "Quizergebnisse – GDQuiz",
+      "description": "Vergleiche dein Geometry-Dash-Ranking mit der Global Demonlist."
+    }
+  }
+}

@@ -1,42 +1,76 @@
 "use client";
-import Link from "next/link";
-import {useLanguageChange} from "@/hooks/useLanguageChange";
 
+import { useRef, type KeyboardEvent } from "react";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useLocales } from "@/hooks/useLocales";
+import LanguageSelector from "@/components/ui/LanguageSelector";
+
+const modes = [
+    { key: "easy", href: "/quiz?mode=easy#mode-easy" },
+    { key: "normal", href: "/quiz?mode=normal#mode-normal" },
+    { key: "hard", href: "/quiz?mode=hard#mode-hard" },
+    { key: "custom", href: "/quiz/custom" },
+    { key: "friend", href: "/quiz/friend" },
+] as const;
 
 export default function Header() {
-  const { language, setRussianLanguage, setEnglishLanguage } = useLanguageChange()
+    const { locale } = useLocales();
+    const pathname = usePathname();
+    const disclosure = useRef<HTMLDetailsElement>(null);
+    const activeMode = modes.find(({ key }) => pathname.split("/")[2] === key);
 
+    function closeModeMenu() {
+        if (disclosure.current) disclosure.current.open = false;
+    }
 
-  return (
-    <header className="relative bg-transparent py-4 z-100">
-      <div className="max-w-300 mx-auto px-8 flex justify-between items-center flex-col md:flex-row gap-1">
-        <div className="font-[orbitron] text-2xl font-black bg-linear-45 from-(--neon-blue) to-(--neon-purple) bg-clip-text text-transparent">
-          <Link href="/">GDQuiz</Link>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="opacity-70 mr-1">Language:</span>
-          <button
-            className={`bg-(--card-bg) text-white py-2 px-4 rounded-3xl cursor-pointer transition duration-300 ease-linear font-medium hover:bg-gray-700 hover:shadow-[0_0_20px_rgba(0,255,255,0.3)] backdrop-blur-md ${
-              language === "en"
-                ? "bg-linear-45 from-(--neon-blue) to-(--neon-purple) shadow-[0_0_30px_rgba(0,255,255,0.5)]"
-                : ""
-            }`}
-            onClick={setEnglishLanguage}
-          >
-            EN
-          </button>
-          <button
-            className={`bg-(--card-bg) text-white py-2 px-4 rounded-3xl cursor-pointer transition duration-300 ease-linear font-medium hover:bg-gray-700 hover:shadow-[0_0_20px_rgba(0,255,255,0.3)] backdrop-blur-md ${
-              language === "ru"
-                ? "bg-linear-45 from-(--neon-blue) to-(--neon-purple) shadow-[0_0_30px_rgba(0,255,255,0.5)]"
-                : ""
-            }`}
-            onClick={setRussianLanguage}
-          >
-            RU
-          </button>
-        </div>
-      </div>
-    </header>
-  );
+    function handleMenuKey(event: KeyboardEvent<HTMLDetailsElement>) {
+        if (event.key !== "Escape" || !disclosure.current?.open) return;
+        closeModeMenu();
+        disclosure.current.querySelector("summary")?.focus();
+    }
+
+    return (
+        <header className="site-header">
+            <div className="site-header-inner">
+                <Link className="site-brand" href="/" onClick={closeModeMenu}>
+                    <span className="site-brand-mark" aria-hidden="true"><span /><span /><span /></span>
+                    GD<span>Quiz</span>
+                </Link>
+                <nav className="site-nav" aria-label={locale("main.navigation")}>
+                    <div className="site-list">
+                        <span className="site-nav-label">{locale("main.list")}</span>
+                        <span className="site-list-name">{locale("main.globalList")}</span>
+                    </div>
+                    <span className="site-nav-multiply" aria-hidden="true">&times;</span>
+                    <details
+                        className="site-mode"
+                        ref={disclosure}
+                        onKeyDown={handleMenuKey}
+                        onBlur={(event) => {
+                            if (!event.currentTarget.contains(event.relatedTarget)) closeModeMenu();
+                        }}
+                    >
+                        <summary className="site-mode-summary">
+                            <span className="site-nav-label">{locale("main.mode")}</span>
+                            <span className="site-mode-value">{locale(activeMode ? `quizPage.${activeMode.key}Button` : "main.allModes")}</span>
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                                <path d="m2.5 4.5 3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                        </summary>
+                        <ul className="site-mode-menu">
+                            <li><Link href="/quiz" onClick={closeModeMenu}>{locale("main.allModes")}</Link></li>
+                            {modes.map(({ key, href }) => (
+                                <li key={key}>
+                                    <Link href={href} onClick={closeModeMenu} aria-current={activeMode?.key === key ? "true" : undefined}>
+                                        {locale(`quizPage.${key}Button`)}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </details>
+                </nav>
+                <div className="site-language"><LanguageSelector /></div>
+            </div>
+        </header>
+    );
 }

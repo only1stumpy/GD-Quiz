@@ -1,54 +1,48 @@
 "use client";
+
 import { useState } from "react";
-import {useLocales} from "@/hooks/useLocales";
-import {useLevels} from "@/hooks/useLevels";
-import DifficultyCard from "@/components/ui/DifficultyCard";
-import Link from "next/link";
-import {Button} from "@/components/ui/Button";
 import Image from "next/image";
+import { Link } from "@/i18n/navigation";
+import { useLocales } from "@/hooks/useLocales";
+import { useLevels } from "@/hooks/useLevels";
+import DifficultyCard from "@/components/ui/DifficultyCard";
+import { buttonClass } from "@/components/ui/Button";
 
 export default function QuizClient() {
-
-    const { locale } = useLocales()  // i18n
-
-    // ui hooks
+    const { locale } = useLocales();
     const [isLoading, setIsLoading] = useState(false);
-
-    const { storeLevels } = useLevels(setIsLoading) // levels fetching
+    const { storeLevels } = useLevels(setIsLoading);
 
     return (
-        <div className="flex justify-center items-center flex-col">
+        <section className="mx-auto w-full max-w-6xl px-4 pb-14 pt-10 sm:px-6 sm:pt-14">
+            <h1 className="text-center text-3xl font-bold sm:text-5xl">
+                {locale("quizPage.title")}
+            </h1>
             {isLoading ? (
-                <div className="space-y-6 animate-pulse flex items-center justify-center w-screen h-screen">
-                    <div className="w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin" />
+                <div className="grid min-h-96 place-items-center" role="status">
+                    <span className="size-10 rounded-full border-4 border-white/30 border-t-white motion-safe:animate-spin" aria-hidden="true" />
+                    <span className="sr-only">{locale("quiz.loading")}</span>
                 </div>
             ) : (
-                <>
-                    <h1 className="text-5xl font-bold mt-12 text-center">
-                        {locale("quizPage.title")}
-                    </h1>
-                    <div className="flex flex-col items-center w-[75vw] gap-8 my-12">
-                        <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-8 w-full max-md:grid-cols-1">
-                            <DifficultyCard locale={locale} difficulty="easy" storeLevels={storeLevels} />
-                            <DifficultyCard locale={locale} difficulty="normal" storeLevels={storeLevels} />
-                            <DifficultyCard locale={locale} difficulty="hard" storeLevels={storeLevels} />
-                            <DifficultyCard locale={locale} difficulty="custom" storeLevels={storeLevels} />
-                        </div>
-                        <div className="bg-(--card-bg) rounded-3xl p-4 md:p-12 backdrop-blur-md border border-(--card-border) w-full">
-                            <div className="flex flex-col justify-center items-center gap-6 text-center">
-                                <div className="flex flex-col items-center gap-3">
-                                    <Image src="/icons/friend.png" alt="friend" width={72} height={72} />
-                                    <h2 className="text-3xl font-bold">{locale("quizPage.friendTitle")}</h2>
-                                </div>
-                                <p>{locale("quizPage.friendDesc")}</p>
-                                <Link href="/quiz/friend">
-                                    <Button textContent={locale("quizPage.friendButton")} type="friend"/>
-                                </Link>
-                            </div>
-                        </div>
+                <div className="my-9 flex flex-col gap-6 sm:gap-8">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <DifficultyCard locale={locale} difficulty="easy" storeLevels={storeLevels} />
+                        <DifficultyCard locale={locale} difficulty="normal" storeLevels={storeLevels} />
+                        <DifficultyCard locale={locale} difficulty="hard" storeLevels={storeLevels} />
+                        <DifficultyCard locale={locale} difficulty="custom" storeLevels={storeLevels} />
                     </div>
-                </>
+                    <div className="flex flex-wrap items-center gap-4 rounded-3xl border border-(--card-border) bg-(--card-bg) p-5 sm:gap-6 sm:p-8">
+                        <Image src="/icons/friend.png" alt="" width={56} height={56} />
+                        <div className="min-w-0 flex-1 basis-48 space-y-1">
+                            <h2 className="text-xl font-bold sm:text-2xl">{locale("quizPage.friendTitle")}</h2>
+                            <p className="text-(--chrome-muted)">{locale("quizPage.friendDesc")}</p>
+                        </div>
+                        <Link href="/quiz/friend" className={buttonClass("friend")}>
+                            {locale("quizPage.friendButton")}
+                        </Link>
+                    </div>
+                </div>
             )}
-        </div>
+        </section>
     );
 }

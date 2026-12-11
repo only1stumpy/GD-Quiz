@@ -1,4 +1,6 @@
-import {router} from "next/client";
+"use client";
+
+import {useRouter} from "@/i18n/navigation";
 import {ExternalLink} from "@/components/ui/ExternalLink";
 import {Button} from "@/components/ui/Button";
 
@@ -7,6 +9,7 @@ type Props = {
 }
 
 export function ErrorPage(props: Props) {
+    const router = useRouter();
     return (
         <div className="min-h-screen max-w-3xl mx-auto px-4 py-12 text-white relative flex justify-center items-center flex-col gap-4">
             <div className="text-red-500 text-center mb-4">

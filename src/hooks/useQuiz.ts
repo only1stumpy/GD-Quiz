@@ -1,19 +1,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+    KeyboardSensor,
     PointerSensor,
     useSensor,
     useSensors,
     TouchSensor,
     DragEndEvent,
 } from "@dnd-kit/core";
-import {arrayMove} from "@dnd-kit/sortable";
+import {arrayMove, sortableKeyboardCoordinates} from "@dnd-kit/sortable";
 import { LevelData } from "@/types/level";
 import getVideoId from "@/functions/getVideoId";
 import useQuizStore from "@/store/quizStore";
 import {useParams} from "next/navigation";
-import { safeLocalStorage } from "@/functions/safeLocalStorage";
-import { useRouter } from "next/navigation";
+import { calculateResult, saveQuizReceipt } from "@/lib/result-data";
+import { useRouter } from "@/i18n/navigation";
 import {API} from "@/lib/api";
 import { beginQuizAttempt, trackQuizEvent } from "@/lib/quiz-events";
 
@@ -30,6 +31,7 @@ export function useQuiz() {
     const levelCount: number = selectedLevels.length;
     const sensors = useSensors(
         useSensor(PointerSensor),
+        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
         useSensor(TouchSensor, {
             activationConstraint: {
                 delay: 250,
@@ -88,20 +90,16 @@ export function useQuiz() {
         if (over && active.id !== over.id) {
             const oldIndex = watchedLevels.findIndex((lvl) => lvl.id === active.id);
             const newIndex = watchedLevels.findIndex((lvl) => lvl.id === over.id);
-            setWatchedLevels((items) => arrayMove(items, oldIndex, newIndex));
+            if (oldIndex >= 0 && newIndex >= 0) setWatchedLevels((items) => arrayMove(items, oldIndex, newIndex));
         }
     };
 
     const handleSubmit = async () => {
-        const saved = safeLocalStorage.setItem("gdquiz_levels", watchedLevels);
-        if (!saved) {
-            console.warn("Failed to save quiz results, but continuing anyway");
-        }
-        if (watchedLevels.length > 0 && watchedLevels.length === levelCount) {
-            const ordered = [...watchedLevels].sort((a, b) => a.placement - b.placement);
-            const score = watchedLevels.filter((level, i) => level.id === ordered[i].id).length;
-            trackQuizEvent("quiz_finished", mode, attempt.current?.id ?? null, { levelCount, score });
-        }
+        if (!watchedLevels.length || watchedLevels.length !== levelCount) return;
+        const attemptId = attempt.current?.id ?? null;
+        const { score } = calculateResult(watchedLevels);
+        saveQuizReceipt(mode, seed, { attemptId, levels: watchedLevels });
+        trackQuizEvent("quiz_finished", mode, attemptId, { levelCount, score });
         router.push(`/quiz/${mode}/${seed}/result`);
     };
 

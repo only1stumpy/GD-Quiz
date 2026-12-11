@@ -1,0 +1,151 @@
+{
+  "main": {
+    "discord": "Serwer Discorda",
+    "or": " lub ",
+    "globalList": "Global Demonlist",
+    "list": "Lista",
+    "mode": "Tryb",
+    "navigation": "Nawigacja główna",
+    "allModes": "Wszystkie tryby",
+    "chooseLanguage": "Wybierz język",
+    "languageSuggestion": "Przełączyć na {language}?",
+    "keepLanguage": "Zachowaj obecny język",
+    "privacy": "Polityka prywatności",
+    "close": "Zamknij",
+    "menu": "Otwórz menu nawigacji",
+    "homeLink": "Strona główna GDQuiz",
+    "settings": "Ustawienia",
+    "loading": "Wczytywanie…"
+  },
+  "footer": {
+    "created": "Stworzone z ❤️ przez",
+    "bugs": "Masz problem? Napisz do mnie na "
+  },
+  "HowToPlay": {
+    "title": "Jak grać",
+    "instructions": "{num, plural, one {Zobaczysz # losowego demona} few {Zobaczysz # losowe demony} many {Zobaczysz # losowych demonów} other {Zobaczysz # losowego demona}} z <list>Global Demonlist</list>. Ułóż je od najtrudniejszego do najłatwiejszego.",
+    "video": "Obejrzyj film każdego poziomu i przeciągnij karty, aby je uporządkować.",
+    "tuned": "Śledź aktualności na naszym ",
+    "close": "Zamknij instrukcję"
+  },
+  "home": {
+    "desc": "Jak dobrze znasz Geometry Dash? Ułóż demony od najtrudniejszego do najłatwiejszego i porównaj swój ranking z Global Demonlist.",
+    "button": "Rozpocznij wyzwanie",
+    "hardest": "Najtrudniejszych poziomów",
+    "levels": "Poziomów na standardową grę",
+    "att": "Prób",
+    "legendary": "Legendarne poziomy",
+    "brutal": "Od Amethyst po The Golden i Black Flag: czy ułożysz najtrudniejsze poziomy?",
+    "epic": "Niesamowite pokazy",
+    "vid": "Przed ułożeniem rankingu zobacz, jak świetni gracze pokonują niemożliwe poziomy.",
+    "ultimate": "Prawdziwy sprawdzian",
+    "mastery": "Porównaj ranking z Global Demonlist. Trafisz wszystkie pozycje?",
+    "by": "autor: {author}"
+  },
+  "quizPage": {
+    "title": "Wybierz poziom trudności",
+    "lvlNum": "Liczba poziomów",
+    "easyRange": "Zakres: cała lista",
+    "easyButton": "Łatwy",
+    "normalRange": "Zakres: cała lista",
+    "normalButton": "Normalny",
+    "hardRange": "Zakres: losowe 100 kolejnych miejsc",
+    "hardButton": "Trudny",
+    "customRange": "Zakres: do wyboru",
+    "customButton": "Własny",
+    "customCount": "Do wyboru",
+    "friendTitle": "Stwórz wyzwanie dla znajomych",
+    "friendDesc": "Wybierz poziomy i udostępnij link do quizu.",
+    "friendButton": "Znajomi"
+  },
+  "mode": {
+    "error": "Nie udało się wczytać poziomów. Napisz do mnie na ",
+    "backButton": "Wróć do trybów",
+    "range": "Zakres",
+    "playButton": "Graj",
+    "search": "Szukaj poziomów…",
+    "selected": "{count, plural, one {Wybrano # poziom} few {Wybrano # poziomy} many {Wybrano # poziomów} other {Wybrano # poziomu}}",
+    "copyButton": "Skopiuj link",
+    "noMode": "Ten tryb nie istnieje",
+    "loading": "Wczytywanie poziomów…",
+    "empty": "Nie znaleziono poziomów",
+    "more": "Wczytaj więcej",
+    "removeLevel": "Usuń {name}",
+    "retry": "Spróbuj ponownie",
+    "titleFriend": "Utwórz wyzwanie dla znajomych",
+    "titleCustom": "Utwórz własny quiz",
+    "rangeFrom": "Od miejsca",
+    "rangeTo": "Do miejsca"
+  },
+  "quiz": {
+    "loading": "Wczytywanie quizu…",
+    "instructions": "Pokaż zasady",
+    "title": "Zobacz poziomy",
+    "level": "Poziom {current} z {total}",
+    "videoTitle": "{name} – pokaz poziomu Geometry Dash",
+    "dragToReorder": "Przeciągnij, aby zmienić kolejność",
+    "next": "Następny poziom",
+    "top": "Uporządkuj poziomy →",
+    "topTitle": "Twój ranking",
+    "topInstructions": "Przeciągnij karty. Najtrudniejszy poziom powinien być na górze.",
+    "submit": "Prześlij ranking",
+    "watchOnYouTube": "Obejrzyj na YouTube"
+  },
+  "results": {
+    "title": "Wyniki",
+    "thanks": "Dzięki za grę! Dołącz do naszego ",
+    "desc": "Zielone to trafienia, czerwone to błędy.",
+    "errors": "Błędy",
+    "place": "w twoim rankingu",
+    "relativePlace": "Poprawna pozycja wśród {count}: {position}",
+    "realPlace": "Miejsce w Global Demonlist",
+    "playAgain": "Zagraj ponownie"
+  },
+  "video": {
+    "hide": "Ukryj film",
+    "show": "Pokaż film",
+    "ariaTitle": "{level} – pokaz Geometry Dash"
+  },
+  "errors": {
+    "fetchLevels": "Nie udało się wczytać poziomów. Spróbuj ponownie.",
+    "seed": "Nie udało się utworzyć quizu. Spróbuj ponownie.",
+    "few": "Wybierz co najmniej 3 poziomy.",
+    "title": "Coś poszło nie tak",
+    "description": "Odśwież stronę lub wróć do strony głównej.",
+    "retry": "Spróbuj ponownie",
+    "home": "Strona główna",
+    "validation": "Sprawdź liczbę poziomów i wybrany zakres.",
+    "catalogUnavailable": "Katalog poziomów jest niedostępny. Spróbuj później.",
+    "seedUnavailable": "Nie udało się przygotować quizu. Spróbuj ponownie.",
+    "rangeTooSmall": "Wybrany zakres zawiera za mało poziomów.",
+    "invalidRange": "Wybierz prawidłowy zakres pozycji.",
+    "maxFriendLevels": "Możesz wybrać maksymalnie 100 poziomów.",
+    "copy": "Nie udało się skopiować linku. Spróbuj ponownie."
+  },
+  "success": {
+    "fetchLevels": "Poziomy wczytane",
+    "copy": "Link skopiowany"
+  },
+  "seo": {
+    "home": {
+      "title": "Quiz Geometry Dash: uszereguj demony – GDQuiz",
+      "description": "Jak dobrze znasz Geometry Dash? Zagraj za darmo, ułóż demony według trudności i porównaj wynik z Global Demonlist."
+    },
+    "quiz": {
+      "title": "Tryby quizu Geometry Dash – GDQuiz",
+      "description": "Wybierz trudność, ustaw zakres poziomów lub stwórz wyzwanie Geometry Dash dla znajomych."
+    },
+    "privacy": {
+      "title": "Polityka prywatności – GDQuiz",
+      "description": "Przeczytaj politykę prywatności i sprawdź, jak GDQuiz przetwarza dane."
+    },
+    "play": {
+      "title": "Zagraj w wyzwanie Geometry Dash – GDQuiz",
+      "description": "Ułóż poziomy Geometry Dash od najtrudniejszego do najłatwiejszego."
+    },
+    "result": {
+      "title": "Wyniki quizu – GDQuiz",
+      "description": "Porównaj ranking Geometry Dash z Global Demonlist."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+import {notFound} from "next/navigation";
+import {isAppLocale} from "@/i18n/locales";
+import {pageMetadata} from "@/i18n/metadata";
+import QuizClient from "@/components/QuizClient";
+
+export async function generateMetadata({params}: PageProps<"/[locale]/quiz">) {
+  const {locale} = await params;
+  if (!isAppLocale(locale)) notFound();
+  return pageMetadata(locale, "quiz", "/quiz");
+}
+
+export default QuizClient;

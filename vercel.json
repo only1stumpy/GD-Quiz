@@ -9,7 +9,7 @@
           "value": "gd-quiz.vercel.app"
         }
       ],
-      "destination": "https://gdquiz.com/$1",
+      "destination": "https://www.gdquiz.com/$1",
       "permanent": true
     }
   ],

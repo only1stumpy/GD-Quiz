@@ -68,19 +68,21 @@ export default function QuizPage() {
               {currentLevel ? (
                   <div className="mb-8">
                     <p className="text-center font-semibold mb-2">
-                      {locale("quiz.level")}
-                      {currentIndex + 1} / {selectedLevels.length} —{" "}
+                      {locale("quiz.level", {current: currentIndex + 1, total: selectedLevels.length})} —{" "}
                       {currentLevel.name}
                     </p>
                     <div className="aspect-video w-full rounded-lg overflow-hidden border border-white/10">
                       <iframe
                           src={`https://www.youtube.com/embed/${videoId}`}
-                          title={`${currentLevel.name} - Geometry Dash level showcase`}
+                          title={locale("quiz.videoTitle", {name: currentLevel.name})}
                           allowFullScreen
                           loading="lazy"
                           className="w-full h-full"
                       />
                     </div>
+                    {videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId) && (
+                      <p className="mt-2 text-center"><a href={"https://www.youtube.com/watch?v=" + videoId} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{locale("quiz.watchOnYouTube")}</a></p>
+                    )}
                     <div className="text-center mt-6">
                       <Button type="main"
                               onClick={handleNext}

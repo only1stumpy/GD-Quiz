@@ -1,24 +1,17 @@
-import { MetadataRoute } from 'next'
+import type {MetadataRoute} from "next";
+import {locales, type AppLocale} from "@/i18n/locales";
+import {localizedAlternates, siteOrigin} from "@/i18n/metadata";
+import {localizePath} from "@/i18n/routing";
+
+const pages = [
+  {path: "/", available: locales},
+  {path: "/quiz", available: locales},
+  {path: "/privacy", available: ["en", "ru"] as const},
+] satisfies ReadonlyArray<{path: string; available: readonly AppLocale[]}>;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-    return [
-        {
-            url: 'https://www.gdquiz.com/',
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 1,
-        },
-        {
-            url: 'https://www.gdquiz.com/quiz',
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.9,
-        },
-        {
-            url: 'https://www.gdquiz.com/privacy',
-            lastModified: new Date(),
-            changeFrequency: 'yearly',
-            priority: 0.3,
-        },
-    ]
+  return pages.flatMap(({path, available}) => available.map((locale) => ({
+    url: new URL(localizePath(path, locale), siteOrigin).toString(),
+    alternates: {languages: localizedAlternates(path, available)},
+  })));
 }
