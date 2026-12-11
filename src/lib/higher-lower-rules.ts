@@ -1,16 +1,28 @@
 import { createHash } from "node:crypto";
+import { isFeaturedDuelDemon } from "./duel-featured-demons";
 import type { RankedDemon, Pair, Side, PublicDemon, PublicPair } from "./higher-lower-types";
 
 export const STREAK_LIMIT = 50;
 
-export function pickDemon(pool: readonly RankedDemon[], seed: string, index: number, used: readonly number[], usedRanks: readonly number[]) {
+const FEATURED_DRAW_SHARE = 0.60;
+
+export function pickDemon(
+    pool: readonly RankedDemon[], seed: string, index: number,
+    used: readonly number[], usedRanks: readonly number[], opponent?: RankedDemon,
+) {
     const blocked = new Set(used);
     const ranks = new Set(usedRanks);
     // Ordered by ID so a repeated request against the same catalog produces the same pair.
     const eligible = pool.filter((level) => !blocked.has(level.id) && !ranks.has(level.placement));
     if (!eligible.length) return undefined;
-    const roll = createHash("sha256").update(`${seed}:${index}`).digest().readUInt32BE();
-    return eligible[roll % eligible.length];
+    const featured = eligible.filter(isFeaturedDuelDemon);
+    const roll = createHash("sha256").update(`draw:v2:${seed}:${index}`).digest();
+    // Deliberately keep the broader list in rotation, without pairing two deep cuts
+    // if an eligible featured opponent exists. The draw never changes the ranking.
+    const needsFeatured = opponent !== undefined && !isFeaturedDuelDemon(opponent);
+    const preferFeatured = needsFeatured || roll.readUInt32BE(0) / 0x100000000 < FEATURED_DRAW_SHARE;
+    const candidates = preferFeatured && featured.length > 0 ? featured : eligible;
+    return candidates[roll.readUInt32BE(4) % candidates.length];
 }
 
 export function duelOrder(pair: Pair, seed: string, streak: number): Record<Side, RankedDemon> {

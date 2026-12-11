@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { duelOrder, pickDemon, publicPair } from "../src/lib/higher-lower-rules";
 import { openRun, sealRun, type Run } from "../src/lib/higher-lower-session";
+import { isFeaturedDuelDemon } from "../src/lib/duel-featured-demons";
 import { gameCatalog } from "../src/lib/game-catalog";
 import { locales } from "../src/i18n/locales";
 
@@ -27,6 +28,32 @@ describe("Higher or Lower", () => {
         const pool = Array.from({length: 30}, (_, i) => ({...anchor, id: i, placement: i + 1}));
         const first = pickDemon(pool, "seed", 10, [1, 2], [5, 9]);
         expect(first).toEqual(pickDemon(pool, "seed", 10, [1, 2], [5, 9]));
+    });
+
+    test("biases draws toward live top levels and classics without excluding the rest", () => {
+        const made = Array.from({length: 1200}, (_, i) => ({...anchor, id: 10_000 + i, placement: i + 1}));
+        const acu = {...anchor, id: 2203, placement: 1817, name: "Acu"};
+        const pool = [...made, acu];
+        let featured = 0;
+        let classics = 0;
+        for (let i = 0; i < 5_000; i++) {
+            const pick = pickDemon(pool, `run-${i}`, 0, [], [])!;
+            featured += Number(isFeaturedDuelDemon(pick));
+            classics += Number(pick.id === acu.id);
+        }
+        expect(featured).toBeGreaterThan(3_000);
+        expect(featured).toBeLessThan(3_300);
+        expect(classics).toBeGreaterThan(8);
+    });
+
+    test("pairs a deep cut with a featured level when possible and falls back when the pool is exhausted", () => {
+        const deepCut = {...anchor, id: 3, placement: 500};
+        const secondCut = {...anchor, id: 4, placement: 501};
+        const classic = {...anchor, id: 2290, placement: 1086};
+        for (let i = 0; i < 100; i++) {
+            expect(pickDemon([deepCut, secondCut, classic], `run-${i}`, 2, [3], [500], deepCut)).toEqual(classic);
+        }
+        expect(pickDemon([deepCut, secondCut, classic], "run", 4, [3,2290], [500,1086], deepCut)).toEqual(secondCut);
     });
 
     test("neither card exposes its placement before a pick", () => {

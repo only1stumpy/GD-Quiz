@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
             const seed = randomBytes(16).toString("hex");
             const anchor = pickDemon(pool, seed, 0, [], []);
             if (!anchor) return json({}, 503);
-            const challenger = pickDemon(pool, seed, 1, [anchor.id], [anchor.placement]);
+            const challenger = pickDemon(pool, seed, 1, [anchor.id], [anchor.placement], anchor);
             if (!challenger) return json({}, 503);
             return json(reply({seed, pair: {anchor, challenger}, streak: 0, expires: Date.now() + RUN_DURATION,
                 used: [anchor.id, challenger.id], usedRanks: [anchor.placement, challenger.placement]}));
@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
         const streak = run.streak + Number(correct);
         const answer: HigherLowerAnswer = {correct, winner, streak, placements: {left: left.placement, right: right.placement}, next: null};
         if (correct && streak < STREAK_LIMIT) {
-            const challenger = pickDemon(await getCatalog(), run.seed, streak + 1, run.used, run.usedRanks);
+            const challenger = pickDemon(await getCatalog(), run.seed, streak + 1, run.used, run.usedRanks, run.pair.challenger);
             if (challenger) answer.next = reply({...run, streak, pair: {anchor: run.pair.challenger, challenger},
                 used: [...run.used, challenger.id], usedRanks: [...run.usedRanks, challenger.placement]});
         }
