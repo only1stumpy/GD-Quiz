@@ -1,67 +1,69 @@
 "use client";
 import { Analytics } from "@vercel/analytics/next";
-import {Link} from "@/i18n/navigation";
-import {useLocales} from "@/hooks/useLocales";
-import {buttonClass} from "@/components/ui/Button";
-import {HomeCard} from "@/components/ui/HomeCard";
-import {FIXED_LEVEL_COUNTS} from "@/types/difficulty";
+import { Link } from "@/i18n/navigation";
+import { useLocales } from "@/hooks/useLocales";
+import { buttonClass } from "@/components/ui/Button";
+import { HomeCard } from "@/components/ui/HomeCard";
+import { FIXED_LEVEL_COUNTS } from "@/types/difficulty";
 
+const sample = [{name:"Amethyst",mark:"◆"},{name:"The Golden",mark:"✦"},{name:"Black Flag",mark:"◈"}];
+const sizes = Object.values(FIXED_LEVEL_COUNTS);
 
 export default function Home() {
-  const { locale } = useLocales() // i18n
-  const items = [
-    {title: "1700+", description: locale("home.hardest")},
-    {title: `${Math.min(...Object.values(FIXED_LEVEL_COUNTS))}–${Math.max(...Object.values(FIXED_LEVEL_COUNTS))}`, description: locale("home.levels")},
-    {title: "∞", description: locale("home.att")}
-  ]
+    const { locale } = useLocales();
+    const stats = [
+        { value:"1700+", label:locale("home.hardest") },
+        { value:`${Math.min(...sizes)}–${Math.max(...sizes)}`, label:locale("home.levels") },
+        { value:"∞", label:locale("home.att") },
+    ];
 
-  return (
-      <div>
-        <Analytics/>
-        <section className="min-h-screen flex items-center justify-center relative p-4 md:p-8 ">
-          <div className="text-center max-w-200 z-10">
-            <h1 className="text-title font-black font-[orbitron] bg-linear-45 from-(--neon-blue) via-(--neon-purple) to-(--neon-green) bg-clip-text text-transparent site-home-title">
-              GDQuiz
-            </h1>
-
-            <p className="text-subtitle mb-6 opacity-90">
-              {locale("home.by", {author: "only1stumpy"})}
-            </p>
-
-            <p className="text-xl mb-12 opacity-80">
-              {locale("home.desc")}
-            </p>
-            <Link href="/quiz" className={buttonClass("main")}>{locale("home.button")}</Link>
-          </div>
-        </section>
-        <section
-            className="bg-(--card-bg) rounded-3xl p-6 md:p-12 my-6 md:my-12 mx-4 md:mx-8 border border-(--card-border)">
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-8 text-center">
-            {
-              items.map((item, index) => {
-                return (
-                    <div className="p-8" key={index}>
-                      <span
-                          className="font-[orbitron] text-5xl font-black bg-linear-45 from-(--neon-green) to-(--neon-blue) bg-clip-text text-transparent block">
-                    {item.title}
-                      </span>
-                      <p className="text-base opacity-80 mt-4">
-                        {item.description}
-                      </p>
+    return (
+        <div className="site-width">
+            <Analytics />
+            <section className="hero-layout" aria-labelledby="home-title">
+                <div className="hero-copy">
+                    <p className="hero-kicker">{locale("main.globalList")}</p>
+                    <h1 id="home-title" className="site-home-title">GDQuiz</h1>
+                    <p className="hero-lead">{locale("home.desc")}</p>
+                    <div className="hero-actions">
+                        <Link href="/quiz" className={buttonClass("main")}>
+                            {locale("home.button")} <span className="hero-cta-arrow" aria-hidden="true">↗</span>
+                        </Link>
+                        <p className="hero-by">{locale("home.by", {author:"only1stumpy"})}</p>
                     </div>
-                );
-              })
-            }
-          </div>
-        </section>
-        <section className="py-20 px-8 max-w-300 mx-auto">
-          <div className="grid grid-cols-[1fr] md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-8 mt-12">
-            <HomeCard badge="🎮" title={locale("home.legendary")} description={locale("home.brutal")}/>
-            <HomeCard badge="📺" title={locale("home.epic")} description={locale("home.vid")}/>
-            <HomeCard badge="🏆" title={locale("home.ultimate")} description={locale("home.mastery")}/>
-          </div>
-        </section>
-      </div>
-  );
-
+                </div>
+                <div className="hero-showcase" aria-hidden="true">
+                    <div className="glass-display">
+                        <div className="glass-display-top">
+                            <span>GDQuiz / Demonlist</span>
+                            <span className="glass-display-dots"><i /><i /><i /></span>
+                        </div>
+                        <ul className="glass-demo-list">
+                            {sample.map(({name,mark},i) => (
+                                <li key={name}>
+                                    <span className="demo-rank">0{i+1}</span>
+                                    <span className="demo-icon">{mark}</span>
+                                    <strong>{name}</strong>
+                                    <span className="demo-grip">⠿</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            </section>
+            <dl className="hero-stats">
+                {stats.map(({value,label}) => (
+                    <div key={value}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                    </div>
+                ))}
+            </dl>
+            <section className="feature-grid">
+                <HomeCard badge="◇" title={locale("home.legendary")} description={locale("home.brutal")} />
+                <HomeCard badge="▷" title={locale("home.epic")} description={locale("home.vid")} />
+                <HomeCard badge="✦" title={locale("home.ultimate")} description={locale("home.mastery")} />
+            </section>
+        </div>
+    );
 }

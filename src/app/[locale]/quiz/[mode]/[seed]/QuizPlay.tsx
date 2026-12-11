@@ -1,134 +1,113 @@
 "use client";
-import {
-  DndContext,
-  closestCenter,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
+
+import { useState } from "react";
+import Image from "next/image";
+import { DndContext, closestCenter } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import SortableLevel from "@/components/ui/SortableLevel";
 import HowToPlay from "@/components/ui/HowToPlay";
-import {useLocales} from "@/hooks/useLocales";
-import {ErrorPage} from "@/components/ui/ErrorPage";
-import {Button} from "@/components/ui/Button";
-import {useQuiz} from "@/hooks/useQuiz";
+import { useLocales } from "@/hooks/useLocales";
+import { ErrorPage } from "@/components/ui/ErrorPage";
+import { Button } from "@/components/ui/Button";
+import { useQuiz } from "@/hooks/useQuiz";
 
+function LevelVideo({ video, title, watchLabel }: { video: string; title: string; watchLabel: string }) {
+    const [playing, setPlaying] = useState(false);
+    return (
+        <>
+            <div className="play-media aspect-video">
+                {playing ? (
+                    <iframe className="block h-full w-full" title={title}
+                        src={`https://www.youtube-nocookie.com/embed/${video}?autoplay=1`}
+                        allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+                ) : (
+                    <button type="button" className="play-poster focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-cyan-200"
+                        aria-label={title} onClick={() => setPlaying(true)}>
+                        <Image src={`https://img.youtube.com/vi/${video}/hqdefault.jpg`} alt="" fill
+                            sizes="(max-width: 850px) 100vw, 830px" className="object-cover" />
+                        <span className="play-poster-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 5v14l11-7z" /></svg>
+                        </span>
+                    </button>
+                )}
+            </div>
+            <a href={`https://www.youtube.com/watch?v=${video}`} target="_blank" rel="noopener noreferrer"
+                className="text-sm text-(--glass-muted) underline underline-offset-4 hover:text-white">{watchLabel}</a>
+        </>
+    );
+}
 
 export default function QuizPage() {
-  const {locale} = useLocales()
-  const {
-    error,
-    showHowToPlay,
-    handleShowHowToPlay,
-    levelCount,
-    isLoading,
-    currentLevel,
-    currentIndex,
-    selectedLevels,
-    videoId,
-    handleNext,
-    watchedLevels,
-    sensors,
-    handleDragEnd,
-    handleSubmit
-  } = useQuiz();
+    const { locale } = useLocales();
+    const {
+        error, showHowToPlay, handleShowHowToPlay, levelCount, isLoading, currentLevel,
+        currentIndex, videoId, handleNext, watchedLevels, sensors, handleDragEnd, handleSubmit,
+    } = useQuiz();
 
-  if (error) return <ErrorPage locale={locale}/>
+    if (error) return <ErrorPage locale={locale} />;
+    const segments = Math.min(12,levelCount);
+    const progress = levelCount ? Math.ceil(((currentIndex+1) / levelCount) * segments) : 0;
+    const video = videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId) ? videoId : null;
 
-  return (
-      <>
-        {showHowToPlay && (
-            <HowToPlay onClose={handleShowHowToPlay} num={levelCount}/>
-        )}
-        {isLoading ? (
-            <div className="min-h-screen flex items-center justify-center">
-              <div className="text-center">
-                <div
-                    className="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-(--neon-blue) mb-4"></div>
-                <p className="text-white text-xl">
-                  {locale("quiz.loading")}
-                </p>
-              </div>
-            </div>
-        ) : (
-            <div
-                className="min-h-screen max-w-3xl mx-auto px-4 py-12 text-white relative">
-              <button
-                  type="button"
-                  onClick={handleShowHowToPlay}
-                  aria-label={locale("quiz.instructions")}
-                  className="text-sm text-(--neon-blue) hover:underline cursor-pointer absolute top-10 right-4 font-semibold border border-(--neon-blue) rounded-full px-3 py-1 transition duration-300 ease-linear hover:bg-(--neon-blue) hover:text-white shadow-[0_0_10px_rgba(0,255,255,0.5)] z-10 hover:shadow-[0_0_20px_rgba(0,255,255,0.7)]"
-              >
-                i
-              </button>
-              <h1 className="text-5xl text-center mb-4 font-[Russo_One]">
-                {locale("quiz.title")}
-              </h1>
-              {currentLevel ? (
-                  <div className="mb-8">
-                    <p className="text-center font-semibold mb-2">
-                      {locale("quiz.level", {current: currentIndex + 1, total: selectedLevels.length})} —{" "}
-                      {currentLevel.name}
-                    </p>
-                    <div className="aspect-video w-full rounded-lg overflow-hidden border border-white/10">
-                      <iframe
-                          src={`https://www.youtube.com/embed/${videoId}`}
-                          title={locale("quiz.videoTitle", {name: currentLevel.name})}
-                          allowFullScreen
-                          loading="lazy"
-                          className="w-full h-full"
-                      />
+    return (
+        <section className="site-width play-shell">
+            {showHowToPlay && <HowToPlay onClose={handleShowHowToPlay} num={levelCount} />}
+            {isLoading ? (
+                <div className="grid min-h-64 place-content-center justify-items-center gap-3 text-(--glass-muted)" role="status">
+                    <span className="size-9 rounded-full border-2 border-white/30 border-t-white motion-safe:animate-spin" aria-hidden="true" />
+                    {locale("quiz.loading")}
+                </div>
+            ) : (
+                <>
+                    <div className="flex items-center justify-between gap-3">
+                        <h1 className="play-title">{locale("quiz.title")}</h1>
+                        <button type="button" onClick={handleShowHowToPlay} aria-label={locale("quiz.instructions")}
+                            className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-white/40 bg-white/10 font-semibold hover:bg-white/20">i</button>
                     </div>
-                    {videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId) && (
-                      <p className="mt-2 text-center"><a href={"https://www.youtube.com/watch?v=" + videoId} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{locale("quiz.watchOnYouTube")}</a></p>
+                    {levelCount > 0 && (
+                        <div className="play-progress" aria-hidden="true">
+                            {Array.from({length:segments},(_,i)=><span key={i} data-on={i < progress} />)}
+                        </div>
                     )}
-                    <div className="text-center mt-6">
-                      <Button type="main"
-                              onClick={handleNext}
-                              textContent={currentIndex < levelCount - 1 ? locale("quiz.next") : locale("quiz.top")}
-                      />
-                    </div>
-                  </div>
-              ) : null}
-
-              {watchedLevels.length > 0 && (
-                  <div>
-                    <h2 className="text-xl font-semibold text-center mb-2">
-                      {locale("quiz.topTitle")}
-                    </h2>
-                    <p className="text-center text-sm text-gray-400 mb-4">
-                      {locale("quiz.topInstructions")}
-                    </p>
-
-                    <DndContext
-                        sensors={sensors}
-                        collisionDetection={closestCenter}
-                        onDragEnd={handleDragEnd}
-                    >
-                      <SortableContext
-                          items={watchedLevels.map((lvl) => lvl.id)}
-                          strategy={verticalListSortingStrategy}
-                      >
-                        {watchedLevels.map((level, index) => (
-                            <SortableLevel level={level} index={index} key={level.id}/>
-                        ))}
-                      </SortableContext>
-                    </DndContext>
-                  </div>
-              )}
-
-              {watchedLevels.length === levelCount && levelCount > 0 &&(
-                  <div className="text-center mt-8">
-                    <Button
-                        onClick={handleSubmit}
-                        type="main"
-                        textContent={locale("quiz.submit")}
-                    />
-                  </div>
-              )}
-            </div>
-        )}
-      </>
-  );
+                    {currentLevel && (
+                        <div className="mb-8">
+                            <div className="mb-3">
+                                <p className="text-xs font-semibold uppercase tracking-widest text-(--glass-muted)">
+                                    {locale("quiz.level",{ current:currentIndex+1,total:levelCount })}
+                                </p>
+                                <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{currentLevel.name}</h2>
+                            </div>
+                            <div className="grid gap-2">
+                                {video && (
+                                    <LevelVideo key={currentLevel.id} video={video}
+                                        title={locale("quiz.videoTitle",{name:currentLevel.name})}
+                                        watchLabel={locale("quiz.watchOnYouTube")} />
+                                )}
+                                <div className="mt-1 flex justify-end">
+                                    <Button type="main" onClick={handleNext}
+                                        textContent={currentIndex < levelCount - 1 ? locale("quiz.next") : locale("quiz.top")} />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    {watchedLevels.length > 0 && (
+                        <div>
+                            <h2 className="text-xl font-bold">{locale("quiz.topTitle")}</h2>
+                            <p className="mb-4 text-sm text-(--glass-muted)">{locale("quiz.topInstructions")}</p>
+                            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                                <SortableContext items={watchedLevels.map(lvl=>lvl.id)} strategy={verticalListSortingStrategy}>
+                                    {watchedLevels.map((level,index)=><SortableLevel level={level} index={index} key={level.id} />)}
+                                </SortableContext>
+                            </DndContext>
+                        </div>
+                    )}
+                    {watchedLevels.length === levelCount && levelCount > 0 && (
+                        <div className="mt-6 flex justify-end">
+                            <Button type="main" onClick={handleSubmit} textContent={locale("quiz.submit")} />
+                        </div>
+                    )}
+                </>
+            )}
+        </section>
+    );
 }

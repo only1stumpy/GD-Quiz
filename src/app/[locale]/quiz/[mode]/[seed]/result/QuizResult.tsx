@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { useResults, useResultShare } from "@/hooks/useResults";
 
-const shareAction = "inline-flex min-h-11 items-center justify-center rounded-xl border border-white/25 bg-slate-800 px-4 py-2 text-sm font-semibold transition-colors hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200";
+const shareAction = "ui-button text-sm";
 
 export default function ResultPage() {
     const { locale } = useLocales();
@@ -22,8 +22,8 @@ export default function ResultPage() {
     const canSeeScore = Boolean(result && receipt);
 
     return (
-        <div className="min-h-screen max-w-3xl mx-auto px-4 py-12 text-white">
-            <h1 className="text-3xl font-bold text-center mb-6">{locale("results.title")}</h1>
+        <div className="site-width play-shell">
+            <h1 className="play-title mb-5">{locale("results.title")}</h1>
             {loading ? (
                 <p className="text-center text-slate-300" role="status">{locale("quiz.loading")}</p>
             ) : !canSeeScore || !result || !receipt ? (
@@ -33,7 +33,7 @@ export default function ResultPage() {
                 </div>
             ) : (
                 <>
-                    <section aria-labelledby="score-heading" className="mb-8 rounded-2xl border border-white/15 bg-slate-900 p-5 text-center md:p-8">
+                    <section aria-labelledby="score-heading" className="glass-score mb-8 px-4 py-6 text-center md:p-8">
                         <h2 id="score-heading" className="text-sm font-semibold uppercase tracking-widest text-cyan-200">
                             {locale("results.scoreLabel")}
                         </h2>
