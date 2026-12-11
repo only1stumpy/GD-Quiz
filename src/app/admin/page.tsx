@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, ADMIN_FORM_TOKEN_HEADER, hasAdminSession } from "@/lib/admin-auth";
 import { getAdminMetrics } from "@/lib/admin-metrics";
 import { searchConsoleConfigured } from "@/lib/search-console";
-import { getGscPreviewStatus, gscOAuthConfig } from "@/lib/search-console-oauth";
+import { getGscPreviewStatus, gscOAuthConfig, gscPreviewTransferAvailable } from "@/lib/search-console-oauth";
 import { SearchHistory, SearchBreakdown } from "./search-charts";
 
 const dates = new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
@@ -51,6 +51,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     const gscOAuthAvailable = Boolean(gscOAuthConfig());
     const status = params.gsc;
     const statusMessages = new Map([
+        ["transferred", "Доступ Google готов к переносу в прод."],
         ["connected", "Google подключен. Если цифры не появились, обнови данные."],
         ["updated", "Данные Search Console обновлены."],
         ["empty", "Google пока не вернул окончательных данных."],
@@ -163,6 +164,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 {gscOAuthAvailable && <details className="mb-4 min-w-0 text-sm">
                     <summary className="cursor-pointer py-2 text-slate-300 focus-visible:outline-2 focus-visible:outline-lime-300">Настройки подключения</summary>
                     <p className="mt-1 text-slate-400">GDQuiz загружает только данные gdquiz.com. Доступ на чтение в тестовом режиме действует до 7 дней.</p>
+                    {gscEnabled && gscPreviewTransferAvailable() && <form action="/api/admin/search-console" method="post" className="mt-2">
+                        {input}<button type="submit" name="action" value="transfer" className={button}>Перенести доступ в прод</button>
+                    </form>}
                     {gscEnabled && <form action="/api/admin/search-console" method="post" className="mt-2">
                         {input}<button type="submit" name="action" value="connect" className={button}>Переподключить Google</button>
                     </form>}
