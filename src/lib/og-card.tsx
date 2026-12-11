@@ -49,10 +49,10 @@ export async function renderOgCard(card: Card, maxAge: number) {
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", width: 522 }}>
                     <div style={{ display: "flex", color: p.accent, fontSize: 19, letterSpacing: 2 }}>{fit(card.kicker.toLocaleUpperCase(), 41)}</div>
                     {card.score ? (
-                        <>
-                            <div style={{ display: "flex", color: p.light, fontFamily: "Orbitron", fontWeight: 900, fontSize: card.score.length > 7 ? 74 : 94, lineHeight: 1.08, marginTop: 14 }}>{card.score}</div>
-                            <div style={{ display: "flex", fontSize: 32, lineHeight: 1.2, marginTop: 15 }}>{fit(card.title, 58)}</div>
-                        </>
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 10, marginTop: 14 }}>
+                            <div style={{ display: "flex", color: p.light, fontFamily: "Orbitron", fontWeight: 900, fontSize: card.score.length > 7 ? 74 : 94, lineHeight: 1.08 }}>{card.score}</div>
+                            <div style={{ display: "flex", fontSize: 28, color: p.muted, lineHeight: 1.2 }}>{fit(card.title, 58)}</div>
+                        </div>
                     ) : (
                         <div style={{ display: "flex", fontSize: titleSize, lineHeight: 1.14, letterSpacing: -1, marginTop: 18 }}>{fit(card.title, 66)}</div>
                     )}
@@ -80,9 +80,15 @@ export async function renderOgCard(card: Card, maxAge: number) {
                         }}>
                             <div style={{ display: "flex", width: 31, color: p.muted, fontSize: 17 }}>{card.unranked ? "·" : String(i + 1).padStart(2, "0")}</div>
                             <div style={{ display: "flex", flex: 1, color: p.light, fontSize: 22, lineHeight: 1.13 }}>{fit(row.text, 33)}</div>
-                            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", width: 31, height: 31, border: `1px solid ${color}`, borderRadius: 16, color, fontSize: 19 }}>
-                                {row.correct === true ? "✓" : row.correct === false ? "×" : "·"}
-                            </div>
+                            {!card.unranked && (
+                                <div style={{ display: "flex", justifyContent: "center", alignItems: "center", width: 31, height: 31, border: `1px solid ${color}`, borderRadius: 16 }}>
+                                    <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                        {row.correct === true ? <path d="M3.5 8l3 3 6-6.5" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /> :
+                                         row.correct === false ? <path d="M5 5l6 6m0-6l-6 6" stroke={color} strokeWidth="2" strokeLinecap="round" /> :
+                                         <circle cx="8" cy="8" r="1.35" fill={color} />}
+                                    </svg>
+                                </div>
+                            )}
                         </div>;
                     })}
                 </div>

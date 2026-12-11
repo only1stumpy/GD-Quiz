@@ -58,11 +58,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
     } else if (kind === "mode-friend") {
         card = { kicker: list, title: t("mode.titleFriend"), body: t("quizPage.friendDesc"), action: t("mode.copyButton"), rows: demo };
     } else if (kind === "privacy") {
-        card = { kicker: "GDQuiz", title: t("main.privacy"), body: t("seo.privacy.description"), status: list, rows: modeRows };
+        const topics = locale === "ru" ? ["Данные", "Статистика", "Публичные ссылки"] : ["Data", "Analytics", "Public links"];
+        card = { kicker: "GDQuiz", title: t("main.privacy"), body: t("seo.privacy.description"), status: "GDQUIZ.COM", unranked: true,
+            rows: topics.map(text => ({ text })) };
     } else if (kind === "result" || kind === "play") {
         card = { kicker: list, title: t(`seo.${kind}.title`), action: launch, rows: modeRows };
     } else {
-        card = { theme: isTheme(id) ? id : "lime", kicker: list, title: "Geometry Dash", body: t("home.ultimate"), action: launch, rows: demo };
+        card = { theme: isTheme(id) ? id : "lime", kicker: list, title: "Geometry Dash", body: t("home.ultimate"), action: launch, rows: demo, unranked: true };
     }
     return renderOgCard(card, ttl);
 }
