@@ -1,8 +1,9 @@
 "use client";
 
 import {
-    useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject,
+    useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject,
 } from "react";
+import { beforeLocaleSwitch, saveLocaleHandoff, takeLocaleHandoff } from "@/lib/locale-switch";
 
 type TopDemon = { id: number; placement: number; name: string };
 
@@ -67,6 +68,10 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
     const [order, setOrder] = useState(shuffled);
     const [isRanked, setIsRanked] = useState(false);
     const [effectsKey, setEffectsKey] = useState(0);
+    const staticIntro = skipIntro && effectsKey === 0;
+    const visibleOrder = staticIntro ? ranked : order;
+    const showChecks = hasLevels && (staticIntro || isRanked);
+    const carriedTop = useRef<TopDemon[] | undefined>(undefined);
     const stage = useRef<HTMLDivElement>(null);
     const deck = useRef<HTMLDivElement>(null);
     const list = useRef<HTMLOListElement>(null);
@@ -78,7 +83,22 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
     const canTilt = useRef(false);
     const observer = useRef<IntersectionObserver | null>(null);
 
+    const captureTop = useEffectEvent((href: string) => {
+        if (levels) saveLocaleHandoff("home-top", href, levels);
+    });
     useEffect(() => {
+        const capture = (event: Event) => captureTop((event as CustomEvent<string>).detail);
+        window.addEventListener(beforeLocaleSwitch, capture);
+        return () => window.removeEventListener(beforeLocaleSwitch, capture);
+    }, []);
+
+    useLayoutEffect(() => {
+        carriedTop.current ??= takeLocaleHandoff<TopDemon[]>("home-top");
+        if (carriedTop.current) setLevels(carriedTop.current);
+    }, []);
+
+    useEffect(() => {
+        if (carriedTop.current) return;
         const controller = new AbortController();
         const loadTop = async () => {
             try {
@@ -99,7 +119,7 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
         const nextPositions = new Map(tiles.map((tile) => [tile.dataset.rankCard!, tile.offsetTop]));
         moves.current.forEach((animation) => animation.cancel());
         moves.current = [];
-        if (hasMotion.current && typeof Element.prototype.animate === "function") {
+        if (!staticIntro && hasMotion.current && typeof Element.prototype.animate === "function") {
             for (const [i, tile] of tiles.entries()) {
                 const name = tile.dataset.rankCard!;
                 const before = positions.current.get(name);
@@ -115,7 +135,7 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
             }
         }
         positions.current = nextPositions;
-    }, [order, levels]);
+    }, [visibleOrder, levels, staticIntro]);
 
     useEffect(() => {
         if (!hasLevels) return;
@@ -137,10 +157,7 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
         apply();
         motion.addEventListener?.("change", apply);
         fine.addEventListener?.("change", apply);
-        if (skipIntro) {
-            setOrder(ranked);
-            setIsRanked(true);
-        } else if (hasMotion.current && stage.current) {
+        if (!skipIntro && hasMotion.current && stage.current) {
             const start = () => playRankingDemo(timer, setOrder, () => setIsRanked(true));
             if ("IntersectionObserver" in window) {
                 observer.current = new IntersectionObserver((entries) => {
@@ -198,7 +215,7 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
     return (
         <div
             className="hero-showcase"
-            data-skip-demo-intro={(skipIntro && effectsKey === 0) || undefined}
+            data-skip-demo-intro={staticIntro || undefined}
             ref={stage}
             onPointerMove={onPointerMove}
             onPointerLeave={() => {
@@ -222,8 +239,8 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
                     {levels && <ol className="sr-only" aria-label="Global Demonlist Top 3">
                         {levels.map(({id, name}) => <li key={id}>{name}</li>)}
                     </ol>}
-                    <ol className="glass-demo-list" ref={list} aria-hidden="true" data-ranked={isRanked}>
-                        {order.map((key, rank) => {
+                    <ol className="glass-demo-list" ref={list} aria-hidden="true" data-ranked={showChecks}>
+                        {visibleOrder.map((key, rank) => {
                             const level = levels?.[key];
                             const id = level?.id ?? -(key + 1);
                             return (
@@ -232,7 +249,7 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
                                     <span className="demo-icon">{level ? Array.from(level.name)[0].toUpperCase() : "·"}</span>
                                     <strong className="min-w-0 truncate" title={level?.name}>{level?.name ?? "—"}</strong>
                                     <span className="demo-grip">
-                                        {isRanked ? (
+                                        {showChecks ? (
                                             <span className="demo-check">
                                                 <svg viewBox="0 0 16 16" fill="none">
                                                     <path d="m3.2 8.2 3 3.1L12.8 4.8" pathLength="1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
