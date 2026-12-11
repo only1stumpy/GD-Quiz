@@ -5,7 +5,8 @@ import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/locales";
 import { localizePath } from "@/i18n/routing";
 import { calculateResult, readQuizReceipt, type QuizReceipt } from "@/lib/result-data";
-import { createResultCard, RESULT_CARD_ROW_LIMIT } from "@/lib/result-card";
+import { createResultCard, RESULT_CARD_ROW_LIMIT, type ResultCardColors } from "@/lib/result-card";
+import { useSiteTheme } from "@/hooks/useSiteTheme";
 import { trackQuizEvent } from "@/lib/quiz-events";
 
 export function useResults() {
@@ -29,13 +30,29 @@ export function useResults() {
 
 type ShareOptions = { shareUrl: string; score: string; modeLabel: string; cardTitle: string; mode: string; receipt: QuizReceipt | null; correctPlaces: ReadonlyMap<number, number> | undefined };
 
+function shareCardColors(): ResultCardColors {
+    const css = getComputedStyle(document.body);
+    const color = (token: string, fallback: string) => css.getPropertyValue(token).trim() || fallback;
+    return {
+        background: color("--dark-bg", "#101218"),
+        wash: color("--palette-wash", "#27313c"),
+        surface: color("--card-bg", "#191e27"),
+        border: color("--card-border", "#414a57"),
+        accent: color("--palette-accent", "#c5f45c"),
+        accentLight: color("--palette-accent-light", "#e0ff9d"),
+        foreground: color("--chrome-text", "#f3f6fa"),
+        muted: color("--chrome-muted", "#bfc8d4"),
+    };
+}
+
 export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, receipt, correctPlaces }: ShareOptions) {
     const language = useLocale();
     const t = useTranslations("results");
+    const theme = useSiteTheme();
     const your = t("cardYour");
     const correct = t("cardCorrect");
     const more = t("cardMore", { count: Math.max(0, (receipt?.levels.length ?? 0) - RESULT_CARD_ROW_LIMIT) });
-    const key = JSON.stringify([shareUrl, score, modeLabel, cardTitle, language]);
+    const key = JSON.stringify([shareUrl, score, modeLabel, cardTitle, language, theme]);
     const [asset, setAsset] = useState<{ key: string; file: File; url: string } | null>(null);
     const [status, setStatus] = useState<{ key: string; value: "copied" | "error" } | null>(null);
 
@@ -43,7 +60,7 @@ export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, re
         let url: string | null = null;
         let active = true;
         if (!shareUrl || !score || !receipt || !correctPlaces) return;
-        void createResultCard({ url: shareUrl, score, mode: modeLabel, title: cardTitle, language,
+        void createResultCard({ url: shareUrl, score, mode: modeLabel, title: cardTitle, language, colors: shareCardColors(),
             labels: { your, correct, more }, levels: receipt.levels, correctPlaces })
             .then(blob => {
                 if (!active) return;

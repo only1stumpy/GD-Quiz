@@ -25,23 +25,23 @@ export default function ResultPage() {
         <div className="site-width play-shell">
             <h1 className="play-title mb-5">{locale("results.title")}</h1>
             {loading ? (
-                <p className="text-center text-slate-300" role="status">{locale("quiz.loading")}</p>
+                <p className="text-center text-(--chrome-muted)" role="status">{locale("quiz.loading")}</p>
             ) : !canSeeScore || !result || !receipt ? (
-                <div className="rounded-2xl border border-white/15 bg-slate-900 p-6 text-center">
-                    <p className="text-slate-300">{locale("results.noLocalResult")}</p>
+                <div className="rounded-2xl border border-white/15 bg-(--card-bg) p-6 text-center">
+                    <p className="text-(--chrome-muted)">{locale("results.noLocalResult")}</p>
                     <Link href={seedPath} className={`${shareAction} mt-4`}>{locale("results.playThisSeed")}</Link>
                 </div>
             ) : (
                 <>
                     <section aria-labelledby="score-heading" className="glass-score mb-8 px-4 py-6 text-center md:p-8">
-                        <h2 id="score-heading" className="text-sm font-semibold uppercase tracking-widest text-cyan-200">
+                        <h2 id="score-heading" className="text-sm font-semibold uppercase tracking-widest text-(--palette-accent-light)">
                             {locale("results.scoreLabel")}
                         </h2>
                         <p className="my-2 text-5xl font-black tabular-nums tracking-tight md:text-6xl"
                            aria-label={locale("results.scoreOf", { score: result.score, total: result.total })}>
                             {score}
                         </p>
-                        <p className="mb-5 text-sm text-slate-300">{locale("results.scoreExplain")}</p>
+                        <p className="mb-5 text-sm text-(--chrome-muted)">{locale("results.scoreExplain")}</p>
                         <div className="flex flex-wrap justify-center gap-2">
                             <button type="button" onClick={share.share} className={shareAction} disabled={!shareUrl}>{locale("results.shareResult")}</button>
                             {share.imageUrl && (
@@ -53,14 +53,14 @@ export default function ResultPage() {
                                 {locale("results.copySeed")}
                             </button>
                         </div>
-                        <p className="mt-2 min-h-5 text-sm text-slate-300" role="status">
+                        <p className="mt-2 min-h-5 text-sm text-(--chrome-muted)" role="status">
                             {share.status === "copied" ? locale("results.copiedSeed") :
                              share.status === "error" ? locale("results.shareFallback") : null}
                         </p>
                         {shareUrl && (
                             <input type="url" readOnly value={shareUrl} onFocus={event => event.currentTarget.select()}
                                    aria-label={locale("results.copySeed")}
-                                   className="mx-auto block w-full max-w-lg rounded-md border border-white/15 bg-slate-950 px-3 py-2 text-center text-sm text-slate-200 focus-visible:outline-2 focus-visible:outline-cyan-200" />
+                                   className="mx-auto block w-full max-w-lg rounded-md border border-white/15 bg-(--palette-tray) px-3 py-2 text-center text-sm text-slate-200 focus-visible:outline-2 focus-visible:outline-(--palette-accent-light)" />
                         )}
                     </section>
 
@@ -89,7 +89,7 @@ export default function ResultPage() {
                     </ol>
                 </>
             )}
-            <p className="mt-8 text-center text-sm text-slate-300">
+            <p className="mt-8 text-center text-sm text-(--chrome-muted)">
                 {locale("results.thanks")}
                 <ExternalLink href="https://discord.gg/H4EU4KvSkR">{locale("main.discord")}</ExternalLink>
                 {locale("main.or")}

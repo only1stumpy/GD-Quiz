@@ -1,10 +1,11 @@
 "use client";
 
-import {useEffect, useId, useRef, useState, useSyncExternalStore} from "react";
+import {useEffect, useId, useRef, useState} from "react";
 import styles from "./ThemeSelector.module.css";
 import {useLocale} from "next-intl";
 import {isAppLocale, defaultLocale, type AppLocale} from "@/i18n/locales";
-import {defaultTheme, isTheme, themes, themeStorageKey, type Theme} from "@/lib/themes";
+import {themes} from "@/lib/themes";
+import {chooseTheme, useSiteTheme} from "@/hooks/useSiteTheme";
 
 const labels = {
     en: ["Color theme", "Lime", "Amber", "Cobalt", "Mint", "Wine"],
@@ -17,30 +18,10 @@ const labels = {
     id: ["Tema warna", "Limau", "Ambar", "Kobalt", "Mint", "Merah anggur"],
 } satisfies Record<AppLocale, [string, string, string, string, string, string]>;
 
-const themeChange = "gdquiz:theme";
-const serverTheme = () => defaultTheme;
-
-function currentTheme(): Theme {
-    const value = document.documentElement.dataset.siteTheme;
-    return isTheme(value) ? value : defaultTheme;
-}
-
-function subscribe(onChange: () => void) {
-    window.addEventListener(themeChange, onChange);
-    return () => window.removeEventListener(themeChange, onChange);
-}
-
-function chooseTheme(value: string) {
-    if (!isTheme(value)) return;
-    document.documentElement.dataset.siteTheme = value;
-    try { localStorage.setItem(themeStorageKey, value); } catch { /* Keep the current tab usable. */ }
-    window.dispatchEvent(new Event(themeChange));
-}
-
 export default function ThemeSelector() {
     const locale = useLocale();
     const [label, ...names] = labels[isAppLocale(locale) ? locale : defaultLocale];
-    const theme = useSyncExternalStore(subscribe, currentTheme, serverTheme);
+    const theme = useSiteTheme();
     const [open, setOpen] = useState(false);
     const panelId = useId();
     const root = useRef<HTMLDivElement>(null);

@@ -1,11 +1,23 @@
 import type { LevelData } from "@/types/level";
 
+export type ResultCardColors = {
+    background: string;
+    wash: string;
+    surface: string;
+    border: string;
+    accent: string;
+    accentLight: string;
+    foreground: string;
+    muted: string;
+};
+
 type CardOptions = {
     url: string;
     score: string;
     mode: string;
     title: string;
     language: string;
+    colors: ResultCardColors;
     labels: { your: string; correct: string; more: string };
     levels: LevelData[];
     correctPlaces: ReadonlyMap<number, number>;
@@ -38,7 +50,7 @@ function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
     }
 }
 
-export async function createResultCard({ url, score, mode, title, language, labels, levels, correctPlaces }: CardOptions): Promise<Blob> {
+export async function createResultCard({ url, score, mode, title, language, colors, labels, levels, correctPlaces }: CardOptions): Promise<Blob> {
     const canvas = document.createElement("canvas");
     const shown = levels.slice(0, RESULT_CARD_ROW_LIMIT);
     const extra = levels.length - shown.length;
@@ -49,18 +61,17 @@ export async function createResultCard({ url, score, mode, title, language, labe
     if (!ctx) throw new Error("Canvas unavailable");
 
     const number = new Intl.NumberFormat(language);
-    const accent = "#c5f45c";
-    const white = "#f4f7fa";
-    const muted = "#c2cbd7";
+    const {accent, accentLight, foreground: white, muted} = colors;
+    const correctColor = "#c5f45c";
     const backdrop = ctx.createLinearGradient(0, 0, WIDTH, canvas.height);
-    backdrop.addColorStop(0, "#2a333e");
-    backdrop.addColorStop(0.5, "#11151c");
-    backdrop.addColorStop(1, "#171e26");
+    backdrop.addColorStop(0, colors.wash);
+    backdrop.addColorStop(0.5, colors.background);
+    backdrop.addColorStop(1, colors.surface);
     ctx.fillStyle = backdrop;
     ctx.fillRect(0, 0, WIDTH, canvas.height);
 
     ctx.lineWidth = 2;
-    panel(ctx, 30, 30, WIDTH - 60, canvas.height - 60, 30, "#131922b8", "#54606e");
+    panel(ctx, 30, 30, WIDTH - 60, canvas.height - 60, 30, colors.background, colors.border);
     ctx.textBaseline = "middle";
     ctx.font = "900 48px system-ui, sans-serif";
     ctx.fillStyle = white;
@@ -75,14 +86,14 @@ export async function createResultCard({ url, score, mode, title, language, labe
     ctx.font = "550 25px system-ui, sans-serif";
     ctx.fillText(fit(ctx, mode, 650), GUTTER, 208);
 
-    panel(ctx, 788, 65, 348, 165, 26, "#263222", "#739341");
+    panel(ctx, 788, 65, 348, 165, 26, colors.surface, accent);
     ctx.textAlign = "center";
     let scoreSize = 86;
     ctx.font = `900 ${scoreSize}px system-ui, sans-serif`;
     while (ctx.measureText(score).width > 288 && scoreSize > 32) {
         ctx.font = `900 ${--scoreSize}px system-ui, sans-serif`;
     }
-    ctx.fillStyle = accent;
+    ctx.fillStyle = accentLight;
     ctx.fillText(score, 962, 147);
     ctx.textAlign = "left";
 
@@ -101,14 +112,14 @@ export async function createResultCard({ url, score, mode, title, language, labe
         panel(ctx, GUTTER, y, WIDTH - GUTTER * 2, 56, 14, exact ? "#263521" : "#372129", exact ? "#6d8c45" : "#784353");
         ctx.textAlign = "left";
         ctx.font = "750 25px system-ui, sans-serif";
-        ctx.fillStyle = exact ? accent : "#ff9ba8";
+        ctx.fillStyle = exact ? correctColor : "#ff9ba8";
         ctx.fillText(`#${number.format(guessed)}`, GUTTER + 18, y + 28);
         ctx.font = "700 30px system-ui, sans-serif";
         ctx.fillStyle = white;
         ctx.fillText(fit(ctx, level.name, 602), GUTTER + 112, y + 28);
         ctx.textAlign = "center";
         ctx.font = "700 25px system-ui, sans-serif";
-        ctx.fillStyle = exact ? accent : white;
+        ctx.fillStyle = exact ? correctColor : white;
         ctx.fillText(correct === undefined ? "–" : `#${number.format(correct)}`, 885, y + 28);
         ctx.fillStyle = muted;
         ctx.fillText(`#${number.format(level.placement)}`, 1057, y + 28);
@@ -118,7 +129,7 @@ export async function createResultCard({ url, score, mode, title, language, labe
     ctx.font = "600 22px system-ui, sans-serif";
     ctx.fillStyle = muted;
     if (extra) ctx.fillText(fit(ctx, labels.more, WIDTH - GUTTER * 2), GUTTER, footer - 21);
-    ctx.strokeStyle = "#4a5868";
+    ctx.strokeStyle = colors.border;
     ctx.beginPath();
     ctx.moveTo(GUTTER, footer + 5);
     ctx.lineTo(WIDTH - GUTTER, footer + 5);
