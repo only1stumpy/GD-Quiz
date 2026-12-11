@@ -129,8 +129,8 @@
   },
   "seo": {
     "home": {
-      "title": "Kuis Geometry Dash: Urutkan Demon – GDQuiz",
-      "description": "Seberapa baik kamu mengenal Geometry Dash? Urutkan demon berdasarkan tingkat kesulitan dalam kuis gratis dan bandingkan dengan Global Demonlist."
+      "title": "Kuis Geometry Dash: tantangan level demon | GDQuiz",
+      "description": "Seberapa baik kamu mengenal Geometry Dash? Urutkan demon tersulit atau mainkan Lebih sulit atau lebih mudah bersama Global Demonlist."
     },
     "quiz": {
       "title": "Mode Kuis Geometry Dash – GDQuiz",
@@ -147,6 +147,47 @@
     "result": {
       "title": "Hasil Kuis – GDQuiz",
       "description": "Bandingkan peringkat Geometry Dash-mu dengan Global Demonlist."
+    },
+    "higher-lower": {
+      "title": "Lebih sulit atau lebih mudah? Geometry Dash | GDQuiz",
+      "description": "Demon mana yang lebih sulit? Bandingkan level Geometry Dash dari Global Demonlist dan pecahkan rekormu."
+    }
+  },
+  "games": {
+    "heading": "Pilih mode",
+    "intro": "Seberapa baik kamu mengenal Geometry Dash? Mainkan kuis seputar demon tersulit, dari Grief sampai The Golden dan Acu. Pilih tantanganmu.",
+    "classic": {
+      "title": "Urutkan demon",
+      "summary": "Urutkan level dari yang tersulit hingga termudah, lalu bandingkan dengan Global Demonlist.",
+      "action": "Pilih tingkat kesulitan"
+    },
+    "higher-lower": {
+      "title": "Lebih sulit atau lebih mudah?",
+      "summary": "Tebak demon mana yang lebih sulit dan kumpulkan rentetan jawaban benar sepanjang mungkin.",
+      "action": "Main",
+      "back": "Semua mode",
+      "rules": "Bandingkan dua level berdasarkan Global Demonlist. Makin kecil nomor peringkatnya, makin sulit levelnya.",
+      "streak": "Rentetan",
+      "best": "Rekor pribadi",
+      "question": "Apakah demon kedua lebih sulit atau lebih mudah daripada yang pertama?",
+      "known": "Peringkat diketahui",
+      "unknown": "Tebak peringkatnya",
+      "hiddenRank": "Peringkat disembunyikan",
+      "loading": "Memuat…",
+      "network": "Gagal memuat game. Coba lagi.",
+      "expired": "Ronde ini sudah kedaluwarsa. Mulai ronde baru.",
+      "limited": "Terlalu banyak permintaan. Tunggu sebentar dan coba lagi.",
+      "retry": "Coba lagi",
+      "harder": "Lebih sulit",
+      "easier": "Lebih mudah",
+      "correct": "Benar! Demon kedua ada di peringkat #{rank}.",
+      "miss": "Kurang tepat. Demon kedua ada di peringkat #{rank}. Total jawaban benar berturut-turut: {count}.",
+      "cleared": "Ronde selesai! Rentetan akhir: {count}.",
+      "next": "Pasangan berikutnya",
+      "again": "Main lagi",
+      "share": "Bagikan hasil",
+      "copied": "Hasil disalin",
+      "shareText": "Aku menjawab {count} kali berturut-turut dengan benar di GDQuiz. Bisa mengalahkannya?"
     }
   }
 }

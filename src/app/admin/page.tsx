@@ -75,6 +75,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     const byUnfinished = [...(data?.funnel ?? [])].sort((a, b) => (b.started - b.completed) - (a.started - a.completed));
     const actionCount = (name: "share_clicked" | "seed_opened") => n(data?.actions.find((r) => r.name === name)?.total ?? 0);
 
+    const gameCount = (mode: string, name: string) => data?.gameEvents.find((r) => r.name === name && r.mode === mode)?.total ?? 0;
+
     return (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 sm:gap-7">
             <header className="flex min-w-0 flex-wrap items-start justify-between gap-3">
@@ -97,6 +99,21 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     <section className={panel}><h2 className="text-sm font-medium text-slate-300">Клики из поиска Google</h2><strong className="mt-2 block text-3xl tabular-nums">{data.latestSearchDay ? n(clicks) : "—"}</strong><p className="mt-1 text-xs text-slate-400">{data.latestSearchDay ? "Весь gdquiz.com · 28 дней" : "Еще не загружены"}</p></section>
                     <section className={panel}><h2 className="text-sm font-medium text-slate-300">CTR поиска Google</h2><strong className="mt-2 block text-3xl tabular-nums">{impressions ? percentDecimal.format(clicks / impressions) : "—"}</strong><p className="mt-1 text-xs text-slate-400">{impressions ? n(impressions) + " показов · весь gdquiz.com" : "Нет данных о показах"}</p></section>
                 </div>
+                <section className={panel} aria-labelledby="games-analytics">
+                    <h2 id="games-analytics" className="text-lg font-semibold">Выбор игры и первый ответ</h2>
+                    <p className="mt-1 text-sm text-slate-400">За 28 дней{preview && " · только Preview"}. Выборы считаются на главной, старты включают прямые переходы и повторы.</p>
+                    <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                        <li className="rounded-lg border border-slate-700/70 p-3">
+                            <strong>Расставь демонов</strong>
+                            <p className="mt-1 text-slate-300">Выбрали: {n(gameCount("classic", "game_selected"))}</p>
+                        </li>
+                        <li className="rounded-lg border border-slate-700/70 p-3">
+                            <strong>Сложнее или легче?</strong>
+                            <p className="mt-1 text-slate-300">Выбрали: {n(gameCount("higher-lower", "game_selected"))} · Начали: {n(gameCount("higher-lower", "game_started"))} · Дали первый ответ: {n(gameCount("higher-lower", "game_first_answer"))}</p>
+                            <p className="mt-1 text-slate-300">Завершили: {n(gameCount("higher-lower", "game_finished"))} · Сыграли снова: {n(gameCount("higher-lower", "game_replayed"))} · Поделились: {n(gameCount("higher-lower", "game_shared"))}</p>
+                        </li>
+                    </ul>
+                </section>
                 <section id="quiz" aria-label="Аналитика квиза" className="grid min-w-0 scroll-mt-4 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                     <div className={panel}>
                         <h2 className="text-lg font-semibold">Завершение квизов по режимам</h2>

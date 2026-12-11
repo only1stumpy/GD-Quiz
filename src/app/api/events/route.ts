@@ -1,24 +1,36 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { gameIds } from "@/lib/game-catalog";
 import prisma from "@/lib/db";
 import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
 
 const MAX_BYTES = 1024;
 const eventSchema = z.strictObject({
-    name: z.enum(["quiz_started", "quiz_finished", "share_clicked", "seed_opened", "visit"]),
+    name: z.enum(["quiz_started", "quiz_finished", "share_clicked", "seed_opened", "visit",
+        "game_selected", "game_started", "game_first_answer", "game_finished", "game_replayed", "game_shared"]),
     attemptId: z.uuid(),
-    mode: z.enum(["easy", "normal", "hard", "custom", "friend", "site"]),
+    mode: z.enum(["easy", "normal", "hard", "custom", "friend", "site", ...gameIds]),
     language: z.enum(["en", "ru", "es", "pt", "pl", "de", "tr", "id"]),
     source: z.enum(["direct", "internal", "google", "bing", "youtube", "reddit", "discord", "tiktok", "other"]).optional(),
     levelCount: z.number().int().min(1).max(100).optional(),
     score: z.number().int().min(0).max(100).optional(),
-}).refine((event) => event.name === "quiz_finished"
-    ? event.score !== undefined && event.levelCount !== undefined && event.score <= event.levelCount
-    : event.score === undefined)
-    .refine((event) => event.name === "visit"
-        ? event.mode === "site" && event.source !== undefined && event.levelCount === undefined
-        : event.mode !== "site" && event.source === undefined);
+}).refine((event) => {
+    if (event.name === "visit") return event.mode === "site" && event.source !== undefined
+        && event.levelCount === undefined && event.score === undefined;
+    if (event.source !== undefined || event.mode === "site") return false;
+    const isGameMode = gameIds.some((id) => id === event.mode);
+    if (event.name.startsWith("game_")) {
+        if (!isGameMode || event.levelCount !== undefined) return false;
+        if (event.name === "game_selected") return event.score === undefined;
+        if (event.mode === "classic") return false;
+        return event.name === "game_finished" ? event.score !== undefined && event.score <= 50 : event.score === undefined;
+    }
+    if (isGameMode) return false;
+    return event.name === "quiz_finished"
+        ? event.score !== undefined && event.levelCount !== undefined && event.score <= event.levelCount
+        : event.score === undefined;
+});
 
 async function readSmallBody(req: NextRequest) {
     const reader = req.body?.getReader();

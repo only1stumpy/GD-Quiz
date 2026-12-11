@@ -10,7 +10,7 @@ type SearchGroup = { key: string; clicks: number; impressions: number; position:
 
 export async function getAdminMetrics() {
     const since = new Date(Date.now() - 28 * 86400000);
-    const [visits, sources, funnel, actions, lastSearchDay] = await Promise.all([
+    const [visits, sources, funnel, actions, lastSearchDay, gameEvents] = await Promise.all([
         prisma.$queryRaw<VisitDay[]>`
             SELECT (created_at AT TIME ZONE 'UTC')::date::text AS day, COUNT(*)::int AS visits
             FROM events WHERE name = 'visit' AND created_at >= ${since}
@@ -36,6 +36,12 @@ export async function getAdminMetrics() {
         prisma.searchConsoleMetric.findFirst({
             where: { dimension: "property" }, select: { day: true }, orderBy: { day: "desc" },
         }),
+        prisma.$queryRaw<{ mode: string; name: string; total: number; averageScore: number | null }[]>`
+            SELECT mode, name, COUNT(*)::int AS total, AVG(score)::float AS "averageScore"
+            FROM events WHERE created_at >= ${since}
+            AND name IN ('game_selected','game_started','game_first_answer','game_finished','game_replayed','game_shared')
+            GROUP BY mode, name
+        `,
     ]);
 
     const start = lastSearchDay ? new Date(lastSearchDay.day.getTime() - 27 * 86400000) : null;
@@ -75,7 +81,7 @@ export async function getAdminMetrics() {
         for (const row of top) (peakQueries[row.day] ??= []).push({ name: row.name, clicks: row.clicks });
     }
 
-    return { visits, sources, funnel, actions, search, queries, countries, searchPeaks, peakQueries, latestSearchDay: lastSearchDay?.day };
+    return { visits, sources, funnel, actions, gameEvents, search, queries, countries, searchPeaks, peakQueries, latestSearchDay: lastSearchDay?.day };
 }
 
 export function isPeak(count: number, prior: number[]) {

@@ -129,8 +129,8 @@
   },
   "seo": {
     "home": {
-      "title": "Geometry-Dash-Quiz: Sortiere die Dämonen – GDQuiz",
-      "description": "Wie gut kennst du Geometry Dash? Sortiere Dämonen kostenlos nach Schwierigkeit und vergleiche das Ergebnis mit der Global Demonlist."
+      "title": "Geometry-Dash-Quiz: Dämonen-Challenges | GDQuiz",
+      "description": "Wie gut kennst du Geometry Dash? Sortiere die härtesten Dämonen oder spiele Schwerer oder leichter mit der Global Demonlist."
     },
     "quiz": {
       "title": "Spielmodi im Geometry-Dash-Quiz – GDQuiz",
@@ -147,6 +147,47 @@
     "result": {
       "title": "Quizergebnisse – GDQuiz",
       "description": "Vergleiche dein Geometry-Dash-Ranking mit der Global Demonlist."
+    },
+    "higher-lower": {
+      "title": "Schwerer oder leichter? Geometry Dash | GDQuiz",
+      "description": "Welcher Dämon ist schwerer? Vergleiche Geometry-Dash-Level aus der Global Demonlist und überbiete deinen Rekord."
+    }
+  },
+  "games": {
+    "heading": "Wähle einen Modus",
+    "intro": "Wie gut kennst du Geometry Dash? Spiele Quizze über die härtesten Dämonen, von Grief bis The Golden und Acu. Wähle deine Herausforderung.",
+    "classic": {
+      "title": "Sortiere die Dämonen",
+      "summary": "Ordne die Level vom schwersten zum leichtesten und vergleiche dein Ranking mit der Global Demonlist.",
+      "action": "Schwierigkeit wählen"
+    },
+    "higher-lower": {
+      "title": "Schwerer oder leichter?",
+      "summary": "Errate den schwierigeren Dämon und versuche, eine möglichst lange Serie zu erreichen.",
+      "action": "Spielen",
+      "back": "Alle Modi",
+      "rules": "Vergleiche die Level anhand der Global Demonlist. Je kleiner die Platznummer, desto schwerer das Level.",
+      "streak": "Serie",
+      "best": "Rekord",
+      "question": "Ist der zweite Dämon schwerer oder leichter als der erste?",
+      "known": "Bekannter Platz",
+      "unknown": "Errate den Platz",
+      "hiddenRank": "Platz verborgen",
+      "loading": "Wird geladen…",
+      "network": "Das Spiel konnte nicht geladen werden. Versuche es erneut.",
+      "expired": "Die Runde ist abgelaufen. Starte eine neue.",
+      "limited": "Zu viele Anfragen. Warte kurz und versuche es erneut.",
+      "retry": "Erneut versuchen",
+      "harder": "Schwerer",
+      "easier": "Leichter",
+      "correct": "Richtig! Der zweite Dämon liegt auf Platz #{rank}.",
+      "miss": "Nicht ganz. Der zweite Dämon liegt auf Platz #{rank}. Serie: {count}.",
+      "cleared": "Runde geschafft! Serie: {count}.",
+      "next": "Nächstes Paar",
+      "again": "Erneut spielen",
+      "share": "Ergebnis teilen",
+      "copied": "Ergebnis kopiert",
+      "shareText": "Meine Serie in GDQuiz: {count}. Kannst du das knacken?"
     }
   }
 }

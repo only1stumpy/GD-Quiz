@@ -129,8 +129,8 @@
   },
   "seo": {
     "home": {
-      "title": "Geometry Dash Quizi: Demonları Sırala – GDQuiz",
-      "description": "Geometry Dash’i ne kadar iyi biliyorsun? Ücretsiz quizde demonları zorluğa göre sırala ve sonucunu Global Demonlist ile karşılaştır."
+      "title": "Geometry Dash bilgi yarışması: Demon seviyeleri | GDQuiz",
+      "description": "Geometry Dash'i ne kadar iyi tanıyorsun? Global Demonlist'in en zor seviyelerini sırala veya Daha zor mu, daha kolay mı? modunu oyna."
     },
     "quiz": {
       "title": "Geometry Dash Quiz Modları – GDQuiz",
@@ -147,6 +147,47 @@
     "result": {
       "title": "Quiz Sonuçları – GDQuiz",
       "description": "Geometry Dash sıralamanı Global Demonlist ile karşılaştır."
+    },
+    "higher-lower": {
+      "title": "Daha zor mu, daha kolay mı? Geometry Dash | GDQuiz",
+      "description": "Hangi demon daha zor? Global Demonlist'teki Geometry Dash seviyelerini karşılaştır ve rekorunu kır."
+    }
+  },
+  "games": {
+    "heading": "Bir mod seç",
+    "intro": "Geometry Dash'i ne kadar iyi tanıyorsun? Grief'ten The Golden ve Acu'ya en zor demon seviyeleriyle ilgili bilgi yarışmalarını oyna. Bir mod seç.",
+    "classic": {
+      "title": "Demonları sırala",
+      "summary": "Seviyeleri en zordan en kolaya sırala ve listenle Global Demonlist'i karşılaştır.",
+      "action": "Zorluk seç"
+    },
+    "higher-lower": {
+      "title": "Daha zor mu, daha kolay mı?",
+      "summary": "Hangi demonun daha zor olduğunu tahmin et ve en uzun seriyi yap.",
+      "action": "Oyna",
+      "back": "Tüm modlar",
+      "rules": "Seviyeleri Global Demonlist'e göre karşılaştır. Sıra numarası ne kadar küçükse seviye o kadar zordur.",
+      "streak": "Seri",
+      "best": "Rekor",
+      "question": "İkinci demon birinciden daha zor mu, daha kolay mı?",
+      "known": "Bilinen sıra",
+      "unknown": "Sırayı tahmin et",
+      "hiddenRank": "Sıra gizli",
+      "loading": "Yükleniyor…",
+      "network": "Oyun yüklenemedi. Tekrar dene.",
+      "expired": "Turun süresi doldu. Yeni bir tur başlat.",
+      "limited": "Çok fazla istek. Biraz bekle ve tekrar dene.",
+      "retry": "Tekrar dene",
+      "harder": "Daha zor",
+      "easier": "Daha kolay",
+      "correct": "Doğru! İkinci demonun sırası: #{rank}.",
+      "miss": "Yanlış. İkinci demonun sırası: #{rank}. Serin: {count}.",
+      "cleared": "Tur tamamlandı! Serin: {count}.",
+      "next": "Sonraki ikili",
+      "again": "Tekrar oyna",
+      "share": "Sonucu paylaş",
+      "copied": "Sonuç kopyalandı",
+      "shareText": "GDQuiz'de {count} doğruyu peş peşe bildim. Rekorumu geçebilir misin?"
     }
   }
 }

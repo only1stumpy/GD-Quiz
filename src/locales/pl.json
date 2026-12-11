@@ -129,8 +129,8 @@
   },
   "seo": {
     "home": {
-      "title": "Quiz Geometry Dash: uszereguj demony – GDQuiz",
-      "description": "Jak dobrze znasz Geometry Dash? Zagraj za darmo, ułóż demony według trudności i porównaj wynik z Global Demonlist."
+      "title": "Quiz o Geometry Dash: wyzwania z demonami | GDQuiz",
+      "description": "Jak dobrze znasz Geometry Dash? Uszereguj najtrudniejsze demony lub zagraj w Trudniejszy czy łatwiejszy na podstawie Global Demonlist."
     },
     "quiz": {
       "title": "Tryby quizu Geometry Dash – GDQuiz",
@@ -147,6 +147,47 @@
     "result": {
       "title": "Wyniki quizu – GDQuiz",
       "description": "Porównaj ranking Geometry Dash z Global Demonlist."
+    },
+    "higher-lower": {
+      "title": "Trudniejszy czy łatwiejszy? Geometry Dash | GDQuiz",
+      "description": "Który demon jest trudniejszy? Porównaj poziomy Geometry Dash z Global Demonlist i pobij swój rekord."
+    }
+  },
+  "games": {
+    "heading": "Wybierz tryb",
+    "intro": "Jak dobrze znasz Geometry Dash? Zagraj w quizy o najtrudniejszych demonach, od Grief po The Golden i Acu. Wybierz wyzwanie.",
+    "classic": {
+      "title": "Uszereguj demony",
+      "summary": "Ułóż poziomy od najtrudniejszego do najłatwiejszego i porównaj swój ranking z Global Demonlist.",
+      "action": "Wybierz trudność"
+    },
+    "higher-lower": {
+      "title": "Trudniejszy czy łatwiejszy?",
+      "summary": "Zgadnij, który demon jest trudniejszy, i zdobądź jak najdłuższą serię.",
+      "action": "Zagraj",
+      "back": "Wszystkie tryby",
+      "rules": "Porównaj poziomy z Global Demonlist. Im niższy numer pozycji, tym trudniejszy poziom.",
+      "streak": "Seria",
+      "best": "Rekord",
+      "question": "Czy drugi demon jest trudniejszy, czy łatwiejszy od pierwszego?",
+      "known": "Znana pozycja",
+      "unknown": "Zgadnij pozycję",
+      "hiddenRank": "Pozycja ukryta",
+      "loading": "Wczytywanie…",
+      "network": "Nie udało się wczytać gry. Spróbuj ponownie.",
+      "expired": "Seria wygasła. Rozpocznij nową.",
+      "limited": "Za dużo żądań. Odczekaj chwilę i spróbuj ponownie.",
+      "retry": "Spróbuj ponownie",
+      "harder": "Trudniejszy",
+      "easier": "Łatwiejszy",
+      "correct": "Dobrze! Drugi demon zajmuje pozycję #{rank}.",
+      "miss": "Nie tym razem. Drugi demon zajmuje pozycję #{rank}. Wynik serii: {count}.",
+      "cleared": "Koniec! Wynik serii: {count}.",
+      "next": "Następna para",
+      "again": "Zagraj ponownie",
+      "share": "Udostępnij wynik",
+      "copied": "Skopiowano wynik",
+      "shareText": "Moja seria w GDQuiz: {count}. Dasz radę ją pobić?"
     }
   }
 }

@@ -129,8 +129,8 @@
   },
   "seo": {
     "home": {
-      "title": "Quiz de Geometry Dash: classifique os demônios – GDQuiz",
-      "description": "Quanto você sabe de Geometry Dash? Jogue de graça, ordene os demônios por dificuldade e compare seu resultado com a Global Demonlist."
+      "title": "Quiz de Geometry Dash: desafios de demônios | GDQuiz",
+      "description": "Quanto você sabe sobre Geometry Dash? Ordene os demônios mais difíceis ou jogue Mais difícil ou mais fácil com a Global Demonlist."
     },
     "quiz": {
       "title": "Modos do quiz de Geometry Dash – GDQuiz",
@@ -147,6 +147,47 @@
     "result": {
       "title": "Resultados do quiz – GDQuiz",
       "description": "Compare seu ranking do Geometry Dash com a Global Demonlist."
+    },
+    "higher-lower": {
+      "title": "Mais difícil ou mais fácil? Geometry Dash | GDQuiz",
+      "description": "Qual demônio é mais difícil? Compare níveis de Geometry Dash da Global Demonlist e supere seu recorde."
+    }
+  },
+  "games": {
+    "heading": "Escolha um modo",
+    "intro": "Quanto você sabe sobre Geometry Dash? Jogue com os demônios mais difíceis, de Grief a The Golden e Acu. Escolha um desafio.",
+    "classic": {
+      "title": "Ordene os demônios",
+      "summary": "Classifique os níveis do mais difícil ao mais fácil e compare sua lista com a Global Demonlist.",
+      "action": "Escolher dificuldade"
+    },
+    "higher-lower": {
+      "title": "Mais difícil ou mais fácil?",
+      "summary": "Adivinhe qual demônio é mais difícil e faça a maior sequência possível.",
+      "action": "Jogar",
+      "back": "Todos os modos",
+      "rules": "Compare os níveis pela Global Demonlist. Quanto menor o número da posição, mais difícil o nível.",
+      "streak": "Sequência",
+      "best": "Recorde pessoal",
+      "question": "O segundo demônio é mais difícil ou mais fácil que o primeiro?",
+      "known": "Posição conhecida",
+      "unknown": "Adivinhe a posição",
+      "hiddenRank": "Posição oculta",
+      "loading": "Carregando…",
+      "network": "Não foi possível carregar a partida. Tente de novo.",
+      "expired": "A partida expirou. Inicie outra.",
+      "limited": "Muitas solicitações. Aguarde e tente de novo.",
+      "retry": "Tentar de novo",
+      "harder": "Mais difícil",
+      "easier": "Mais fácil",
+      "correct": "Acertou! O segundo demônio está na posição #{rank}.",
+      "miss": "Errou. O segundo demônio está na posição #{rank}. Sequência final: {count}.",
+      "cleared": "Partida concluída! Sequência final: {count}.",
+      "next": "Próximo par",
+      "again": "Jogar novamente",
+      "share": "Compartilhar resultado",
+      "copied": "Resultado copiado",
+      "shareText": "Consegui uma sequência de {count} no GDQuiz. Consegue superar?"
     }
   }
 }

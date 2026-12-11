@@ -1,4 +1,5 @@
-type EventName = "quiz_started" | "quiz_finished" | "share_clicked" | "seed_opened" | "visit";
+type EventName = "quiz_started" | "quiz_finished" | "share_clicked" | "seed_opened" | "visit"
+    | "game_selected" | "game_started" | "game_first_answer" | "game_finished" | "game_replayed" | "game_shared";
 
 export function createAttemptId() {
     return globalThis.crypto?.randomUUID?.() ?? null;
