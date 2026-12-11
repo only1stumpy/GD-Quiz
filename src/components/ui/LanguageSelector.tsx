@@ -1,7 +1,10 @@
 "use client";
 
-import {useEffect, useRef, useState} from "react";
-import {usePathname, useRouter} from "@/i18n/navigation";
+import {useEffect, useRef, useState, useTransition} from "react";
+import {useRouter} from "next/navigation";
+import {usePathname} from "@/i18n/navigation";
+import {localizePath} from "@/i18n/routing";
+import {beforeLocaleSwitch, saveLocaleHandoff} from "@/lib/locale-switch";
 import {defaultLocale, isAppLocale, locales, localeNames, type AppLocale} from "@/i18n/locales";
 import {useLocales} from "@/hooks/useLocales";
 
@@ -23,6 +26,7 @@ export default function LanguageSelector() {
   const router = useRouter();
   const [suggestion, setSuggestion] = useState<AppLocale>();
   const [open, setOpen] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const menu = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -38,12 +42,26 @@ export default function LanguageSelector() {
     setSuggestion(preferred !== language && pathname === "/" ? preferred : undefined);
   }, [language, pathname]);
 
+  function target(next: AppLocale) {
+    return localizePath(pathname, next) + window.location.search;
+  }
+
+  function preload(next: AppLocale) {
+    if (next !== language && !isPending) router.prefetch(target(next));
+  }
+
   function choose(next: AppLocale) {
+    if (isPending) return;
     saveLocale(next);
     setSuggestion(undefined);
     if (menu.current) menu.current.open = false;
     setOpen(false);
-    if (next !== language) router.replace(pathname + window.location.search + window.location.hash, {locale: next});
+    if (next === language) return;
+    menu.current?.querySelector("summary")?.focus({preventScroll: true});
+    const href = target(next) + window.location.hash;
+    if (pathname === "/") saveLocaleHandoff("home", href, true);
+    window.dispatchEvent(new CustomEvent(beforeLocaleSwitch, {detail: href}));
+    startTransition(() => router.replace(href, {scroll: false}));
   }
 
   return (
@@ -52,14 +70,19 @@ export default function LanguageSelector() {
         <summary
           className="cursor-pointer list-none rounded-md border border-white/20 px-2 py-1 text-sm"
           aria-label={locale("main.chooseLanguage")}
+          aria-busy={isPending}
+          onClick={(event) => { if (isPending) event.preventDefault(); }}
         >
-          <span aria-hidden="true">◎ </span>{language.toUpperCase()}
+          {isPending && <span className="mr-1 inline-block size-3 rounded-full border border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true" />}
+          {!isPending && <span aria-hidden="true">◎ </span>}{language.toUpperCase()}
         </summary>
         <ul className="absolute right-0 z-40 mt-2 min-w-40 rounded-xl border border-white/20 bg-slate-950 p-1 shadow-xl">
           {locales.map((option) => (
             <li key={option}>
               <button type="button" lang={option} aria-pressed={option === language}
                 className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10"
+                onPointerEnter={() => preload(option)}
+                onFocus={() => preload(option)}
                 onClick={() => choose(option)}
               >{localeNames[option]}</button>
             </li>
@@ -70,7 +93,7 @@ export default function LanguageSelector() {
         <aside aria-label={locale("main.chooseLanguage")} className="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-white/20 bg-slate-950 p-3 text-sm shadow-xl">
           <p className="mb-2">{locale("main.languageSuggestion", {language: localeNames[suggestion]})}</p>
           <div className="flex gap-2">
-            <button type="button" className="rounded-md bg-white/15 px-2 py-1 hover:bg-white/25" lang={suggestion} onClick={() => choose(suggestion)}>{localeNames[suggestion]}</button>
+            <button type="button" className="rounded-md bg-white/15 px-2 py-1 hover:bg-white/25" lang={suggestion} onPointerEnter={() => preload(suggestion)} onFocus={() => preload(suggestion)} onClick={() => choose(suggestion)}>{localeNames[suggestion]}</button>
             <button type="button" className="rounded-md px-2 py-1 hover:bg-white/10" onClick={() => choose(language)}>{locale("main.keepLanguage")}</button>
           </div>
         </aside>

@@ -365,6 +365,10 @@ body.site-body { display:flow-root; }
 @keyframes gd-cta-flare { from { transform:translateX(-85%); } to { transform:translateX(85%); } }
 @media (prefers-reduced-motion:no-preference) {
   .hero-copy > * { animation:gd-home-copy-in 570ms cubic-bezier(.17,.84,.28,1) both; }
+  [data-skip-home-intro] .hero-copy > *,
+  [data-skip-demo-intro] :is(.hero-orbit, .hero-orbit-hit, .hero-deck-sweep),
+  [data-skip-demo-intro] .glass-demo-list[data-ranked="true"] :is(li,.demo-check,.demo-check path),
+  [data-skip-demo-intro] .glass-demo-list[data-ranked="true"] .demo-check::after { animation:none; }
   .hero-copy > :nth-child(2) { animation-delay:36ms; }
   .hero-copy > :nth-child(3) { animation-delay:64ms; }
   .hero-copy > :nth-child(4) { animation-delay:88ms; }

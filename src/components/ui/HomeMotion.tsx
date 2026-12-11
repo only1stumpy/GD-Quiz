@@ -32,12 +32,12 @@ function playRankingDemo(
     timer.current = window.setTimeout(advance, 780);
 }
 
-export function useHomeReveals<T extends HTMLElement>() {
+export function useHomeReveals<T extends HTMLElement>(skipIntro: boolean) {
     const container = useRef<T>(null);
 
     useEffect(() => {
         const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
-        if (!motion.matches || !("IntersectionObserver" in window)) return;
+        if (skipIntro || !motion.matches || !("IntersectionObserver" in window)) return;
         const groups = container.current?.querySelectorAll<HTMLElement>("[data-home-reveal]");
         if (!groups?.length) return;
         const observer = new IntersectionObserver((entries) => {
@@ -49,7 +49,7 @@ export function useHomeReveals<T extends HTMLElement>() {
         }, { threshold: 0.13 });
         groups.forEach((target) => observer.observe(target));
         return () => observer.disconnect();
-    }, []);
+    }, [skipIntro]);
 
     return container;
 }
@@ -61,7 +61,7 @@ function resetTilt(ref: RefObject<HTMLDivElement | null>) {
     ["--rx", "--ry", "--glare-x", "--glare-y"].forEach((key) => el.style.removeProperty(key));
 }
 
-export function HomeMotion({ replayLabel }: { replayLabel: string }) {
+export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; skipIntro: boolean }) {
     const [levels, setLevels] = useState<TopDemon[] | null>(null);
     const hasLevels = levels !== null;
     const [order, setOrder] = useState(shuffled);
@@ -137,7 +137,10 @@ export function HomeMotion({ replayLabel }: { replayLabel: string }) {
         apply();
         motion.addEventListener?.("change", apply);
         fine.addEventListener?.("change", apply);
-        if (hasMotion.current && stage.current) {
+        if (skipIntro) {
+            setOrder(ranked);
+            setIsRanked(true);
+        } else if (hasMotion.current && stage.current) {
             const start = () => playRankingDemo(timer, setOrder, () => setIsRanked(true));
             if ("IntersectionObserver" in window) {
                 observer.current = new IntersectionObserver((entries) => {
@@ -160,7 +163,7 @@ export function HomeMotion({ replayLabel }: { replayLabel: string }) {
             cancelAnimationFrame(frame.current);
             moves.current.forEach((animation) => animation.cancel());
         };
-    }, [hasLevels]);
+    }, [hasLevels, skipIntro]);
 
     function replay() {
         if (!hasLevels || !hasMotion.current) return;
@@ -195,6 +198,7 @@ export function HomeMotion({ replayLabel }: { replayLabel: string }) {
     return (
         <div
             className="hero-showcase"
+            data-skip-demo-intro={(skipIntro && effectsKey === 0) || undefined}
             ref={stage}
             onPointerMove={onPointerMove}
             onPointerLeave={() => {

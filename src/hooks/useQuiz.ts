@@ -1,130 +1,130 @@
-
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import {
-    KeyboardSensor,
-    PointerSensor,
-    useSensor,
-    useSensors,
-    TouchSensor,
-    DragEndEvent,
+    KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent,
 } from "@dnd-kit/core";
-import {arrayMove, sortableKeyboardCoordinates} from "@dnd-kit/sortable";
-import { LevelData } from "@/types/level";
+import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import type { LevelData } from "@/types/level";
 import getVideoId from "@/functions/getVideoId";
-import useQuizStore from "@/store/quizStore";
-import {useParams} from "next/navigation";
+import { useParams } from "next/navigation";
 import { calculateResult, saveQuizReceipt } from "@/lib/result-data";
 import { useRouter } from "@/i18n/navigation";
-import {API} from "@/lib/api";
+import { API } from "@/lib/api";
 import { beginQuizAttempt, trackQuizEvent } from "@/lib/quiz-events";
+import { beforeLocaleSwitch, saveLocaleHandoff, takeLocaleHandoff } from "@/lib/locale-switch";
+
+type Run = {
+    key: string;
+    attemptId: string | null;
+    levels: LevelData[];
+    watched: LevelData[];
+    index: number;
+    showRules: boolean;
+};
 
 export function useQuiz() {
     const router = useRouter();
     const { mode, seed } = useParams<{ mode: string; seed: string }>();
-    const attempt = useRef<{ key: string; id: string | null } | null>(null);
-    const [error, setError] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
-    const selectedLevels = useQuizStore((state) => state.selectedLevels);
-    const [watchedLevels, setWatchedLevels] = useState<LevelData[]>([]);
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const [showHowToPlay, setShowHowToPlay] = useState(false);
-    const levelCount: number = selectedLevels.length;
+    const key = `${mode}/${seed}`;
+    const [run, setRun] = useState<Run | null>(null);
+    const [failedKey, setFailedKey] = useState<string>();
+    const restored = useRef<Run | undefined>(undefined);
+    const active = run?.key === key ? run : null;
+    const levelCount = active?.levels.length ?? 0;
+    const currentIndex = active?.index ?? 0;
+    const currentLevel = active?.levels[currentIndex];
+    const watchedLevels = active?.watched ?? [];
+
     const sensors = useSensors(
         useSensor(PointerSensor),
         useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-        useSensor(TouchSensor, {
-            activationConstraint: {
-                delay: 250,
-                tolerance: 5,
-            },
-        })
+        useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } })
     );
-    useEffect(() => {
-        const controller = new AbortController();
-        let isActive = true;
 
-        async function fetchFromDB() {
+    useLayoutEffect(() => {
+        // Snapshot is only for the explicitly chosen alternate URL in this tab.
+        if (restored.current?.key !== key) restored.current = takeLocaleHandoff<Run>("quiz");
+        if (restored.current?.key === key) setRun(restored.current);
+    }, [key]);
+
+    useEffect(() => {
+        if (restored.current?.key === key) return;
+        const controller = new AbortController();
+        setFailedKey(undefined);
+
+        async function load() {
             try {
-                setIsLoading(true);
                 const data = await API.getSeed(seed, mode, controller.signal);
-                if (isActive && !controller.signal.aborted) {
-                    if (data.levels?.length > 0) {
-                        useQuizStore.getState().setSelectedLevels(data.levels);
-                        const key = `${mode}/${seed}`;
-                        if (attempt.current?.key !== key) {
-                            const { attemptId, openedFromLink } = beginQuizAttempt(mode, seed);
-                            attempt.current = { key, id: attemptId };
-                            const details = { levelCount: data.levels.length };
-                            trackQuizEvent("quiz_started", mode, attemptId, details);
-                            if (openedFromLink) trackQuizEvent("seed_opened", mode, attemptId, details);
-                        }
-                    } else {
-                        setError(true);
-                    }
+                if (controller.signal.aborted) return;
+                if (!data.levels?.length) {
+                    setFailedKey(key);
+                    return;
                 }
-            } catch (err) {
-                if (isActive && !controller.signal.aborted) {
-                    setError(true);
-                    console.error(err);
+                const { attemptId, openedFromLink } = beginQuizAttempt(mode, seed);
+                setRun({key, attemptId, levels: data.levels, watched: [], index: 0, showRules: false});
+                const details = {levelCount: data.levels.length};
+                trackQuizEvent("quiz_started", mode, attemptId, details);
+                if (openedFromLink) trackQuizEvent("seed_opened", mode, attemptId, details);
+            } catch (error) {
+                if (!controller.signal.aborted) {
+                    setFailedKey(key);
+                    console.error(error);
                 }
-            } finally {
-                if (isActive) setIsLoading(false);
             }
         }
 
-        fetchFromDB();
-        return () => {
-            isActive = false;
-            controller.abort();
-        };
-    }, [seed, mode]);
+        void load();
+        return () => controller.abort();
+    }, [key, seed, mode]);
+
+    const snapshot = useEffectEvent((href: string) => {
+        if (active) saveLocaleHandoff("quiz", href, active);
+    });
+
+    useEffect(() => {
+        const capture = (event: Event) => snapshot((event as CustomEvent<string>).detail);
+        window.addEventListener(beforeLocaleSwitch, capture);
+        return () => window.removeEventListener(beforeLocaleSwitch, capture);
+    }, []);
 
     const handleNext = () => {
-        const current = useQuizStore.getState().selectedLevels[currentIndex];
-        setWatchedLevels((prev) => [...prev, current]);
-        setCurrentIndex((prev) => prev + 1);
+        setRun((run) => {
+            if (run?.key !== key) return run;
+            const level = run.levels[run.index];
+            return level ? {...run, watched: [...run.watched, level], index: run.index + 1} : run;
+        });
     };
 
-    const handleDragEnd = (event: DragEndEvent) => {
-        const { active, over } = event;
-        if (over && active.id !== over.id) {
-            const oldIndex = watchedLevels.findIndex((lvl) => lvl.id === active.id);
-            const newIndex = watchedLevels.findIndex((lvl) => lvl.id === over.id);
-            if (oldIndex >= 0 && newIndex >= 0) setWatchedLevels((items) => arrayMove(items, oldIndex, newIndex));
-        }
+    const handleDragEnd = ({active, over}: DragEndEvent) => {
+        if (!over || active.id === over.id) return;
+        setRun((run) => {
+            if (run?.key !== key) return run;
+            const from = run.watched.findIndex((level) => level.id === active.id);
+            const to = run.watched.findIndex((level) => level.id === over.id);
+            return from >= 0 && to >= 0 ? {...run, watched: arrayMove(run.watched, from, to)} : run;
+        });
     };
 
-    const handleSubmit = async () => {
-        if (!watchedLevels.length || watchedLevels.length !== levelCount) return;
-        const attemptId = attempt.current?.id ?? null;
-        const { score } = calculateResult(watchedLevels);
-        saveQuizReceipt(mode, seed, { attemptId, levels: watchedLevels });
-        trackQuizEvent("quiz_finished", mode, attemptId, { levelCount, score });
+    const handleSubmit = () => {
+        if (!active || !levelCount || watchedLevels.length !== levelCount) return;
+        const {score} = calculateResult(watchedLevels);
+        saveQuizReceipt(mode, seed, {attemptId: active.attemptId, levels: watchedLevels});
+        trackQuizEvent("quiz_finished", mode, active.attemptId, {levelCount, score});
         router.push(`/quiz/${mode}/${seed}/result`);
     };
 
-    const currentLevel = selectedLevels[currentIndex];
-    const videoId = currentLevel ? getVideoId(currentLevel.verification_url) : null;
-
-    const handleShowHowToPlay = () => {
-        setShowHowToPlay((prev) => !prev);
-    }
-
-
     return {
-        error,
-        showHowToPlay,
-        handleShowHowToPlay,
+        error: failedKey === key,
+        showHowToPlay: active?.showRules ?? false,
+        handleShowHowToPlay: () => setRun((run) => run?.key === key ? {...run, showRules: !run.showRules} : run),
         levelCount,
-        isLoading,
+        isLoading: !active,
         currentLevel,
         currentIndex,
-        selectedLevels,
-        videoId,
+        videoId: currentLevel ? getVideoId(currentLevel.verification_url) : null,
         handleNext,
         watchedLevels,
         sensors,
         handleDragEnd,
-        handleSubmit
-    }
+        handleSubmit,
+    };
 }
