@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { useRouter } from "@/i18n/navigation";
+import { useQuizLaunch } from "@/components/QuizLaunch";
 import { localizePath } from "@/i18n/routing";
 import { useLocales } from "@/hooks/useLocales";
 import type { LevelChoice } from "@/types/level";
-import { API, ApiError } from "@/lib/api";
-import { createAttemptId, markLocalQuizStart, trackQuizEvent } from "@/lib/quiz-events";
+import { API, type SeedSettings } from "@/lib/api";
+import { createAttemptId, trackQuizEvent } from "@/lib/quiz-events";
 import { DEFAULT_CUSTOM_LEVEL_COUNT } from "@/types/difficulty";
 import { useNotify } from "@/hooks/useNotify";
 
@@ -14,7 +14,7 @@ type CatalogPage = { query: string; rows: LevelChoice[]; nextOffset: number | nu
 export function useMode() {
     const notify = useNotify();
     const { language } = useLocales();
-    const router = useRouter();
+    const { start, busy: launching } = useQuizLaunch();
     const { mode } = useParams<{ mode: string }>();
     const [count, setCount] = useState<number>(DEFAULT_CUSTOM_LEVEL_COUNT);
     const [low, setLow] = useState(1);
@@ -99,7 +99,7 @@ export function useMode() {
     };
 
     async function submit(copy = false) {
-        if (pending.current) return;
+        if (pending.current || launching) return;
         if (mode === "custom" && (!bounds || !Number.isInteger(low) || !Number.isInteger(high) ||
             low < bounds.min || high > bounds.max || low > high || !Number.isInteger(count) || count < 3 || count > 100)) {
             notify.error("invalidRange", "Invalid level count or rank bounds");
@@ -114,30 +114,26 @@ export function useMode() {
             return;
         }
         if (mode !== "custom" && mode !== "friend") return;
+        const input: SeedSettings = mode === "custom"
+            ? { mode, count, low, high }
+            : { mode, levelIds: selectedLevels.map(({ id }) => id) };
+        if (!copy) return start(input);
         pending.current = true;
         setBusy(true);
         try {
-            const { seed } = await API.createSeed(mode === "custom"
-                ? { mode, count, low, high }
-                : { mode, levelIds: selectedLevels.map(({ id }) => id) });
+            const { seed } = await API.createSeed(input);
             const path = `/quiz/${mode}/${seed}`;
-            if (copy && mode === "friend") {
-                const link = new URL(localizePath(path, language), window.location.origin).href;
-                setShareUrl(link);
-                try {
-                    await navigator.clipboard.writeText(link);
-                    trackQuizEvent("share_clicked", mode, createAttemptId(), { levelCount: selectedLevels.length });
-                    notify.success("copy");
-                } catch {
-                    // The link remains visible for manual copy on browsers that require a fresh gesture.
-                }
-            } else {
-                markLocalQuizStart(mode, seed);
-                router.push(path);
+            const link = new URL(localizePath(path, language), window.location.origin).href;
+            setShareUrl(link);
+            try {
+                await navigator.clipboard.writeText(link);
+                trackQuizEvent("share_clicked", mode, createAttemptId(), { levelCount: selectedLevels.length });
+                notify.success("copy");
+            } catch {
+                // The link remains visible for manual copy on browsers that require a fresh gesture.
             }
         } catch (error) {
-            notify.error(mode === "custom" && error instanceof ApiError && error.status === 422
-                ? "rangeTooSmall" : "seedUnavailable", error instanceof Error ? error.message : "Seed unavailable");
+            notify.error("seedUnavailable", error instanceof Error ? error.message : "Seed unavailable");
         } finally {
             pending.current = false;
             setBusy(false);
@@ -150,6 +146,6 @@ export function useMode() {
         loading: mode === "custom" ? !bounds && !catalogError : searchLoading || (!matches && !catalogError),
         catalogError, loadMore, reload: () => { setCatalogError(false); setRetry((n) => n + 1); },
         handleStart: () => void submit(), handlePlay: () => void submit(), handleCopy: () => void submit(true),
-        handleLevelSelect, shareUrl, busy,
+        handleLevelSelect, shareUrl, busy: busy || launching,
     };
 }

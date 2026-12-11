@@ -78,6 +78,7 @@
     "rangeTo": "Bis Platz"
   },
   "quiz": {
+    "preparing": "Runde wird vorbereitet…",
     "loading": "Quiz wird geladen…",
     "instructions": "Spielanleitung anzeigen",
     "title": "Level ansehen",

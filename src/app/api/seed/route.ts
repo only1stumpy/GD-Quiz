@@ -89,13 +89,15 @@ export async function POST(req: NextRequest) {
       // Catalog may be refreshed between the two reads. Never save a partial or mixed ranking.
       if (resolved.some((row, i) => !row || row.placement !== selection[i].placement)) continue;
       try {
+        const snapshot = resolved.map((row) => row!.payload);
         await prisma.seed.create({
           data: {
-            seed, mode, levels: resolved.map((row) => row!.payload) as Prisma.InputJsonValue,
+            seed, mode, levels: snapshot as Prisma.InputJsonValue,
             expiresAt: new Date(Date.now() + 30 * 86_400_000),
           },
         });
-        return NextResponse.json({ success: true, seed }, { status: 201 });
+        const withLevels = req.nextUrl.searchParams.get("include") === "levels";
+        return NextResponse.json(withLevels ? { success: true, seed, levels: snapshot } : { success: true, seed }, { status: 201 });
       } catch (error) {
         if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) throw error;
       }

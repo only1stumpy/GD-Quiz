@@ -78,6 +78,7 @@
     "rangeTo": "Bitiş sırası"
   },
   "quiz": {
+    "preparing": "Tur hazırlanıyor…",
     "loading": "Quiz yükleniyor…",
     "instructions": "Oyun kurallarını göster",
     "title": "Bölümleri izle",

@@ -1,6 +1,6 @@
 import type { LevelChoice, LevelData } from "@/types/level";
 
-type SeedSettings =
+export type SeedSettings =
   | { mode: "easy" | "normal" | "hard" }
   | { mode: "custom"; count: number; low: number; high: number }
   | { mode: "friend"; levelIds: number[] };
@@ -49,10 +49,11 @@ export const API = {
     return readJson<{ data: LevelChoice[]; nextOffset: number | null }>(response);
   },
 
-  async createSeed(input: SeedSettings) {
+  async createSeed(input: SeedSettings, withLevels = false, signal?: AbortSignal) {
     for (let retry = 0; retry < 2; retry++) {
       const token = await getCsrfToken();
-      const response = await fetch("/api/seed", {
+      const response = await fetch(withLevels ? "/api/seed?include=levels" : "/api/seed", {
+        signal,
         method: "POST",
         headers: { "Content-Type": "application/json", "x-csrf-token": token },
         body: JSON.stringify(input),
@@ -61,7 +62,7 @@ export const API = {
         csrfToken = undefined;
         continue;
       }
-      return readJson<{ seed: string }>(response);
+      return readJson<{ seed: string; levels?: LevelData[] }>(response);
     }
     throw new ApiError(403, "Quiz request forbidden");
   },

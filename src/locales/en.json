@@ -78,6 +78,7 @@
     "rangeTo": "To rank"
   },
   "quiz": {
+    "preparing": "Preparing your round…",
     "loading": "Loading quiz…",
     "instructions": "Show how to play",
     "title": "View levels",

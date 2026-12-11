@@ -78,6 +78,7 @@
     "rangeTo": "Hingga peringkat"
   },
   "quiz": {
+    "preparing": "Menyiapkan ronde…",
     "loading": "Memuat kuis…",
     "instructions": "Tampilkan cara bermain",
     "title": "Lihat level",

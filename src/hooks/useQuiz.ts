@@ -9,7 +9,8 @@ import { useParams } from "next/navigation";
 import { calculateResult, saveQuizReceipt } from "@/lib/result-data";
 import { useRouter } from "@/i18n/navigation";
 import { API } from "@/lib/api";
-import { beginQuizAttempt, trackQuizEvent } from "@/lib/quiz-events";
+import { createAttemptId, trackQuizEvent } from "@/lib/quiz-events";
+import { useQuizLaunch, type PreparedQuiz } from "@/components/QuizLaunch";
 import { beforeLocaleSwitch, saveLocaleHandoff, takeLocaleHandoff } from "@/lib/locale-switch";
 
 type Run = {
@@ -28,6 +29,9 @@ export function useQuiz() {
     const [run, setRun] = useState<Run | null>(null);
     const [failedKey, setFailedKey] = useState<string>();
     const restored = useRef<Run | undefined>(undefined);
+    const prepared = useRef<PreparedQuiz | undefined>(undefined);
+    const trackedLaunch = useRef<PreparedQuiz | undefined>(undefined);
+    const { ready } = useQuizLaunch();
     const active = run?.key === key ? run : null;
     const levelCount = active?.levels.length ?? 0;
     const currentIndex = active?.index ?? 0;
@@ -43,11 +47,27 @@ export function useQuiz() {
     useLayoutEffect(() => {
         // Snapshot is only for the explicitly chosen alternate URL in this tab.
         if (restored.current?.key !== key) restored.current = takeLocaleHandoff<Run>("quiz");
-        if (restored.current?.key === key) setRun(restored.current);
+        if (restored.current?.key === key) {
+            setRun(restored.current);
+            return;
+        }
+        if (prepared.current?.key !== key) prepared.current = takeLocaleHandoff<PreparedQuiz>("launch");
+        if (prepared.current?.key === key) {
+            const {levels, attemptId} = prepared.current;
+            setRun({key, attemptId, levels, watched: [], index: 0, showRules: false});
+        }
     }, [key]);
 
     useEffect(() => {
         if (restored.current?.key === key) return;
+        if (prepared.current?.key === key) {
+            if (trackedLaunch.current !== prepared.current) {
+                trackedLaunch.current = prepared.current;
+                const {attemptId, levels} = prepared.current;
+                trackQuizEvent("quiz_started", mode, attemptId, {levelCount: levels.length});
+            }
+            return;
+        }
         const controller = new AbortController();
         setFailedKey(undefined);
 
@@ -59,11 +79,11 @@ export function useQuiz() {
                     setFailedKey(key);
                     return;
                 }
-                const { attemptId, openedFromLink } = beginQuizAttempt(mode, seed);
+                const attemptId = createAttemptId();
                 setRun({key, attemptId, levels: data.levels, watched: [], index: 0, showRules: false});
                 const details = {levelCount: data.levels.length};
                 trackQuizEvent("quiz_started", mode, attemptId, details);
-                if (openedFromLink) trackQuizEvent("seed_opened", mode, attemptId, details);
+                trackQuizEvent("seed_opened", mode, attemptId, details);
             } catch (error) {
                 if (!controller.signal.aborted) {
                     setFailedKey(key);
@@ -75,6 +95,10 @@ export function useQuiz() {
         void load();
         return () => controller.abort();
     }, [key, seed, mode]);
+
+    useEffect(() => {
+        if (active || failedKey === key) ready(key);
+    }, [active, failedKey, key, ready]);
 
     const snapshot = useEffectEvent((href: string) => {
         if (active) saveLocaleHandoff("quiz", href, active);

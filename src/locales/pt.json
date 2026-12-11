@@ -78,6 +78,7 @@
     "rangeTo": "Até a posição"
   },
   "quiz": {
+    "preparing": "Preparando a rodada…",
     "loading": "Carregando o quiz…",
     "instructions": "Mostrar como jogar",
     "title": "Ver fases",

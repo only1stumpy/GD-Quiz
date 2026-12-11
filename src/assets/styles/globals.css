@@ -495,3 +495,41 @@ body.site-body { display:flow-root; }
     transition: none !important;
   }
 }
+
+/* One loader for the full handoff into a round. The moving light is indeterminate. */
+.quiz-loading-wrap {
+  display:grid; place-items:center; min-block-size:15rem;
+  padding:clamp(1rem,4vw,2rem);
+}
+.quiz-loading-wrap--overlay {
+  position:fixed; inset:0; z-index:60;
+  background:color-mix(in srgb,var(--card-bg,#191e27) 72%,transparent);
+  pointer-events:none;
+}
+.quiz-loading-card {
+  inline-size:min(100%,24rem); padding:1.15rem 1.25rem 1.3rem;
+  border-radius:1.1rem;
+  border:1px solid color-mix(in srgb,var(--palette-accent-light,#b7faff) 22%,transparent);
+  background:radial-gradient(ellipse at 18% 0%,color-mix(in srgb,var(--palette-accent-light,#b7faff) 13%,transparent),transparent 66%),var(--card-bg,#191e27);
+  box-shadow:inset 0 1px 0 #fff2,0 16px 48px #0006;
+}
+.quiz-loading-card p { margin:0 0 .7rem; font-size:.9rem; font-weight:700; line-height:1.45; }
+.quiz-loading-rail {
+  block-size:.38rem; overflow:hidden; border-radius:999px;
+  background:color-mix(in srgb,var(--palette-accent-light,#b7faff) 15%,var(--card-bg,#191e27));
+}
+.quiz-loading-rail span {
+  display:block; block-size:100%; inline-size:44%; border-radius:inherit;
+  background:linear-gradient(90deg,var(--palette-accent-deep,#2a8296),var(--palette-accent-light,#b7faff));
+  box-shadow:0 0 .8rem color-mix(in srgb,var(--palette-accent,#b7faff) 65%,transparent);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .quiz-loading-rail span { animation:quiz-loading-pass 1.25s cubic-bezier(.45,.12,.55,.88) infinite; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .quiz-loading-rail span { margin-inline:auto; }
+}
+@keyframes quiz-loading-pass {
+  from { transform:translateX(-100%); }
+  to { transform:translateX(230%); }
+}

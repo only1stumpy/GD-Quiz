@@ -3,24 +3,25 @@
 import { type Difficulty, FIXED_LEVEL_COUNTS } from "@/types/difficulty";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/Button";
+import type { SeedSettings } from "@/lib/api";
 
 const marks: Record<Difficulty,string> = { easy:"I", normal:"II", hard:"III", custom:"✦" };
 
 type Props = {
     locale: (key: string) => string;
     difficulty: Difficulty;
-    storeLevels: (mode: Difficulty) => Promise<void>;
+    start: (input: SeedSettings) => Promise<void>;
     disabled?: boolean;
 };
 
-export default function DifficultyCard({ locale, difficulty, storeLevels, disabled }: Props) {
+export default function DifficultyCard({ locale, difficulty, start, disabled }: Props) {
     const router = useRouter();
     const name = locale(`quizPage.${difficulty}Button`);
     const titleId = `mode-${difficulty}-title`;
 
     function handlePlay() {
         if (difficulty === "custom") router.push("/quiz/custom");
-        else void storeLevels(difficulty);
+        else void start({mode: difficulty});
     }
 
     return (

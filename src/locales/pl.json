@@ -78,6 +78,7 @@
     "rangeTo": "Do miejsca"
   },
   "quiz": {
+    "preparing": "Przygotowujemy rundę…",
     "loading": "Wczytywanie quizu…",
     "instructions": "Pokaż zasady",
     "title": "Zobacz poziomy",

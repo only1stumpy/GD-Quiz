@@ -78,6 +78,7 @@
     "rangeTo": "Hasta el puesto"
   },
   "quiz": {
+    "preparing": "Preparando la ronda…",
     "loading": "Cargando el reto…",
     "instructions": "Mostrar cómo jugar",
     "title": "Ver niveles",

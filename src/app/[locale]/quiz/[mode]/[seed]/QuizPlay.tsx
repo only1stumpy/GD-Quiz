@@ -10,6 +10,7 @@ import { useLocales } from "@/hooks/useLocales";
 import { ErrorPage } from "@/components/ui/ErrorPage";
 import { Button } from "@/components/ui/Button";
 import { useQuiz } from "@/hooks/useQuiz";
+import { QuizPending } from "@/components/QuizLaunch";
 
 function LevelVideo({ video, title, watchLabel }: { video: string; title: string; watchLabel: string }) {
     const [playing, setPlaying] = useState(false);
@@ -53,10 +54,7 @@ export default function QuizPage() {
         <section className="site-width play-shell">
             {showHowToPlay && <HowToPlay onClose={handleShowHowToPlay} num={levelCount} />}
             {isLoading ? (
-                <div className="grid min-h-64 place-content-center justify-items-center gap-3 text-(--glass-muted)" role="status">
-                    <span className="size-9 rounded-full border-2 border-white/30 border-t-white motion-safe:animate-spin" aria-hidden="true" />
-                    {locale("quiz.loading")}
-                </div>
+                <QuizPending />
             ) : (
                 <>
                     <div className="flex items-center justify-between gap-3">
