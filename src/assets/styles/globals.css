@@ -473,7 +473,7 @@ body.site-body { display:flow-root; }
 .demo-rank,.demo-grip { color:#dce2ff; font-size:.83rem; }
 .demo-icon,.mode-icon { display:grid; place-items:center; width:1.95rem; height:1.95rem; border:1px solid #d4dfff85; border-radius:.48rem; color:var(--tint,#f0e9ff); background:linear-gradient(135deg,#b89cf67a,#5479a7a7); box-shadow:inset 0 1px 0 #fff5; font-weight:800; }
 .hero-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid #caddff3b; border-top-color:#f1edff66; border-radius:1.1rem; background:linear-gradient(105deg,#65507966,#2737549e,#24475d76); box-shadow:inset 0 1px 0 #fff3; }
-.hero-stats>div { min-width:0; padding:.8rem clamp(.55rem,3vw,1.4rem); display:flex; flex-direction:column-reverse; gap:.2rem; }
+.hero-stats>div { min-width:0; padding:.8rem clamp(.55rem,3vw,1.4rem); display:flex; flex-direction:column-reverse; justify-content:flex-end; gap:.2rem; }
 .hero-stats>div+div { border-inline-start:1px solid #d4defe36; }
 .hero-stats dd { color:#eff3ff; font-family:var(--font-orbitron,Orbitron),sans-serif; font-size:clamp(1.07rem,2.6vw,1.56rem); font-weight:800; line-height:1.25; }
 .hero-stats dt { color:#ced9f2; font-size:clamp(.69rem,1.5vw,.88rem); line-height:1.25; overflow-wrap:anywhere; }
