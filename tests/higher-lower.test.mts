@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { duelOrder, pickDemon, publicPair } from "../src/lib/higher-lower-rules";
+import { duelOrder, judgeDuel, nextDuelPair, pickDemon, publicPair } from "../src/lib/higher-lower-rules";
 import { openRun, sealRun, type Run } from "../src/lib/higher-lower-session";
 import { isFeaturedDuelDemon } from "../src/lib/duel-featured-demons";
 import { gameCatalog } from "../src/lib/game-catalog";
@@ -15,6 +15,26 @@ describe("Higher or Lower", () => {
         const rounds = Array.from({length: 30}, (_, i) => duelOrder(pair, "sample seed", i));
         expect(new Set(rounds.map(({left}) => left.id))).toEqual(new Set([anchor.id, challenger.id]));
         expect(rounds[8]).toEqual(duelOrder(pair, "sample seed", 8));
+    });
+
+    test.each(["left", "right"] as const)("preserves the winner on %s for successive rounds", (side) => {
+        const other = side === "left" ? "right" : "left";
+        const ref = {...state, pair: {...pair, anchorSide: side}};
+        const ordered = duelOrder(ref.pair, ref.seed, ref.streak);
+        const result = judgeDuel(ordered, side);
+        const harder = {id: 21, placement: 1, name: "New", holder: ""};
+        const later = {id: 22, placement: 2, name: "Later", holder: ""};
+        const next = nextDuelPair([anchor, challenger, harder], ref.seed, 1, ref.used, ref.usedRanks, result)!;
+        const token = sealRun({...ref, pair: next, streak: ref.streak + 1}, "example secret");
+        const round = openRun(token, "example secret", 1000)!;
+        const shown = duelOrder(round.pair, round.seed, round.streak);
+        expect(shown[side]).toEqual(anchor);
+        expect(shown[other]).toEqual(harder);
+        const returnPick = judgeDuel(shown, other);
+        const third = nextDuelPair([later], ref.seed, 2, [anchor.id, challenger.id, harder.id], [5, 9, 1], returnPick)!;
+        expect(duelOrder(third, ref.seed, ref.streak + 2)[other]).toEqual(harder);
+        expect(duelOrder(third, ref.seed, ref.streak + 2)[side]).toEqual(later);
+        expect(nextDuelPair([harder], ref.seed, 1, ref.used, ref.usedRanks, judgeDuel(ordered, other))).toBeUndefined();
     });
 
     test("filters already-played levels and ranks even when ranks change", () => {

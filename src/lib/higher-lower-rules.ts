@@ -26,8 +26,24 @@ export function pickDemon(
 }
 
 export function duelOrder(pair: Pair, seed: string, streak: number): Record<Side, RankedDemon> {
-    const mirrored = createHash("sha256").update(`sides:${seed}:${streak}`).digest()[0] % 2 === 1;
+    // Legacy tokens and the opening pair keep their original seeded order.
+    const mirrored = pair.anchorSide ? pair.anchorSide === "right" :
+        createHash("sha256").update(`sides:${seed}:${streak}`).digest()[0] % 2 === 1;
     return mirrored ? {left: pair.challenger, right: pair.anchor} : {left: pair.anchor, right: pair.challenger};
+}
+
+export function judgeDuel(pair: Record<Side, RankedDemon>, picked: Side) {
+    const winner: Side = pair.left.placement < pair.right.placement ? "left" : "right";
+    return {winner, correct: picked === winner, retained: pair[winner]};
+}
+
+export function nextDuelPair(
+    pool: readonly RankedDemon[], seed: string, draw: number, used: readonly number[],
+    usedRanks: readonly number[], result: ReturnType<typeof judgeDuel>,
+): Pair | undefined {
+    if (!result.correct) return;
+    const challenger = pickDemon(pool, seed, draw, used, usedRanks, result.retained);
+    return challenger && {anchor: result.retained, challenger, anchorSide: result.winner};
 }
 
 export function publicPair({left, right}: Record<Side, RankedDemon>): PublicPair {

@@ -1,6 +1,6 @@
 export type Side = "left" | "right";
 export type RankedDemon = { id: number; name: string; holder: string; placement: number; videoId?: string };
-export type Pair = { anchor: RankedDemon; challenger: RankedDemon };
+export type Pair = { anchor: RankedDemon; challenger: RankedDemon; anchorSide?: Side };
 export type PublicDemon = Pick<RankedDemon, "id" | "name" | "holder" | "videoId">;
 export type PublicPair = Record<Side, PublicDemon>;
 export type HigherLowerRound = { pair: PublicPair; token: string };

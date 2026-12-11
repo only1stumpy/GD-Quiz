@@ -11,25 +11,30 @@ import { createAttemptId, trackQuizEvent } from "@/lib/quiz-events";
 import { beforeLocaleSwitch, saveLocaleHandoff, takeLocaleHandoff } from "@/lib/locale-switch";
 import type { HigherLowerAnswer, HigherLowerRound, PublicDemon, Side } from "@/lib/higher-lower-types";
 
-type Play = {round: HigherLowerRound; streak: number; attempt: string | null; answer?: HigherLowerAnswer; selection?: Side};
+type Play = {round: HigherLowerRound; streak: number; attempt: string | null; answer?: HigherLowerAnswer; selection?: Side; incoming?: Side};
 type Failure = "network" | "expired" | "limited";
 const recordKey = "gdquiz:higher-lower:best";
 const game = "higher-lower";
 const handoff = "higher-lower-duel";
 const sides: Side[] = ["left", "right"];
-const revealTime = 1050;
+// Leave time to read the revealed ranks, then swap the departing card only.
+const revealTime = 820;
+const reducedRevealTime = 520;
 
-function DemonCard({demon, rank, result, disabled, selected, onPick}: {
-    demon: PublicDemon; rank?: string; result?: "correct" | "wrong"; disabled: boolean; selected: boolean; onPick: () => void;
+function DemonCard({demon, side, rank, result, disabled, selected, entering, leaving, retained, onPick}: {
+    demon: PublicDemon; side: Side; rank?: string; result?: "correct" | "wrong"; disabled: boolean;
+    selected: boolean; entering: boolean; leaving: boolean; retained: boolean; onPick: () => void;
 }) {
     const [imageFailed, setImageFailed] = useState(false);
     return (
         <button type="button" className="duel-card" aria-disabled={disabled} aria-pressed={selected} data-result={result}
+            data-side={side} data-demon={demon.id} data-entering={entering || undefined}
+            data-leaving={leaving || undefined} data-retained={retained || undefined}
             onClick={onPick}>
             <span className="duel-art" aria-hidden="true">
                 {demon.videoId && !imageFailed && (
                     <Image src={`https://img.youtube.com/vi/${demon.videoId}/hqdefault.jpg`} alt="" fill
-                        sizes="(max-width: 48rem) 48vw, 420px" onError={() => setImageFailed(true)} />
+                        sizes="(max-width: 48rem) 45vw, 430px" loading="eager" onError={() => setImageFailed(true)} />
                 )}
                 <span className="duel-emblem">{Array.from(demon.name)[0]?.toUpperCase()}</span>
             </span>
@@ -37,8 +42,10 @@ function DemonCard({demon, rank, result, disabled, selected, onPick}: {
                 <span className="duel-name">{demon.name}</span>
                 {demon.holder && <span className="duel-holder">{demon.holder}</span>}
             </span>
-            <span className="duel-rank" aria-hidden={!rank}>{rank ?? "?"}
-                {rank && result && <span aria-hidden="true">{result === "correct" ? " ✓" : " ×"}</span>}
+            <span className="duel-rank" data-revealed={!!rank || undefined} aria-hidden={!rank}>{rank ?? "?"}
+                {rank && result && <svg className="duel-rank-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d={result === "correct" ? "M3 8l3 3 7-7" : "M4 4l8 8M12 4l-8 8"} pathLength="1" />
+                </svg>}
             </span>
         </button>
     );
@@ -169,14 +176,18 @@ export default function HigherLowerClient() {
     }
 
     useEffect(() => {
-        const next = play?.answer?.next;
-        if (!next || busy) return;
+        if (!play?.answer?.next || busy) return;
+        const answer = play.answer;
+        const next = play.answer.next;
+        const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? reducedRevealTime : revealTime;
         const timer = window.setTimeout(() => {
-            const moveFocus = board.current?.contains(document.activeElement);
-            setPlay({round: next, streak: play.streak, attempt: play.attempt});
+            const activeCard = document.activeElement?.closest<HTMLButtonElement>(".duel-card");
+            const nextIds = [next.pair.left.id, next.pair.right.id];
+            const moveFocus = activeCard && board.current?.contains(activeCard) && !nextIds.includes(Number(activeCard.dataset.demon));
+            setPlay({round: next, streak: play.streak, attempt: play.attempt, incoming: answer.winner === "left" ? "right" : "left"});
             setPicked(undefined);
             if (moveFocus) requestAnimationFrame(() => heading.current?.focus());
-        }, revealTime);
+        }, delay);
         return () => window.clearTimeout(timer);
     }, [play, busy]);
 
@@ -216,7 +227,7 @@ export default function HigherLowerClient() {
                     <p>{t("rules")}</p>
                 </div>
                 <dl className="comparison-score" aria-live="polite">
-                    <div><dt>{t("streak")}</dt><dd>{fmt.number(play?.streak ?? 0)}</dd></div>
+                    <div><dt>{t("streak")}</dt><dd><span key={play?.streak ?? 0} data-increased={!!play?.streak || undefined}>{fmt.number(play?.streak ?? 0)}</span></dd></div>
                     <div><dt>{t("best")}</dt><dd>{fmt.number(best)}</dd></div>
                 </dl>
             </header>
@@ -229,16 +240,21 @@ export default function HigherLowerClient() {
                         </>}
                     </div>
                 ) : <>
-                    <h2 className="comparison-question" ref={heading} tabIndex={-1}>{t("question")}</h2>
+                    <h2 className="comparison-question" ref={heading} tabIndex={-1}>{t("question")}
+                        <span className="comparison-versus comparison-versus--mobile" aria-hidden="true">VS</span>
+                    </h2>
                     <div className="comparison-pair">
                         {sides.map(side => (
-                            <DemonCard key={pair[side].id} demon={pair[side]} selected={selected === side}
+                            <DemonCard key={pair[side].id} demon={pair[side]} side={side} selected={selected === side}
                                 disabled={busy || !!reveal || error === "expired"}
+                                entering={!reveal && (play?.incoming === side || play?.streak === 0)}
+                                leaving={!!reveal?.next && reveal.winner !== side}
+                                retained={!reveal && !!play?.incoming && play.incoming !== side}
                                 result={reveal ? reveal.winner === side ? "correct" : selected === side ? "wrong" : undefined : undefined}
                                 rank={reveal ? `#${fmt.number(reveal.placements[side])}` : undefined}
                                 onPick={() => { if (!busy && !reveal && error !== "expired") void guess(side); }} />
                         ))}
-                        <span className="comparison-versus" aria-hidden="true">VS</span>
+                        <span className="comparison-versus comparison-versus--board" aria-hidden="true">VS</span>
                     </div>
                     <div className="comparison-feedback">
                         <p role="status" className="duel-feedback-line" data-result={reveal ? reveal.correct ? "correct" : "wrong" : undefined}>

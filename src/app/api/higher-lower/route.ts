@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
 import { ensureDemonlistCatalog } from "@/lib/demonlist-sync";
-import { duelOrder, pickDemon, publicPair, STREAK_LIMIT } from "@/lib/higher-lower-rules";
+import { duelOrder, judgeDuel, nextDuelPair, pickDemon, publicPair, STREAK_LIMIT } from "@/lib/higher-lower-rules";
 import { openRun, sealRun, tokenPattern, RUN_DURATION, type Run } from "@/lib/higher-lower-session";
 import type { HigherLowerAnswer, HigherLowerRound, RankedDemon } from "@/lib/higher-lower-types";
 import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
@@ -79,15 +79,16 @@ export async function POST(req: NextRequest) {
         }
         const run = openRun(input.token, secret, Date.now());
         if (!run) return json({}, 410);
-        const {left, right} = duelOrder(run.pair, run.seed, run.streak);
-        const winner = left.placement < right.placement ? "left" : "right";
-        const correct = winner === input.side;
+        const ordered = duelOrder(run.pair, run.seed, run.streak);
+        const {left, right} = ordered;
+        const result = judgeDuel(ordered, input.side);
+        const {winner, correct} = result;
         const streak = run.streak + Number(correct);
         const answer: HigherLowerAnswer = {correct, winner, streak, placements: {left: left.placement, right: right.placement}, next: null};
         if (correct && streak < STREAK_LIMIT) {
-            const challenger = pickDemon(await getCatalog(), run.seed, streak + 1, run.used, run.usedRanks, run.pair.challenger);
-            if (challenger) answer.next = reply({...run, streak, pair: {anchor: run.pair.challenger, challenger},
-                used: [...run.used, challenger.id], usedRanks: [...run.usedRanks, challenger.placement]});
+            const pair = nextDuelPair(await getCatalog(), run.seed, streak + 1, run.used, run.usedRanks, result);
+            if (pair) answer.next = reply({...run, streak, pair,
+                used: [...run.used, pair.challenger.id], usedRanks: [...run.usedRanks, pair.challenger.placement]});
         }
         return json(answer);
     } catch {
