@@ -32,7 +32,6 @@ const russo = Russo_One({
 });
 
 export const metadata: Metadata = {
-  icons: { icon: "/favicon.ico" },
   other: { "google-adsense-account": "ca-pub-2548493071724055" },
 };
 
