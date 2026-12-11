@@ -2,7 +2,7 @@ import "server-only";
 import { createSign } from "node:crypto";
 import { z } from "zod";
 import prisma from "@/lib/db";
-import { gscRefreshSettings, GSC_SCOPE as SCOPE } from "@/lib/search-console-oauth";
+import { gscRefreshSettings, noteGscPreviewImport, GSC_SCOPE as SCOPE } from "@/lib/search-console-oauth";
 
 const ACCESS_ENDPOINT = "https://oauth2.googleapis.com/token";
 const PAGE_SIZE = 5000;
@@ -127,5 +127,6 @@ export async function syncSearchConsole() {
             await tx.searchConsoleMetric.createMany({ data: rows.slice(i, i + 1000), skipDuplicates: true });
         }
     }, { timeout: 30000 });
+    if (oauth) await noteGscPreviewImport().catch(() => console.error("Search Console import timestamp not saved"));
     return { state: "updated" as const, startDate, endDate, rows: rows.length };
 }

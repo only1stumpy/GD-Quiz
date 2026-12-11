@@ -99,3 +99,18 @@ export async function exchangeGscCode(code: string, verifier: string) {
     // The External Testing grant expires after seven days.
     await redis.set(tokenKey, seal(token.refresh_token, cfg.key, tokenKey), { ex: 7 * 86400 });
 }
+
+const lastImportKey = "gdquiz:gsc:stage-1-preview:v1:last-import";
+
+export async function getGscPreviewStatus() {
+    if (!gscOAuthConfig()) return null;
+    const [ttl, last] = await Promise.all([redis.ttl(tokenKey), redis.get<number>(lastImportKey)]);
+    return {
+        expiresAt: ttl > 0 ? new Date(Date.now() + ttl * 1000) : null,
+        lastImportAt: typeof last === "number" && Number.isFinite(last) ? new Date(last) : null,
+    };
+}
+
+export async function noteGscPreviewImport() {
+    if (gscOAuthConfig()) await redis.set(lastImportKey, Date.now());
+}

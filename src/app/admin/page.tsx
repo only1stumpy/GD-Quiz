@@ -1,12 +1,15 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, ADMIN_FORM_TOKEN_HEADER, hasAdminSession } from "@/lib/admin-auth";
-import { getAdminMetrics, isPeak } from "@/lib/admin-metrics";
+import { getAdminMetrics } from "@/lib/admin-metrics";
 import { searchConsoleConfigured } from "@/lib/search-console";
-import { gscOAuthConfig } from "@/lib/search-console-oauth";
+import { getGscPreviewStatus, gscOAuthConfig } from "@/lib/search-console-oauth";
+import { SearchHistory, SearchBreakdown } from "./search-charts";
 
 const dates = new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 const numbers = new Intl.NumberFormat("ru-RU");
+const shortDates = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short", timeZone: "UTC" });
+const timeLabel = new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Chisinau" });
 const decimal = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const percent = new Intl.NumberFormat("ru-RU", { style: "percent", maximumFractionDigits: 0 });
 const percentDecimal = new Intl.NumberFormat("ru-RU", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -20,8 +23,7 @@ const country = (key: string) => {
     const alpha2 = iso3To2.get(code) ?? (/^[A-Z]{2}$/.test(code) ? code : null);
     return (alpha2 ? regions.of(alpha2) : undefined)?.replaceAll("\u0451", "\u0435").replaceAll("\u0401", "\u0415") ?? code;
 };
-const panel = "rounded-2xl border border-slate-700 bg-slate-900 p-5 sm:p-6";
-const keys = { share_clicked: "Шеринг и копирование ссылок", seed_opened: "Открытия по ссылке на квиз" } as const;
+const panel = "min-w-0 rounded-2xl border border-slate-700 bg-slate-900 p-4 sm:p-6";
 const sources: Record<string, string> = {
     direct: "Прямой заход", internal: "Внутренний переход", google: "Google", bing: "Bing",
     youtube: "YouTube", reddit: "Reddit", discord: "Discord", tiktok: "TikTok", other: "Другой источник",
@@ -37,103 +39,140 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     const [jar, requestHeaders] = await Promise.all([cookies(), headers()]);
     if (!(await hasAdminSession(jar.get(ADMIN_COOKIE)?.value))) redirect("/admin/login");
     const csrf = requestHeaders.get(ADMIN_FORM_TOKEN_HEADER) ?? "";
-    const data = await getAdminMetrics().catch(() => {
-        console.error("Admin metrics query failed");
-        return null;
-    });
+    const [data, oauthStatus, gscEnabled, params] = await Promise.all([
+        getAdminMetrics().catch(() => { console.error("Admin metrics query failed"); return null; }),
+        getGscPreviewStatus().catch(() => null),
+        searchConsoleConfigured().catch(() => false),
+        searchParams,
+    ]);
     const visits = data?.visits.reduce((sum, row) => sum + row.visits, 0) ?? 0;
     const clicks = data?.search.reduce((sum, row) => sum + row.clicks, 0) ?? 0;
     const impressions = data?.search.reduce((sum, row) => sum + row.impressions, 0) ?? 0;
-    const gscEnabled = await searchConsoleConfigured().catch(() => false);
     const gscOAuthAvailable = Boolean(gscOAuthConfig());
-    const status = (await searchParams).gsc;
+    const status = params.gsc;
     const statusMessages = new Map([
-        ["connected", "Google подключен. Нажми «Импортировать данные» для первого отчета."],
+        ["connected", "Google подключен. Если цифры не появились, обнови данные."],
         ["updated", "Данные Search Console обновлены."],
         ["empty", "Google пока не вернул окончательных данных."],
         ["busy", "Импорт уже выполняется. Попробуй через минуту."],
         ["session", "Сессия админки устарела. Обнови страницу и попробуй еще раз."],
         ["expired", "Сессия подключения истекла. Начни подключение заново."],
         ["denied", "Доступ Google не предоставлен."],
-        ["failed", "Google не подключился или импорт не удался. Если доступ истек, переподключи аккаунт."],
+        ["failed", "Не удалось подключить Google или обновить данные. Если доступ истек, переподключи аккаунт."],
     ]);
     const gscMessage = typeof status === "string" ? statusMessages.get(status) : undefined;
+    const input = <input type="hidden" name="csrf" value={csrf} />;
+    const button = "inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-700 px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300";
+    const primary = button + " border-lime-300/55 bg-lime-300/10 text-lime-200 hover:bg-lime-300/15";
+    const preview = process.env.VERCEL_ENV === "preview";
+    const reports = data?.search.map((day, i) => ({
+        day: day.day.toISOString().slice(0, 10), label: label(day.day), shortLabel: shortDates.format(day.day),
+        clicks: day.clicks, impressions: day.impressions, peak: data.searchPeaks.includes(day.day.toISOString().slice(0, 10)),
+        topQueries: data.peakQueries[day.day.toISOString().slice(0, 10)] ?? [],
+    })) ?? [];
+    // Start counts include unfinished attempts, not just explicit abandonment.
+    const byUnfinished = [...(data?.funnel ?? [])].sort((a, b) => (b.started - b.completed) - (a.started - a.completed));
+    const actionCount = (name: "share_clicked" | "seed_opened") => n(data?.actions.find((r) => r.name === name)?.total ?? 0);
 
     return (
-        <div className="grid gap-7">
-            <header className="flex flex-wrap items-center justify-between gap-4">
-                <div><h1 className="text-3xl font-bold">Аналитика GDQuiz</h1><p className="mt-2 text-slate-300">Игра: последние 28 дней · Поиск: последние 28 дней с окончательными данными</p></div>
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 sm:gap-7">
+            <header className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-lime-300">{preview ? "GDQuiz · Preview" : "GDQuiz"}</p>
+                    <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Панель аналитики</h1>
+                    <nav aria-label="Разделы аналитики" className="mt-2 flex flex-wrap gap-2">
+                        {data && <a href="#quiz" className={button}>Квиз</a>}
+                        <a href="#google" className={button}>Поиск Google</a>
+                    </nav>
+                </div>
                 <form action="/api/admin/session" method="post">
-                    <input type="hidden" name="csrf" value={csrf} />
-                    <button type="submit" name="action" value="logout" className="rounded-lg border border-slate-500 px-4 py-2">Выйти</button>
+                    {input}<button type="submit" name="action" value="logout" className={button}>Выйти</button>
                 </form>
             </header>
-            {!data && <p role="alert" className={panel}>Аналитика временно недоступна. Проверь миграцию базы для этапа 1 и журналы приложения.</p>}
+            {!data && <p role="alert" className={panel}>Аналитика временно недоступна. Попробуй обновить страницу.</p>}
             {data && <>
-                <div className="grid gap-4 sm:grid-cols-3">
-                    <section className={panel}><h2>Сессии в браузере</h2><strong className="mt-2 block text-3xl">{n(visits)}</strong><p className="mt-2 text-sm text-slate-300">Сбор начат на этапе 1. Это сессии, не уникальные посетители.</p></section>
-                    <section className={panel}><h2>Клики из поиска Google</h2><strong className="mt-2 block text-3xl">{data.latestSearchDay ? n(clicks) : "—"}</strong><p className="mt-2 text-sm text-slate-300">{data.latestSearchDay ? `Окончательные данные по ${label(data.latestSearchDay)} включительно` : "Данные Search Console еще не загружены"}</p></section>
-                    <section className={panel}><h2>CTR в поиске Google</h2><strong className="mt-2 block text-3xl">{impressions ? percentDecimal.format(clicks / impressions) : "—"}</strong><p className="mt-2 text-sm text-slate-300">Показы по всему сайту: {n(impressions)}</p></section>
+                <div className="grid min-w-0 gap-3 sm:grid-cols-3">
+                    <section className={panel}><h2 className="text-sm font-medium text-slate-300">Сессии в браузере</h2><strong className="mt-2 block text-3xl tabular-nums">{n(visits)}</strong><p className="mt-1 text-xs text-slate-400">{preview ? "Только Preview" : "Эта версия сайта"} · 28 дней</p></section>
+                    <section className={panel}><h2 className="text-sm font-medium text-slate-300">Клики из поиска Google</h2><strong className="mt-2 block text-3xl tabular-nums">{data.latestSearchDay ? n(clicks) : "—"}</strong><p className="mt-1 text-xs text-slate-400">{data.latestSearchDay ? "Весь gdquiz.com · 28 дней" : "Еще не загружены"}</p></section>
+                    <section className={panel}><h2 className="text-sm font-medium text-slate-300">CTR поиска Google</h2><strong className="mt-2 block text-3xl tabular-nums">{impressions ? percentDecimal.format(clicks / impressions) : "—"}</strong><p className="mt-1 text-xs text-slate-400">{impressions ? n(impressions) + " показов · весь gdquiz.com" : "Нет данных о показах"}</p></section>
                 </div>
-                <div className="grid gap-4 lg:grid-cols-2">
-                    <section className={panel}>
-                        <h2 className="mb-4 text-xl font-semibold">Посещения и источники</h2>
-                        {!data.sources.length && <p className="text-slate-300">В этой версии пока нет данных о посещениях.</p>}
-                        <ul className="grid gap-2">{data.sources.map((row) => (
-                            <li key={row.source} className="grid grid-cols-[minmax(7rem,auto)_1fr_3rem] items-center gap-3">
-                                <span>{sourceLabel(row.source)}</span><progress className="w-full accent-sky-400" max={Math.max(visits, 1)} value={row.visits} aria-label={`Сессии, источник: ${sourceLabel(row.source)}`} /><span className="text-right">{n(row.visits)}</span>
-                            </li>
-                        ))}</ul>
-                        {data.visits.length > 0 && <details className="mt-4 text-sm"><summary>Посещения по дням (UTC)</summary><ul className="mt-2 max-h-44 overflow-y-auto">{data.visits.map((d) => <li key={d.day}>{label(d.day)}: {n(d.visits)}</li>)}</ul></details>}
-                    </section>
-                    <section className={panel}>
-                        <h2 className="mb-4 text-xl font-semibold">Воронка квиза</h2>
-                        {!data.funnel.length ? <p className="text-slate-300">За этот период нет попыток.</p> : <div className="overflow-x-auto">
-                            <table className="w-full min-w-80 text-left text-sm"><thead><tr><th>Режим</th><th>Начали</th><th>Закончили</th><th>Доля завершивших</th><th>Средний счет</th></tr></thead>
-                            <tbody>{data.funnel.map((row) => <tr key={row.mode} className="border-t border-slate-700">
-                                <th scope="row" className="py-2 font-normal">{modeLabel(row.mode)}</th><td>{n(row.started)}</td><td>{n(row.completed)}</td><td>{percent.format(row.completed / row.started)}</td><td>{row.averageScore == null ? "—" : decimal.format(row.averageScore)}</td>
-                            </tr>)}</tbody></table>
-                        </div>}
-                        <ul className="mt-4 text-sm text-slate-300">{Object.entries(keys).map(([key, text]) => <li key={key}>{text}: {n(data.actions.find((r) => r.name === key)?.total ?? 0)}</li>)}</ul>
-                    </section>
-                </div>
-                <section className={panel}>
-                    <h2 className="mb-3 text-xl font-semibold">Google Search Console</h2>
-                    {gscOAuthAvailable && <div className="mb-4 grid gap-3">
-                        {gscMessage && <p role="status" className="text-sm text-slate-300">{gscMessage}</p>}
-                        <p className="text-sm text-slate-300">GDQuiz загружает только данные gdquiz.com. Google выдает доступ только на чтение и отзывает тестовый токен через 7 дней.</p>
-                        <form action="/api/admin/search-console" method="post" className="flex flex-wrap gap-2">
-                            <input type="hidden" name="csrf" value={csrf} />
-                            <button type="submit" name="action" value="connect" className="rounded-lg border border-slate-500 px-4 py-2">{gscEnabled ? "Переподключить Google" : "Подключить Google"}</button>
-                            {gscEnabled && <button type="submit" name="action" value="sync" className="rounded-lg border border-sky-500 px-4 py-2">Импортировать данные</button>}
-                        </form>
-                    </div>}
-                    {!gscOAuthAvailable && !gscEnabled && <p className="mb-4 text-amber-200">Импорт не настроен. Добавь сервисный аккаунт с доступом на чтение Search Console в настройках проекта.</p>}
-                    {gscEnabled && !data.latestSearchDay && <p className="mb-4 text-slate-300">Первый импорт пока не завершен.</p>}
-                    {data.search.length > 0 && <>
-                        <div className="mb-6">
-                            <h3 className="font-semibold">Клики по дням и пики</h3>
-                            <p className="mb-2 text-sm text-slate-300">Пик: кликов как минимум вдвое больше медианы за предыдущие семь дней и минимум на десять больше в абсолютном числе.</p>
-                            <ul className="grid gap-1 text-sm sm:grid-cols-2 lg:grid-cols-3">{data.search.map((day, index) => {
-                                const peak = isPeak(day.clicks, data.search.slice(Math.max(0,index-7),index).map((p) => p.clicks));
-                                return <li key={day.day.toISOString()} className={peak ? "rounded bg-amber-100/10 p-1 text-amber-100" : "p-1"}>{label(day.day)}: {n(day.clicks)}{peak && " · пик"}</li>;
+                <section id="quiz" aria-label="Аналитика квиза" className="grid min-w-0 scroll-mt-4 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                    <div className={panel}>
+                        <h2 className="text-lg font-semibold">Завершение квизов по режимам</h2>
+                        <p className="mt-1 text-sm text-slate-400">Последние 28 дней{preview && " · только Preview"}. Сначала режимы с наибольшим числом незавершенных попыток.</p>
+                        {!byUnfinished.length ? <p className="mt-4 text-sm text-slate-400">За этот период нет попыток.</p> : <>
+                            <ul className="mt-4 grid gap-2">{byUnfinished.map((row) => {
+                                const ratio = row.started ? Math.min(row.completed / row.started, 1) : 0;
+                                return <li key={row.mode} className="min-w-0 rounded-lg border border-slate-700/70 bg-slate-950/50 p-3">
+                                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                                        <h3 className="text-sm font-semibold">{modeLabel(row.mode)}</h3>
+                                        <p className="text-sm tabular-nums"><strong className="text-lime-200">{percent.format(ratio)}</strong> завершили</p>
+                                    </div>
+                                    <svg aria-hidden="true" viewBox="0 0 200 8" preserveAspectRatio="none" className="my-2 h-2 w-full overflow-hidden rounded-full">
+                                        <rect width="200" height="8" fill="currentColor" className="text-slate-700" />
+                                        <rect width={200 * ratio} height="8" fill="currentColor" className="text-lime-300" />
+                                    </svg>
+                                    <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs tabular-nums text-slate-300">
+                                        <span>{n(row.completed)} из {n(row.started)} завершили</span>
+                                        <span>{n(Math.max(0, row.started - row.completed))} не завершили</span>
+                                        <span>Ср. счет: {row.averageScore == null ? "—" : decimal.format(row.averageScore)}</span>
+                                        {row.started < 10 && <span className="text-amber-200">Мало попыток</span>}
+                                    </p>
+                                </li>;
                             })}</ul>
-                        </div>
-                        <div className="grid gap-6 lg:grid-cols-2">
-                            {([{ title: "Топ запросов", rows: data.queries, byCountry: false }, { title: "Страны", rows: data.countries, byCountry: true }]).map(({title, rows, byCountry}) => (
-                                <div className="overflow-x-auto" key={title}>
-                                    <h3 className="mb-2 font-semibold">{title}</h3>
-                                    <table className="w-full text-left text-sm"><thead><tr><th>{byCountry ? "Страна" : "Запрос"}</th><th className="pl-2">Клики</th><th className="pl-2">Показы</th><th className="pl-2">Средняя позиция</th></tr></thead>
-                                    <tbody>{rows.map((row) => <tr key={row.key} className="border-t border-slate-700">
-                                        <th scope="row" className="py-1 font-normal break-words">{byCountry ? country(row.key) : row.key}</th><td className="pl-2">{n(row.clicks)}</td><td className="pl-2">{n(row.impressions)}</td><td className="pl-2">{row.position == null ? "—" : decimal.format(row.position)}</td>
-                                    </tr>)}</tbody></table>
-                                </div>
-                            ))}
-                        </div>
-                        <p className="mt-5 text-sm text-slate-300">В разбивке по запросам и странам могут отсутствовать обезличенные данные. Общие итоги по сайту рассчитываются отдельно.</p>
-                    </>}
+                            <p className="mt-3 text-xs text-slate-400">Незавершенные могут быть еще в процессе. Средний счет только по завершенным.</p>
+                        </>}
+                    </div>
+                    <div className={panel}>
+                        <h2 className="text-lg font-semibold">Источники сессий</h2>
+                        {!data.sources.length ? <p className="mt-3 text-sm text-slate-400">Пока нет сессий.</p> : <ul className="mt-3 grid gap-3">{data.sources.map((row) =>
+                            <li key={row.source} className="min-w-0 text-sm">
+                                <div className="flex justify-between gap-2"><span>{sourceLabel(row.source)}</span><span className="tabular-nums">{n(row.visits)}</span></div>
+                                <svg aria-hidden="true" viewBox="0 0 200 5" preserveAspectRatio="none" className="mt-1 h-1.5 w-full overflow-hidden rounded-full">
+                                    <rect width="200" height="5" fill="currentColor" className="text-slate-800" />
+                                    <rect width={200 * row.visits / Math.max(visits, 1)} height="5" fill="currentColor" className="text-lime-300/80" />
+                                </svg>
+                            </li>)}</ul>}
+                        <p className="mt-3 text-xs text-slate-400">Это сессии браузера, не уникальные посетители.</p>
+                        {data.visits.length > 0 && <details className="mt-2 text-sm"><summary className="cursor-pointer py-2">Сессии по дням (UTC)</summary><ul className="grid max-h-44 gap-1 overflow-y-auto tabular-nums text-slate-300">{data.visits.map((d) => <li key={d.day}>{label(d.day)}: {n(d.visits)}</li>)}</ul></details>}
+                        <dl className="mt-4 grid gap-2 border-t border-slate-800 pt-3 text-sm">
+                            <div className="flex justify-between gap-2"><dt>Поделились или скопировали ссылку</dt><dd className="tabular-nums">{actionCount("share_clicked")}</dd></div>
+                            <div className="flex justify-between gap-2"><dt>Открыли квиз по ссылке</dt><dd className="tabular-nums">{actionCount("seed_opened")}</dd></div>
+                        </dl>
+                    </div>
                 </section>
             </>}
+            <section id="google" className={panel + " scroll-mt-4"}>
+                <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <p className="text-xs font-medium text-slate-400">Весь gdquiz.com · Google Search Console</p>
+                        <h2 className="mt-1 text-lg font-semibold">Поиск Google</h2>
+                        <p className="mt-1 text-sm text-slate-300">{data?.latestSearchDay ? "Окончательные данные по " + label(data.latestSearchDay) + " включительно" : "Окончательных данных пока нет"}</p>
+                    </div>
+                    {gscOAuthAvailable && <form action="/api/admin/search-console" method="post">
+                        {input}<button type="submit" name="action" value={gscEnabled ? "sync" : "connect"} className={primary}>{gscEnabled ? "Обновить данные" : "Подключить Google"}</button>
+                    </form>}
+                </div>
+                {gscMessage && <p role="status" className="mt-3 rounded-lg border border-slate-600 bg-slate-800/60 p-3 text-sm">{gscMessage}</p>}
+                <div className="my-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-slate-300">
+                    <span className={gscEnabled ? "font-semibold text-lime-200" : "font-semibold text-amber-200"}>{gscEnabled ? "Подключено" : gscOAuthAvailable ? "Не подключено" : "Импорт не настроен"}</span>
+                    {oauthStatus?.expiresAt && <span>Тестовый доступ до {timeLabel.format(oauthStatus.expiresAt)} (Бендеры)</span>}
+                    {oauthStatus?.lastImportAt && <span>Последний импорт: {timeLabel.format(oauthStatus.lastImportAt)} (Бендеры)</span>}
+                    {gscEnabled && !oauthStatus?.lastImportAt && preview && <span>Время импорта пока не записано</span>}
+                </div>
+                {gscOAuthAvailable && <details className="mb-4 min-w-0 text-sm">
+                    <summary className="cursor-pointer py-2 text-slate-300 focus-visible:outline-2 focus-visible:outline-lime-300">Настройки подключения</summary>
+                    <p className="mt-1 text-slate-400">GDQuiz загружает только данные gdquiz.com. Доступ на чтение в тестовом режиме действует до 7 дней.</p>
+                    {gscEnabled && <form action="/api/admin/search-console" method="post" className="mt-2">
+                        {input}<button type="submit" name="action" value="connect" className={button}>Переподключить Google</button>
+                    </form>}
+                </details>}
+                {reports.length > 0 && data && <div className="grid min-w-0 gap-5">
+                    <SearchHistory points={reports} />
+                    <SearchBreakdown queries={data.queries.map((r) => ({ ...r, name: r.key }))}
+                        countries={data.countries.map((r) => ({ ...r, name: country(r.key) }))} />
+                </div>}
+            </section>
         </div>
     );
 }

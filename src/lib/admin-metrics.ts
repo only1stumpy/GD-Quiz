@@ -1,4 +1,5 @@
 import "server-only";
+import { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
 
 type VisitDay = { day: string; visits: number };
@@ -56,7 +57,25 @@ export async function getAdminMetrics() {
         buckets("country", start),
     ]) : [[], [], []] as [SearchDay[], SearchGroup[], SearchGroup[]];
 
-    return { visits, sources, funnel, actions, search, queries, countries, latestSearchDay: lastSearchDay?.day };
+    const searchPeaks = search
+        .filter((entry, i) => isPeak(entry.clicks, search.slice(Math.max(0, i - 7), i).map((prior) => prior.clicks)))
+        .map((entry) => entry.day.toISOString().slice(0, 10));
+    const peakQueries: Record<string, { name: string; clicks: number }[]> = {};
+    if (searchPeaks.length) {
+        const top = await prisma.$queryRaw<{ day: string; name: string; clicks: number }[]>`
+            SELECT day::text AS day, key AS name, clicks FROM (
+                SELECT day, key, clicks, ROW_NUMBER() OVER (PARTITION BY day ORDER BY clicks DESC, impressions DESC, key) AS rank
+                FROM search_console_metrics
+                WHERE dimension = 'query' AND clicks > 0 AND day IN (${Prisma.join(searchPeaks.map((date) => Prisma.sql`${date}::date`))})
+            ) AS ranked WHERE rank <= 3 ORDER BY day, rank
+        `.catch(() => {
+            console.error("Search Console peak detail query failed");
+            return [];
+        });
+        for (const row of top) (peakQueries[row.day] ??= []).push({ name: row.name, clicks: row.clicks });
+    }
+
+    return { visits, sources, funnel, actions, search, queries, countries, searchPeaks, peakQueries, latestSearchDay: lastSearchDay?.day };
 }
 
 export function isPeak(count: number, prior: number[]) {
