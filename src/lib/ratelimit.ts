@@ -8,7 +8,7 @@ if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN
 }
 
 // Initialize Redis client
-const redis = new Redis({
+export const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
   token: process.env.UPSTASH_REDIS_REST_TOKEN,
 });
@@ -21,7 +21,7 @@ const rateLimitNamespace = process.env.VERCEL_ENV === "preview"
 export const rateLimiters = {
   adminLogin: new Ratelimit({
     redis,
-    limiter: Ratelimit.slidingWindow(8, "1 m"),
+    limiter: Ratelimit.slidingWindow(6, "10 m"),
     prefix: `${rateLimitNamespace}:admin-login`,
   }),
   // Quiz telemetry is non-critical; keep invalid or automated traffic out of Postgres.
@@ -60,7 +60,8 @@ export const rateLimiters = {
  * Vercel provides x-forwarded-for header with client IP
  */
 export function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
+  const forwarded = (process.env.VERCEL === "1" ? req.headers.get("x-vercel-forwarded-for") : null)
+    ?? req.headers.get("x-forwarded-for");
   const ip = forwarded ? forwarded.split(",")[0].trim() : "unknown";
   return ip;
 }
@@ -77,7 +78,8 @@ export async function applyRateLimit(
   const ip = getClientIp(req);
 
   try {
-    const { success, limit, remaining, reset } = await limiter.limit(ip);
+    const { success, limit, remaining, reset, reason } = await limiter.limit(ip);
+    if (failClosed && reason === "timeout") return new NextResponse(null, { status: 503 });
 
     if (!success) {
       return NextResponse.json(

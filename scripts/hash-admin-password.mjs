@@ -6,4 +6,5 @@ if (password.length < 12 || password.length > 256) {
     throw new Error("Provide a 12-256 character password on stdin.");
 }
 const salt = randomBytes(24);
-console.log(`scrypt:${salt.toString("base64url")}:${scryptSync(password, salt, 64).toString("base64url")}`);
+const hash = scryptSync(password, salt, 64, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
+console.log(`scrypt-v2:${salt.toString("base64url")}:${hash.toString("base64url")}`);
