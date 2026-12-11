@@ -67,7 +67,9 @@ function adminCsp(nonce: string) {
 
 export function applyAdminHeaders(response: NextResponse) {
     response.headers.set("Cache-Control", "private, no-store, max-age=0");
-    response.headers.set("Referrer-Policy", "no-referrer");
+    // Native POST forms need an Origin, which no-referrer suppresses on some browsers.
+    // Preserve it only for this host; no referrer is sent to other origins.
+    response.headers.set("Referrer-Policy", "same-origin");
     response.headers.set("X-Content-Type-Options", "nosniff");
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;

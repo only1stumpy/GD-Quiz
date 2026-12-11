@@ -6,7 +6,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { HomeCard } from "@/components/ui/HomeCard";
 import { FIXED_LEVEL_COUNTS } from "@/types/difficulty";
 
-const sample = [{name:"Amethyst",mark:"◆"},{name:"The Golden",mark:"✦"},{name:"Black Flag",mark:"◈"}];
+const sample = [{name:"Grief",mark:"◆"},{name:"The Golden",mark:"✦"},{name:"Acu",mark:"◈"}];
 const sizes = Object.values(FIXED_LEVEL_COUNTS);
 
 export default function Home() {
@@ -33,6 +33,7 @@ export default function Home() {
                     </div>
                 </div>
                 <div className="hero-showcase" aria-hidden="true">
+                    <span className="hero-light-trail" />
                     <div className="glass-display">
                         <div className="glass-display-top">
                             <span>GDQuiz / Demonlist</span>

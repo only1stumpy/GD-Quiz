@@ -51,7 +51,7 @@ const MainLayout = async ({ children, params }: LayoutProps<"/[locale]">) => {
   return (
       <html lang={locale}>
       <body
-          className={`${inter.variable} ${orbitron.variable} ${russo.variable} antialiased`}
+          className={`${inter.variable} ${orbitron.variable} ${russo.variable} site-body antialiased`}
       >
       <NextIntlClientProvider>
       <VisitTracker />
