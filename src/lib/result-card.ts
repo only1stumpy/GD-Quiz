@@ -98,10 +98,10 @@ export async function createResultCard({ url, score, mode, title, language, labe
         const guessed = index + 1;
         const correct = correctPlaces.get(level.id);
         const exact = correct === guessed;
-        panel(ctx, GUTTER, y, WIDTH - GUTTER * 2, 56, 14, exact ? "#263521" : "#202832", exact ? "#6d8c45" : "#354150");
+        panel(ctx, GUTTER, y, WIDTH - GUTTER * 2, 56, 14, exact ? "#263521" : "#372129", exact ? "#6d8c45" : "#784353");
         ctx.textAlign = "left";
         ctx.font = "750 25px system-ui, sans-serif";
-        ctx.fillStyle = exact ? accent : muted;
+        ctx.fillStyle = exact ? accent : "#ff9ba8";
         ctx.fillText(`#${number.format(guessed)}`, GUTTER + 18, y + 28);
         ctx.font = "700 30px system-ui, sans-serif";
         ctx.fillStyle = white;
