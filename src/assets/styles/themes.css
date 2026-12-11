@@ -205,12 +205,6 @@
   .play-progress span { background:var(--palette-edge); }
   .play-progress span[data-on=true] { background:linear-gradient(90deg,var(--palette-accent-light),var(--palette-accent)); }
   .mode-card:not([data-mode=easy],[data-mode=hard],[data-mode=custom]) { --tint:var(--palette-accent-light); }
-  .mode-card {
-    background:radial-gradient(ellipse at 6% -34%,color-mix(in srgb,var(--tint) 23%,transparent),transparent 75%), var(--card-bg);
-  }
-  .mode-card:is(:hover,:target,:focus-within) {
-    background:radial-gradient(ellipse at 6% -55%,color-mix(in srgb,var(--tint) 36%,transparent),transparent 76%), var(--card-bg);
-  }
   .mode-card .ui-button {
     background:linear-gradient(145deg,color-mix(in srgb,var(--tint) 23%,var(--card-bg)),var(--palette-tray));
   }
