@@ -1,5 +1,4 @@
-import type { DndContext, KeyboardCoordinateGetter, UniqueIdentifier } from "@dnd-kit/core";
-import { hasSortableData } from "@dnd-kit/sortable";
+import type { DndContext, UniqueIdentifier } from "@dnd-kit/core";
 import type { ComponentProps } from "react";
 import type { AppLocale } from "../i18n/locales";
 import type { LevelData } from "../types/level";
@@ -12,49 +11,49 @@ type Copy = {
 const copy: Record<AppLocale, Copy> = {
     en: {
         up: "Move {name} up", down: "Move {name} down", drag: "Reorder {name}, position {rank}",
-        instructions: "Use Up or Down to move one position, or press Space to start dragging, Up or Down to move, and Space to drop. Press Escape to cancel.",
+        instructions: "Focus the reorder handle and press Up or Down to move the level one position. You can also use the adjacent Up and Down buttons.",
         start: "Picked up {name}, position {rank}.", over: "{name}, position {rank}.",
         end: "{name} moved to position {rank}.", cancel: "Movement of {name} cancelled.",
     },
     ru: {
         up: "Переместить {name} вверх", down: "Переместить {name} вниз", drag: "Изменить позицию: {name}, место {rank}",
-        instructions: "Стрелки вверх и вниз перемещают на одно место. Для перетаскивания нажмите Пробел, перемещайте стрелками, затем снова нажмите Пробел. Escape отменяет действие.",
+        instructions: "Поставь фокус на ручку и нажми стрелку вверх или вниз. Можно также использовать кнопки «Выше» и «Ниже».",
         start: "Выбран уровень {name}, место {rank}.", over: "{name}, место {rank}.",
         end: "{name}: новое место {rank}.", cancel: "Перемещение уровня {name} отменено.",
     },
     es: {
         up: "Subir {name}", down: "Bajar {name}", drag: "Reordenar {name}, posición {rank}",
-        instructions: "Usa las flechas arriba o abajo para mover una posición. Para arrastrar, pulsa Espacio, mueve con las flechas y suelta con Espacio. Pulsa Escape para cancelar.",
+        instructions: "Con el control de orden enfocado, usa las flechas arriba o abajo para mover el nivel. También puedes usar los botones contiguos.",
         start: "Seleccionaste {name}, posición {rank}.", over: "{name}, posición {rank}.",
         end: "{name} se movió a la posición {rank}.", cancel: "Movimiento de {name} cancelado.",
     },
     pt: {
         up: "Mover {name} para cima", down: "Mover {name} para baixo", drag: "Reordenar {name}, posição {rank}",
-        instructions: "Use as setas para mover uma posição. Para arrastar, pressione Espaço, mova com as setas e solte com Espaço. Pressione Esc para cancelar.",
+        instructions: "Com o controle de ordem em foco, pressione a seta para cima ou para baixo. Você também pode usar os botões ao lado.",
         start: "{name} selecionado, posição {rank}.", over: "{name}, posição {rank}.",
         end: "{name} foi movido para a posição {rank}.", cancel: "Movimento de {name} cancelado.",
     },
     pl: {
         up: "Przesuń {name} w górę", down: "Przesuń {name} w dół", drag: "Zmień kolejność: {name}, miejsce {rank}",
-        instructions: "Strzałki przesuwają o jedno miejsce. Aby przeciągnąć, naciśnij Spację, przesuń strzałkami i upuść Spacją. Esc anuluje.",
+        instructions: "Ustaw fokus na uchwycie i naciśnij strzałkę w górę lub w dół. Możesz też użyć sąsiednich przycisków.",
         start: "Wybrano {name}, miejsce {rank}.", over: "{name}, miejsce {rank}.",
         end: "{name}: nowe miejsce {rank}.", cancel: "Anulowano przesuwanie {name}.",
     },
     de: {
         up: "{name} nach oben schieben", down: "{name} nach unten schieben", drag: "{name} verschieben, Platz {rank}",
-        instructions: "Mit Pfeil nach oben oder unten verschiebst du um einen Platz. Zum Ziehen drücke die Leertaste, bewege mit den Pfeiltasten und drücke erneut die Leertaste. Escape bricht ab.",
+        instructions: "Fokussiere den Griff und drücke Pfeil nach oben oder unten. Du kannst auch die Schaltflächen daneben nutzen.",
         start: "{name} aufgenommen, Platz {rank}.", over: "{name}, Platz {rank}.",
         end: "{name} wurde auf Platz {rank} verschoben.", cancel: "Verschieben von {name} abgebrochen.",
     },
     tr: {
         up: "{name} seviyesini yukarı taşı", down: "{name} seviyesini aşağı taşı", drag: "{name} seviyesini sırala, sıra {rank}",
-        instructions: "Yukarı ve aşağı oklarıyla bir sıra taşıyabilirsin. Sürüklemek için Boşluk tuşuna bas, oklarla taşı ve Boşluk tuşuyla bırak. İptal etmek için Esc tuşuna bas.",
+        instructions: "Sıralama tutamacına odaklanıp yukarı veya aşağı ok tuşuna bas. Yanındaki düğmeleri de kullanabilirsin.",
         start: "{name} seçildi, sıra {rank}.", over: "{name}, sıra {rank}.",
         end: "{name} seviyesi {rank}. sıraya taşındı.", cancel: "{name} seviyesini taşıma iptal edildi.",
     },
     id: {
         up: "Pindahkan {name} ke atas", down: "Pindahkan {name} ke bawah", drag: "Urutkan {name}, posisi {rank}",
-        instructions: "Gunakan panah atas atau bawah untuk memindahkan satu posisi. Untuk menyeret, tekan Spasi, pindahkan dengan tombol panah, lalu tekan Spasi lagi. Tekan Escape untuk membatalkan.",
+        instructions: "Fokuskan pegangan pengurutan, lalu tekan panah atas atau bawah. Kamu juga bisa memakai tombol di sebelahnya.",
         start: "{name} dipilih, posisi {rank}.", over: "{name}, posisi {rank}.",
         end: "{name} dipindahkan ke posisi {rank}.", cancel: "Pemindahan {name} dibatalkan.",
     },
@@ -98,24 +97,6 @@ export function rankingAccessibility(
     };
 }
 
-// The quiz is a single ordered list. Follow its logical neighbors and place
-// the dragged card's center on the target, even when expanded video cards
-// make the rows very different heights.
-export const rankingKeyboardCoordinates: KeyboardCoordinateGetter = (event, {context}) => {
-    const delta = event.code === "ArrowUp" ? -1 : event.code === "ArrowDown" ? 1 : 0;
-    if (!delta) return;
-    event.preventDefault();
-    const {active, over, collisionRect, droppableRects} = context;
-    if (!active || !collisionRect || !hasSortableData(active)) return;
-    const items = active.data.current.sortable.items;
-    const index = items.indexOf(over?.id ?? active.id);
-    if (index < 0) return;
-    const id = items[index + delta];
-    if (id === undefined) return;
-    const target = droppableRects.get(id);
-    if (!target) return;
-    return {
-        x: target.left + (target.width - collisionRect.width) / 2,
-        y: target.top + (target.height - collisionRect.height) / 2,
-    };
-};
+export function rankingArrowDelta(key: string): -1 | 0 | 1 {
+    return key === "ArrowUp" ? -1 : key === "ArrowDown" ? 1 : 0;
+}

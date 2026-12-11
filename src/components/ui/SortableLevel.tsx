@@ -6,7 +6,7 @@ import { CSS } from "@dnd-kit/utilities";
 import type { LevelData } from "@/types/level";
 import getVideoId from "@/functions/getVideoId";
 import { useLocales } from "@/hooks/useLocales";
-import { rankingText } from "@/lib/ranking-accessibility";
+import { rankingArrowDelta, rankingText } from "@/lib/ranking-accessibility";
 
 type Props = {
     level: LevelData;
@@ -19,7 +19,7 @@ const arrowClass = "grid size-11 shrink-0 place-items-center rounded-lg border b
 
 export default function SortableLevel({level, index, total, onMove}: Props) {
     const {locale, language} = useLocales();
-    const {attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging} = useSortable({id: level.id});
+    const {attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition} = useSortable({id: level.id});
     const [expanded, setExpanded] = useState(false);
     const [announcement, setAnnouncement] = useState("");
     const videoId = getVideoId(level.verification_url);
@@ -33,12 +33,10 @@ export default function SortableLevel({level, index, total, onMove}: Props) {
     }
 
     function onHandleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-        if (!isDragging && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
-            event.preventDefault();
-            move(event.key === "ArrowUp" ? -1 : 1);
-            return;
-        }
-        listeners?.onKeyDown?.(event);
+        const delta = rankingArrowDelta(event.key);
+        if (!delta) return;
+        event.preventDefault();
+        move(delta);
     }
 
     return (

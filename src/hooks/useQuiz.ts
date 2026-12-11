@@ -1,9 +1,8 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import {
-    KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent,
+    PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent,
 } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
-import { rankingKeyboardCoordinates } from "@/lib/ranking-accessibility";
 import type { LevelData } from "@/types/level";
 import getVideoId from "@/functions/getVideoId";
 import { useParams } from "next/navigation";
@@ -43,7 +42,6 @@ export function useQuiz() {
 
     const sensors = useSensors(
         useSensor(PointerSensor),
-        useSensor(KeyboardSensor, { coordinateGetter: rankingKeyboardCoordinates }),
         useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } })
     );
 
