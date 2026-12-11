@@ -4,6 +4,7 @@ import {setRequestLocale} from "next-intl/server";
 import {notFound} from "next/navigation";
 import {isAppLocale, locales} from "@/i18n/locales";
 import VisitTracker from "@/components/VisitTracker";
+import ThemeFavicon from "@/components/ThemeFavicon";
 import { Inter, Orbitron, Russo_One } from "next/font/google";
 import "@/assets/styles/globals.css";
 import "@/assets/styles/themes.css";
@@ -56,6 +57,7 @@ const MainLayout = async ({ children, params }: LayoutProps<"/[locale]">) => {
           className={`${inter.variable} ${orbitron.variable} ${russo.variable} site-body antialiased`}
       >
       <NextIntlClientProvider>
+      <ThemeFavicon />
       <VisitTracker />
       <BgWrapper />
       <Header />
