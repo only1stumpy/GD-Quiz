@@ -6,6 +6,7 @@ export default function PrivacyPolicy({language}: {language: "en" | "ru"}) {
       lastUpdated: "Last updated: December 11, 2026",
       intro1:
         "This Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your information when You use the Service and tells You about Your privacy rights and how the law protects You.",
+      sharing: "When you choose to share a result, GDQuiz stores the challenge reference, score, ranking and selected theme so anyone with the link can view them. No name or account is added. The result link expires with the challenge. Messaging services may keep cached previews after expiry.",
       analytics: "First-party game statistics use a random per-attempt ID and record quiz mode, score and language, plus one visit per tab session with a coarse referral-source category. We do not store IP addresses, browser user agents, full referring URLs or seed values in the game analytics table. IP addresses may be used separately to limit request rates.",
       intro2:
         "We use Your Personal data to provide and improve the Service. By using the Service, You agree to the collection and use of information in accordance with this Privacy Policy.",
@@ -104,6 +105,7 @@ export default function PrivacyPolicy({language}: {language: "en" | "ru"}) {
     },
     ru: {
       title: "Политика конфиденциальности",
+      sharing: "Если ты делишься результатом, GDQuiz сохраняет ссылку на раунд, счет, топ и выбранную тему. Их увидит любой, у кого есть ссылка. Имя и аккаунт не сохраняются. Срок ссылки совпадает со сроком раунда; мессенджеры могут хранить превью дольше.",
       analytics: "Собственная статистика квиза использует случайный идентификатор попытки и фиксирует режим, счет и язык. Также учитывается одно посещение за сессию вкладки и общая категория источника перехода. IP-адреса, строка браузера, полные адреса переходов и значения сидов в таблицу игровой статистики не записываются. IP-адрес может отдельно использоваться для ограничения частоты запросов.",
       lastUpdated: "Последнее обновление: 11 декабря 2026",
       intro1:
@@ -289,6 +291,7 @@ export default function PrivacyPolicy({language}: {language: "en" | "ru"}) {
                   <p className="mb-3 opacity-90">{t.sections.collecting.types.usage.text1}</p>
                   <p className="opacity-90">{t.sections.collecting.types.usage.text2}</p>
                   <p className="text-sm opacity-90">{t.analytics}</p>
+                  <p className="text-sm opacity-90">{t.sharing}</p>
                 </div>
 
                 <div className="bg-[var(--bg-dark)]/30 rounded-xl p-6 border border-[var(--card-border)]/50">

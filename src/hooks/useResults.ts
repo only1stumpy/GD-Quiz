@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -25,10 +25,10 @@ export function useResults() {
     useEffect(() => setOrigin(window.location.origin), []);
     const shareUrl = origin ? new URL(localizePath(seedPath, language), origin).href : "";
 
-    return { mode, seedPath, loading, receipt, result, shareUrl, goToModes: () => router.push("/quiz") };
+    return { mode, seed, seedPath, loading, receipt, result, shareUrl, goToModes: () => router.push("/quiz") };
 }
 
-type ShareOptions = { shareUrl: string; score: string; modeLabel: string; cardTitle: string; mode: string; receipt: QuizReceipt | null; correctPlaces: ReadonlyMap<number, number> | undefined };
+type ShareOptions = { shareUrl: string; score: string; modeLabel: string; cardTitle: string; mode: string; seed: string; receipt: QuizReceipt | null; correctPlaces: ReadonlyMap<number, number> | undefined };
 
 function shareCardColors(): ResultCardColors {
     const css = getComputedStyle(document.body);
@@ -45,16 +45,21 @@ function shareCardColors(): ResultCardColors {
     };
 }
 
-export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, receipt, correctPlaces }: ShareOptions) {
+export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, seed, receipt, correctPlaces }: ShareOptions) {
     const language = useLocale();
     const t = useTranslations("results");
     const theme = useSiteTheme();
     const your = t("cardYour");
     const correct = t("cardCorrect");
     const more = t("cardMore", { count: Math.max(0, (receipt?.levels.length ?? 0) - RESULT_CARD_ROW_LIMIT) });
-    const key = JSON.stringify([shareUrl, score, modeLabel, cardTitle, language, theme]);
-    const [asset, setAsset] = useState<{ key: string; file: File; url: string } | null>(null);
-    const [status, setStatus] = useState<{ key: string; value: "copied" | "error" } | null>(null);
+    const key = JSON.stringify([shareUrl, score, modeLabel, cardTitle, language, theme, receipt?.levels.map(({id}) => id)]);
+    const [asset, setAsset] = useState<{ key: string; url: string } | null>(null);
+    const [status, setStatus] = useState<{ key: string; value: "copied" | "result-copied" | "error" | "publish-error" } | null>(null);
+
+    const [published, setPublished] = useState<{ key: string; url: string } | null>(null);
+    const publication = useRef<{ key: string; promise: Promise<string> } | null>(null);
+    const [busy, setBusy] = useState(false);
+    const resultUrl = published?.key === key ? published.url : null;
 
     useEffect(() => {
         let url: string | null = null;
@@ -64,9 +69,8 @@ export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, re
             labels: { your, correct, more }, levels: receipt.levels, correctPlaces })
             .then(blob => {
                 if (!active) return;
-                const file = new File([blob], "gdquiz-result.png", { type: "image/png" });
-                url = URL.createObjectURL(file);
-                setAsset({ key, file, url });
+                url = URL.createObjectURL(blob);
+                setAsset({ key, url });
             }).catch(() => {
                 // A failed image must not disable sharing the link.
             });
@@ -81,19 +85,53 @@ export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, re
         levelCount: receipt?.levels.length,
     });
 
+    const publish = () => {
+        if (resultUrl) return Promise.resolve(resultUrl);
+        if (publication.current?.key === key) return publication.current.promise;
+        const promise = fetch("/api/share", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mode, seed, theme, order: receipt?.levels.map(({ id }) => id) }),
+        }).then(async response => {
+            if (!response.ok) throw new Error("Unable to publish result");
+            const { id } = await response.json();
+            if (typeof id !== "string" || !/^[a-f0-9]{32}$/.test(id)) throw new Error("Invalid share ID");
+            const url = new URL(localizePath(`/share/${id}`, language as AppLocale), window.location.origin).href;
+            setPublished({ key, url });
+            return url;
+        }).finally(() => {
+            if (publication.current?.key === key) publication.current = null;
+        });
+        publication.current = { key, promise };
+        return promise;
+    };
+
     const share = async () => {
-        if (!shareUrl) return;
-        if (typeof navigator.share !== "function") return copy();
+        if (!shareUrl || !receipt || busy) return;
+        setBusy(true);
         setStatus(null);
         try {
-            const file = currentAsset?.file;
-            const data = file && navigator.canShare?.({ files: [file] })
-                ? { files: [file], title: cardTitle, text: shareUrl }
-                : { title: cardTitle, url: shareUrl };
-            await navigator.share(data);
+            const url = await publish();
             logShare();
-        } catch (error) {
-            if (!(error instanceof DOMException && error.name === "AbortError")) await copy();
+            if (typeof navigator.share === "function") {
+                try {
+                    await navigator.share({ title: cardTitle, url });
+                    return;
+                } catch (error) {
+                    if (error instanceof DOMException && error.name === "AbortError") return;
+                }
+            }
+            try {
+                await navigator.clipboard.writeText(url);
+                setStatus({ key, value: "result-copied" });
+            } catch {
+                // The link is visible even if a browser blocks copying after the request.
+                setStatus({ key, value: "error" });
+            }
+        } catch {
+            setStatus({ key, value: "publish-error" });
+        } finally {
+            setBusy(false);
         }
     };
 
@@ -109,5 +147,5 @@ export function useResultShare({ shareUrl, score, modeLabel, cardTitle, mode, re
         }
     };
 
-    return { share, copy, logShare, imageUrl: currentAsset?.url, status: status?.key === key ? status.value : null };
+    return { share, copy, logShare, busy, resultUrl, imageUrl: currentAsset?.url, status: status?.key === key ? status.value : null };
 }

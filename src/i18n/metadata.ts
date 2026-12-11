@@ -5,6 +5,21 @@ import {localizePath} from "./routing";
 
 export const siteOrigin = "https://www.gdquiz.com";
 
+// Keep preview bots on the same deployment. Never derive metadata URLs from an arbitrary Host header.
+const socialOrigin = process.env.VERCEL_ENV === "preview" && (process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL)
+  ? `https://${process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL}` : siteOrigin;
+
+export function socialMetadata(locale: AppLocale, title: string, description: string, kind: string, id = "overview", path?: string): Metadata {
+  const image = new URL(`/og/${locale}/${kind}/${encodeURIComponent(id)}/v1.png`, socialOrigin).href;
+  const url = path && new URL(localizePath(path, locale), socialOrigin).href;
+  return {
+    title, description,
+    openGraph: {title, description, siteName: "GDQuiz", type: "website", ...(url && {url}),
+      images: [{url: image, width: 1200, height: 630, type: "image/png", alt: title}]},
+    twitter: {card: "summary_large_image", title, description, images: [{url: image, alt: title}]},
+  };
+}
+
 export function localizedAlternates(path: string, supported: readonly AppLocale[] = locales) {
   return Object.fromEntries([
     ...supported.map((locale) => [locale, new URL(localizePath(path, locale), siteOrigin).toString()]),
@@ -20,9 +35,7 @@ export async function pageMetadata(locale: AppLocale, namespace: string, path?: 
   const title = t("title");
   const description = t("description");
   return {
-    title, description,
-    openGraph: {title, description, siteName: "GDQuiz", type: "website", ...(canonical && {url: canonical})},
-    twitter: {card: "summary", title, description},
+    ...socialMetadata(locale, title, description, namespace, "overview", path),
     ...(canonical && {alternates: {canonical, ...(indexed && {languages: localizedAlternates(path, supported)})}}),
     ...(indexed ? {} : {robots: {index: false, follow: true}}),
   };
