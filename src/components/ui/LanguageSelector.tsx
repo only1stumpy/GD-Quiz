@@ -75,6 +75,12 @@ export default function LanguageSelector() {
     const href = target(next) + window.location.hash;
     if (pathname === "/") saveLocaleHandoff("home", href, true);
     window.dispatchEvent(new CustomEvent(beforeLocaleSwitch, {detail: href}));
+    if (pathname === "/higher-lower") {
+      // The static game route can stall in an RSC rewrite when crossing the default locale.
+      // A document navigation restores the same round from the handoff without restarting it.
+      window.location.replace(href);
+      return;
+    }
     startTransition(() => router.replace(href, {scroll: false}));
   }
 
