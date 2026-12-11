@@ -368,7 +368,55 @@ body.site-body { display:flow-root; }
 .glass-demo-list [data-rank-tint="violet"] .demo-icon { --tint:#ecdaff; }
 .glass-demo-list [data-rank-tint="gold"] .demo-icon { --tint:#ffedc5; }
 .glass-demo-list [data-rank-tint="aqua"] .demo-icon { --tint:#c8f6ff; }
-.glass-demo-list[data-ranked="true"] .demo-grip { color:#b7faff; }
+.glass-demo-list { --rank-confirm:var(--palette-accent,#b7faff); }
+.glass-demo-list .demo-grip {
+  display:grid; place-items:center; position:relative; isolation:isolate;
+  inline-size:1.875rem; block-size:1.875rem;
+}
+.demo-check { display:none; }
+.glass-demo-list[data-ranked="true"] .demo-grip { color:var(--rank-confirm); }
+.glass-demo-list[data-ranked="true"] .demo-check {
+  display:grid; place-items:center; position:relative;
+  inline-size:100%; block-size:100%; border-radius:50%;
+  border:1px solid currentColor;
+  background:color-mix(in srgb,var(--rank-confirm) 18%,#121b25);
+  box-shadow:0 0 .5rem color-mix(in srgb,var(--rank-confirm) 33%,transparent);
+}
+.demo-check svg { inline-size:1.15rem; block-size:1.15rem; }
+.demo-check::after {
+  content:""; position:absolute; inset:0; border:1px solid currentColor;
+  border-radius:inherit; opacity:0; pointer-events:none;
+}
+.glass-demo-list li { --check-delay:0ms; }
+.glass-demo-list li:nth-child(2) { --check-delay:115ms; }
+.glass-demo-list li:nth-child(3) { --check-delay:230ms; }
+
+@keyframes gd-check-pop {
+  0% { transform:scale(.62); opacity:0; }
+  55% { transform:scale(1.13); opacity:1; }
+  100% { transform:scale(1); opacity:1; }
+}
+@keyframes gd-check-draw {
+  from { stroke-dashoffset:1; }
+  to { stroke-dashoffset:0; }
+}
+@keyframes gd-check-ring {
+  0% { transform:scale(.96); opacity:0; }
+  25% { opacity:.8; }
+  100% { transform:scale(1.52); opacity:0; }
+}
+@keyframes gd-check-row {
+  27% { border-color:var(--rank-confirm); box-shadow:inset 0 0 1.35rem color-mix(in srgb,var(--rank-confirm) 25%,transparent); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .glass-demo-list[data-ranked="true"] .demo-check { animation:gd-check-pop 380ms cubic-bezier(.25,.75,.3,1) var(--check-delay) both; }
+  .glass-demo-list[data-ranked="true"] .demo-check path {
+    stroke-dasharray:1;
+    animation:gd-check-draw 260ms ease-out calc(var(--check-delay) + 55ms) both;
+  }
+  .glass-demo-list[data-ranked="true"] .demo-check::after { animation:gd-check-ring 560ms ease-out var(--check-delay) both; }
+  .glass-demo-list[data-ranked="true"] li { animation:gd-check-row 560ms ease-out var(--check-delay); }
+}
 .hero-deck-controls { display:flex; margin-block-start:.49rem; justify-content:flex-end; }
 .hero-replay {
   display:grid; place-items:center; min-width:2.75rem; min-height:2.75rem; padding:.3rem;
