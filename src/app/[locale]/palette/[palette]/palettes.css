@@ -40,6 +40,67 @@ body:has([data-home-palette="amber"]) {
   --palette-ink:#271707;
 }
 
+body:has([data-home-palette="cobalt"]) {
+  --dark-bg:#090f24;
+  --chrome-text:#f5f7ff;
+  --chrome-muted:#c6d0ed;
+  --card-bg:#151e3c;
+  --card-border:#3d4a7b;
+  --palette-wash:#233b88;
+  --palette-haze:#141d48;
+  --palette-metal:#e0e7ff;
+  --palette-edge:#9ab1ff85;
+  --palette-light:#b6c7ff80;
+  --palette-glass-a:#44599cbe;
+  --palette-glass-b:#182344e5;
+  --palette-glass-c:#2b4389ca;
+  --palette-tray:#101733a8;
+  --palette-accent:#d5e0ff;
+  --palette-accent-light:#f4f7ff;
+  --palette-accent-deep:#aabbff;
+  --palette-ink:#152143;
+}
+body:has([data-home-palette="mint"]) {
+  --dark-bg:#091b1d;
+  --chrome-text:#effbf8;
+  --chrome-muted:#bed5d1;
+  --card-bg:#13292b;
+  --card-border:#325453;
+  --palette-wash:#1a5357;
+  --palette-haze:#102a30;
+  --palette-metal:#d3f7ee;
+  --palette-edge:#9bdacb71;
+  --palette-light:#b5f6e978;
+  --palette-glass-a:#3a625fc2;
+  --palette-glass-b:#152c30eb;
+  --palette-glass-c:#225556cf;
+  --palette-tray:#0c2023b2;
+  --palette-accent:#7feacb;
+  --palette-accent-light:#bff7e6;
+  --palette-accent-deep:#54c3a7;
+  --palette-ink:#092620;
+}
+body:has([data-home-palette="wine"]) {
+  --dark-bg:#1a0b13;
+  --chrome-text:#fff4f5;
+  --chrome-muted:#e2c2cb;
+  --card-bg:#311623;
+  --card-border:#623344;
+  --palette-wash:#5b263e;
+  --palette-haze:#381725;
+  --palette-metal:#f7d5df;
+  --palette-edge:#f0a8c173;
+  --palette-light:#ffd0df74;
+  --palette-glass-a:#743c52c2;
+  --palette-glass-b:#321726e6;
+  --palette-glass-c:#603047c7;
+  --palette-tray:#200c19b9;
+  --palette-accent:#ffc4d0;
+  --palette-accent-light:#ffebec;
+  --palette-accent-deep:#e89aaf;
+  --palette-ink:#371320;
+}
+
 body:has([data-home-palette]) {
   .site-backdrop {
     background:radial-gradient(ellipse 52% 42rem at 78% 14rem,var(--palette-wash),transparent 80%),
@@ -120,3 +181,11 @@ body:has([data-home-palette]) {
     outline-offset:3px;
   }
 }
+
+/* Static geometry, so the gradient stage stays behind the actual demo. */
+body:has([data-home-palette="cobalt"]) .site-backdrop::after {
+  background:repeating-linear-gradient(137deg,transparent 0 3.15rem,#cad8ff2b 3.15rem calc(3.15rem + 1px));
+  mask-image:radial-gradient(ellipse at 79% 25%,#000,transparent 67%);
+  opacity:.56;
+}
+body:has([data-home-palette="wine"]) .site-backdrop::after { opacity:.24; }
