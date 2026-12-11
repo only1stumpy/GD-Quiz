@@ -3,6 +3,7 @@
 
 import {useLocales} from "@/hooks/useLocales";
 import {ExternalLink} from "@/components/ui/ExternalLink";
+import {Link} from "@/i18n/navigation";
 
 export default function Footer() {
   const { locale } = useLocales()
@@ -19,9 +20,9 @@ export default function Footer() {
                     Telegram
                 </ExternalLink>
             </p>
-            <ExternalLink href="/privacy">
-                Privacy Policy
-            </ExternalLink>
+            <Link href="/privacy" className="underline underline-offset-4 hover:text-white">
+                {locale("main.privacy")}
+            </Link>
         </footer>
     );
 }
