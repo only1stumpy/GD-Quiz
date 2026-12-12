@@ -106,7 +106,7 @@ export async function syncDemonlist() {
       )
     `;
     return { total: rows.length, upserted, removed, skipped: false };
-  }, { timeout: 18_000 });
+  }, { timeout: 15_000 });
 }
 
 let bootstrap: Promise<unknown> | undefined;
