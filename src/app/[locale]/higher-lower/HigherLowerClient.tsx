@@ -10,7 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { isAppLocale } from "@/i18n/locales";
 import { localizePath } from "@/i18n/routing";
 import { buttonClass } from "@/components/ui/Button";
-import { createAttemptId, trackQuizEvent } from "@/lib/quiz-events";
+import { createAttemptId, trackQuizEvent, trackGameLink, gameSharePath } from "@/lib/quiz-events";
 import { beforeLocaleSwitch, saveLocaleHandoff, takeLocaleHandoff } from "@/lib/locale-switch";
 import type { HigherLowerAnswer, HigherLowerRound, PublicDemon, Side } from "@/lib/higher-lower-types";
 
@@ -110,6 +110,7 @@ export default function HigherLowerClient({list}:{list:ListId}) {
             setShare(undefined);
             setPicked(undefined);
             trackQuizEvent("game_started", game, attempt,{source:list});
+            if(!replay)trackGameLink(game,list,attempt);
             if (replay) {
                 trackQuizEvent("game_replayed", game, attempt,{source:list});
                 requestAnimationFrame(() => heading.current?.focus());
@@ -161,6 +162,7 @@ export default function HigherLowerClient({list}:{list:ListId}) {
             const answer = await playRequest<HigherLowerAnswer>({action: "guess", side, token: play.round.token}, request.signal);
             if (request.signal.aborted) return;
             setPlay({...play, streak: answer.streak, answer, selection: side});
+            trackQuizEvent("game_round",game,play.attempt,{source:list,levelCount:play.streak+1,score:Number(answer.correct)});
             if (play.streak === 0) trackQuizEvent("game_first_answer", game, play.attempt,{source:list});
             if (answer.streak > best) {
                 setBest(answer.streak);
@@ -197,7 +199,7 @@ export default function HigherLowerClient({list}:{list:ListId}) {
     async function shareResult() {
         if (!play?.answer || play.answer.next) return;
         const path = isAppLocale(locale) ? localizePath("/higher-lower", locale) : "/higher-lower";
-        const url = new URL(path+(list==="global"?"":"?list="+list), window.location.origin).href;
+        const url = new URL(gameSharePath(path,list),window.location.origin).href;
         const text = t("shareText", {count: play.streak});
         if (navigator.share) {
             try {

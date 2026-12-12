@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import {roundEventName} from "@/lib/round-event";
 import { gameIds } from "@/lib/game-catalog";
 import prisma from "@/lib/db";
 import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
@@ -8,6 +9,7 @@ import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
 const MAX_BYTES = 1024;
 const eventSchema = z.strictObject({
     name: z.enum(["quiz_started", "quiz_finished", "share_clicked", "seed_opened", "visit",
+        "game_round", "game_link_opened",
         "game_selected", "game_started", "game_first_answer", "game_finished", "game_replayed", "game_shared"]),
     attemptId: z.uuid(),
     mode: z.enum(["easy", "normal", "hard", "custom", "friend", "site", ...gameIds]),
@@ -22,7 +24,10 @@ const eventSchema = z.strictObject({
         !["global","challenge","ill"].includes(event.source))) return false;
     const isGameMode = gameIds.some((id) => id === event.mode);
     if (event.name.startsWith("game_")) {
-        if (!isGameMode || event.levelCount !== undefined) return false;
+        if (!isGameMode) return false;
+        if (event.name==="game_round") return event.mode!=="classic" && event.source!==undefined &&
+            event.levelCount!==undefined && event.levelCount<=50 && event.score!==undefined && event.score<=1;
+        if (event.levelCount !== undefined) return false;
         if (event.name === "game_selected") return event.score === undefined;
         if (event.mode === "classic") return false;
         return event.name === "game_finished" ? event.score !== undefined && event.score <= 50 : event.score === undefined;
@@ -77,7 +82,7 @@ export async function POST(req: NextRequest) {
 
     try {
         await prisma.event.createMany({
-            data: [{ id: randomUUID(), ...parsed.data }],
+            data: [{ id: randomUUID(), ...parsed.data, name:roundEventName(parsed.data) }],
             skipDuplicates: true,
         });
         return reply(204);

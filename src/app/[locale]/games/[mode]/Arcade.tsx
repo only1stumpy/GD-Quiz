@@ -5,7 +5,7 @@ import {Link} from "@/i18n/navigation";
 import {available,columns,lists,type Board,type Mode,type ListId} from "@/lib/lists";
 import SaveScore from "@/components/ui/SaveScore";
 import {ListPicker} from "@/components/ui/ListPicker";
-import {createAttemptId,trackQuizEvent} from "@/lib/quiz-events";
+import {createAttemptId,trackQuizEvent,trackGameLink,gameSharePath} from "@/lib/quiz-events";
 import "./arcade.css";
 
 type Props={mode:Mode;list:ListId};
@@ -58,7 +58,10 @@ function Game({mode,list}:Props){
                 trackQuizEvent("game_started",mode,attempt.current,{source:list});
                 if(replay)trackQuizEvent("game_replayed",mode,attempt.current,{source:list});
             }else attempt.current=storage.get(key+":id")||attempt.current;
-            if(answer!==undefined){
+            if(answer===undefined&&!replay)trackGameLink(mode,list,attempt.current);
+            if(answer!==undefined&&answer!=="broken"){
+                trackQuizEvent("game_round",mode,attempt.current,{source:list,
+                    levelCount:next.guesses?.length??(board?.score??0)+1,score:Number(next.result?.correct===true)});
                 if(!board?.score&&!board?.guesses?.length)trackQuizEvent("game_first_answer",mode,attempt.current,{source:list});
                 if(next.done)trackQuizEvent("game_finished",mode,attempt.current,{score:next.score,source:list});
             }
@@ -68,7 +71,7 @@ function Game({mode,list}:Props){
             setInput("");setHits(undefined);setBoard(next);setCopied(false);
             if(answer!==undefined||replay)requestAnimationFrame(()=> (next.done||next.choices?heading.current:field.current)?.focus());
         }catch(status){
-            if(!controller.signal.aborted)setError(status===410?"expired":status===429?"limited":"network");
+            if(!controller.signal.aborted)setError(answer==="broken"?"broken":status===410?"expired":status===429?"limited":"network");
         }finally{
             if(active.current===controller){active.current=null;setBusy(false)}
         }
@@ -105,14 +108,14 @@ function Game({mode,list}:Props){
         const grid=b.guesses?.map(g=>g.cells.map(c=>c.mark==="✓"?"🟩":c.mark==="—"?"⬜":"🟨").join("")).join("\n");
         const score=b.guesses?(b.result?.correct?b.guesses.length:"×")+"/8":String(b.score);
         const date=mode==="daily"?new Date(b.expires-1).toISOString().slice(0,10):"";
-        const text=["GDQuiz · "+title+" · "+lists[list],date,score,grid,location.origin+location.pathname+location.search].filter(Boolean).join("\n");
+        const text=["GDQuiz · "+title+" · "+lists[list],date,score,grid,location.origin+gameSharePath(location.pathname,list)].filter(Boolean).join("\n");
         try{
             await navigator.clipboard.writeText(text);setCopied(true);
             trackQuizEvent("game_shared",mode,attempt.current,{source:list});
         }catch{setError("network")}
     }
     return <section className="arcade-panel" aria-busy={busy}>
-        {error&&<div role="alert">{t(error)} <button disabled={busy} onClick={()=>void send(undefined,error==="expired"&&mode!=="daily")}>{t("retry")}</button></div>}
+        {error&&<div role="alert">{error==="broken"?a("broken"):t(error)} <button disabled={busy} onClick={()=>void send(undefined,error==="broken"||(error==="expired"&&mode!=="daily"))}>{t("retry")}</button></div>}
         {!board&&!error&&<p role="status">{t("loading")}</p>}
         {board&&<>
             <div className="arcade-stats">
@@ -125,6 +128,11 @@ function Game({mode,list}:Props){
                     {board.result.delta!==undefined&&" · Δ "+board.result.delta}
                 </p>}
             </div>
+            {board.image&&error!=="broken"&&<figure>
+                <img key={board.token} width={768} height={432} className="w-full rounded-xl" src={board.image}
+                    alt={title} onError={()=>void send("broken")}/>
+                {board.source&&<figcaption><a href={board.source} target="_blank" rel="noopener noreferrer">{a("source")} ↗</a></figcaption>}
+            </figure>}
             <h2 ref={heading} tabIndex={-1}>{board.done?(board.result?.correct?"✓":"×")+" "+title:board.question}</h2>
             {!board.done&&board.choices&&<div className="arcade-choices">
                 {board.choices.map(value=><button key={value} disabled={busy} onClick={()=>void send(value)}>{value}</button>)}
@@ -135,7 +143,8 @@ function Game({mode,list}:Props){
                 <button disabled={busy}>{a("guess")}</button>
             </form>}
             {!board.done&&board.guesses&&<>
-                <p className="arcade-hint">{a("hint")}</p>
+                {board.image?<button type="button" disabled={busy} onClick={()=>void send("skip")}>{a("skip")}</button>:
+                    <p className="arcade-hint">{a("hint")}</p>}
                 <input ref={field} type="search" maxLength={80} autoComplete="off" placeholder={a("search")} aria-label={a("search")}
                     role="combobox" aria-expanded={!!hits?.length} aria-controls="matches" aria-autocomplete="list"
                     aria-activedescendant={hits?.[index]?"hit-"+index:undefined}
@@ -162,10 +171,10 @@ function Game({mode,list}:Props){
                 date={mode==="daily"?new Date(board.expires-1).toISOString().slice(0,10):undefined}
                 score={board.guesses?(board.result?.correct?board.guesses.length:"×")+"/8":String(board.score)}/>}
             <div aria-live="polite">{board.guesses?.slice().reverse().map((guess,i)=><div key={i} className="arcade-row">
-                <strong>{guess.name}</strong>
-                <dl>{guess.cells.map(({mark,value},j)=><div key={j} className={mark==="✓"?"hit":""}>
+                <strong>{board.image&&guess.cells[0].mark+" "}{guess.name||a("skip")}</strong>
+                {!board.image&&<dl>{guess.cells.map(({mark,value},j)=><div key={j} className={mark==="✓"?"hit":""}>
                     <dt>{a(columns[j])}</dt><dd>{mark} {value??a("missing")}</dd>
-                </div>)}</dl>
+                </div>)}</dl>}
             </div>)}</div>
         </>}
     </section>;
