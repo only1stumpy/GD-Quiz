@@ -17,11 +17,14 @@ function makeList(list:ListId){
     }
     return {rows,version:createHash("sha256").update(JSON.stringify(rows.map(x=>x.gdId).sort((a,b)=>a-b))).digest("hex")};
 }
+// After 99 clears the final spin still needs six distinct candidates.
+const sectorCount=6;
+const minimumPool=99+sectorCount;
 const decks={global:makeList("global"),challenge:makeList("challenge"),ill:makeList("ill")};
 type State={nonce:string;expires:number;phase:Wheel["phase"];scores:number[]};
 export function rouletteRound(list:ListId,key:string,now:number,token?:string,answer?:string):Board|null{
     const {rows,version}=decks[list];
-    if(!key||rows.length<100||(!token&&answer!==undefined))return null;
+    if(!key||rows.length<minimumPool||(!token&&answer!==undefined))return null;
     const mac=(s:string)=>createHmac("sha256",key).update("gdq-spin/v1/"+list+"/"+version+"/"+s).digest();
     let state:State;
     if(token){
@@ -44,7 +47,7 @@ export function rouletteRound(list:ListId,key:string,now:number,token?:string,an
     // A random subset is fixed for this run. Its secret draw order is stable
     // across retries and rank changes, and no future GD ID goes to the browser.
     const random=(part:string,n:number)=>mac("draw/"+state.nonce+"/"+part).readUInt32BE()%n;
-    const poolSize=list==="global"?rows.length:100+random("size",rows.length-99);
+    const poolSize=list==="global"?rows.length:Math.max(minimumPool,100+random("size",rows.length-99));
     const pool=rows.slice().sort((a,b)=>a.gdId-b.gdId);
     // Shuffle just enough to select the subset; consume eight words per digest.
     for(let i=pool.length-1;i>=poolSize;){
@@ -63,7 +66,7 @@ export function rouletteRound(list:ListId,key:string,now:number,token?:string,an
     // selected level leaves the pool when the player clears the target.
     const sectors:Wheel["sectors"]=[];
     if(state.phase!=="done"){
-        const count=Math.min(6,poolSize-score);
+        const count=sectorCount;
         for(let i=0;i<count;i++){
             const offset=score+i;
             const j=i===0?offset:offset+random("sector/"+score+"/"+i,poolSize-offset);

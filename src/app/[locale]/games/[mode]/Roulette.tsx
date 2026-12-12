@@ -9,13 +9,12 @@ export default function Roulette({wheel,busy,send,animate}:Props){
     const {phase,current,sectors,history,poolSize}=wheel;
     const selected=sectors.findIndex(x=>x.rank===current?.rank);
     const step=360/(sectors.length||1);
-    const dialStyle={
-        "--turn":(1080-Math.max(0,selected)*step)+"deg",
-        background: "conic-gradient(from "+(-step/2)+"deg, "+sectors.map((_,i)=>{
-            const color=["#49377d","#33285a","#534187"][i%3];
-            return color+" "+i*step+"deg "+((i+1)*step-.6)+"deg, #a693dc "+((i+1)*step-.6)+"deg "+(i+1)*step+"deg";
-        }).join(", ")+")"
-    } as CSSProperties;
+    const dialStyle={"--turn":(1080-Math.max(0,selected)*step)+"deg"} as CSSProperties;
+    // One shared boundary per pair of sectors. Draw each spoke only once.
+    const rim=sectors.map((_,i)=>{
+        const angle=(i-.5)*step*Math.PI/180;
+        return [200*Math.sin(angle),-200*Math.cos(angle)].join(" ");
+    });
     const target=history.length+1;
     const [value,setValue]=useState("");
     const [copy,setCopy]=useState<"idle"|"copied"|"manual">("idle");
@@ -29,6 +28,12 @@ export default function Roulette({wheel,busy,send,animate}:Props){
         {phase!=="done"&&<div className="spin-panel" data-spin={animate}>
             <div className="spin-dial" data-spin={animate}>
                 <div className="spin-disc" style={dialStyle}>
+                    <svg className="spin-face" viewBox="-200 -200 400 400" aria-hidden="true">
+                        {rim.map((point,i)=><path key={i}
+                            d={`M0 0 L${point} A200 200 0 0 1 ${rim[(i+1)%rim.length]} Z`}/>)}
+                        <path className="spin-spokes" vectorEffect="non-scaling-stroke"
+                            d={rim.map(point=>"M0 0 L"+point).join(" ")}/>
+                    </svg>
                     {sectors.map(({rank,name},i)=><div key={rank} className="spin-slot"
                         style={{transform:"rotate("+i*step+"deg) translateY(-33%) rotate("+(-i*step)+"deg)"}}>
                         <div className="spin-label" data-selected={selected===i} title={"#"+rank+" "+name}>

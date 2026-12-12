@@ -33,7 +33,7 @@ for(const [list,rows] of Object.entries({global,challenge,ill})){
     }
     console.log(list,seen.size,"unique GD IDs");
     console.log("published",rows.length,"missing IDs",rows.filter(x=>!(x.ingame_id??x.level_id??x.levelId)).length);
-    assert(map.size>=current[list].length*.95 && seen.size>=100);
+    assert(map.size>=current[list].length*.95 && seen.size>=105);
     ids[list]=out;
 }
 const file="src/lib/roulette-ids.json";

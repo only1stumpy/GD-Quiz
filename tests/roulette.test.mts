@@ -7,7 +7,7 @@ import {readFileSync,readdirSync} from "node:fs";
 for(const list of ["challenge","ill","global"] as const)test("100 manual spins on "+list,()=>{
     const run=(token?:string,action?:string)=>play("roulette",list,"key",1,token,action);
     let b=run()!;
-    expect(b.wheel!.poolSize).toBeGreaterThanOrEqual(100);
+    expect(b.wheel!.poolSize).toBeGreaterThanOrEqual(105);
     if(list==="global")expect(b.wheel!.poolSize).toBe(Object.keys(globalIds.global).length);
     expect(run(b.token,"stop")).toBeNull();
     expect(run(b.token+"x")).toBeNull();
