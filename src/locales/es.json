@@ -37,7 +37,7 @@
     "rankings": "Clasificaciones",
     "entries": "Posiciones registradas",
     "compare": "Compara dificultades",
-    "compareDesc": "Ordena demonios, elige el más difícil en un duelo o adivina su puesto en la ruleta. Cada acierto reduce el margen de error.",
+    "compareDesc": "Ordena demonios, gana un duelo o adivina el puesto. Avanza del 1% al 100% en la ruleta.",
     "guess": "Sigue las pistas",
     "guessDesc": "Todos los jugadores de una lista tienen el mismo reto diario y ocho intentos. Sigue con GD-le o adivina quién verificó el nivel.",
     "history": "Recuerda el pasado",
@@ -133,7 +133,7 @@
     "frames": {"title":"Adivina la captura · Geometry Dash Quiz","description":"Encuentra el nivel en 8 intentos. Cada fallo o salto aclara la imagen."},
     "daily": {
       "title": "Reto diario · Geometry Dash Quiz",
-      "description": "Adivina el nivel en 8 intentos. Cambia a las 00:00 UTC."
+      "description": "Adivina el nivel en 8 intentos."
     },
     "gdle": {
       "title": "GD-le · Geometry Dash Quiz",
@@ -141,6 +141,10 @@
     },
     "roulette": {
       "title": "Ruleta · Geometry Dash Quiz",
+      "description": "Gira la ruleta y juega niveles aleatorios de Geometry Dash del 1% al 100%."
+    },
+    "rank": {
+      "title": "Adivina el puesto · Geometry Dash Quiz",
       "description": "Adivina el puesto. El margen baja con cada acierto."
     },
     "verifier": {
@@ -184,7 +188,24 @@
       "description": "¿Qué demonio es más difícil? Compara niveles de Geometry Dash de la Global Demonlist y bate tu récord."
     }
   },
-    "arcade": {
+  "spin": {
+    "target": "Meta",
+    "cleared": "Superado",
+    "pool": "Niveles en la ruleta",
+    "rules": "Copia el ID y busca el nivel en Geometry Dash. Vuelve y apunta tu progreso. Aunque superes la meta, solo sube un 1%.",
+    "start": "Girar",
+    "again": "Volver a girar",
+    "copy": "Copiar ID",
+    "progress": "Mi progreso, %",
+    "submit": "Confirmar",
+    "invalid": "Introduce un número entero entre {min} y 100%.",
+    "end": "Terminar partida",
+    "resume": "Continuar",
+    "stopped": "Partida terminada",
+    "won": "¡100 niveles superados!",
+    "history": "Historial"
+  },
+  "arcade": {
     "skip": "Saltar",
     "source": "Vídeo de verificación",
     "broken": "No hay imágenes disponibles. Prueba otra ronda.",
@@ -216,7 +237,7 @@
     "frames": {"title":"Adivina la captura","summary":"Encuentra el nivel en 8 intentos. Cada fallo o salto aclara la imagen.","action":"Jugar"},
     "daily": {
       "title": "Reto diario",
-      "summary": "Adivina el nivel en 8 intentos. Cambia a las 00:00 UTC.",
+      "summary": "Adivina el nivel en 8 intentos.",
       "action": "Jugar"
     },
     "gdle": {
@@ -226,6 +247,11 @@
     },
     "roulette": {
       "title": "Ruleta",
+      "summary": "Gira la ruleta y juega niveles aleatorios de Geometry Dash del 1% al 100%.",
+      "action": "Jugar"
+    },
+    "rank": {
+      "title": "Adivina el puesto",
       "summary": "Adivina el puesto. El margen baja con cada acierto.",
       "action": "Jugar"
     },

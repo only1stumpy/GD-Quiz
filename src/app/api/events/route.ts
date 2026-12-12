@@ -26,11 +26,11 @@ const eventSchema = z.strictObject({
     if (event.name.startsWith("game_")) {
         if (!isGameMode) return false;
         if (event.name==="game_round") return event.mode!=="classic" && event.source!==undefined &&
-            event.levelCount!==undefined && event.levelCount<=50 && event.score!==undefined && event.score<=1;
+            event.levelCount!==undefined && event.levelCount<=(event.mode==="roulette"?100:50) && event.score!==undefined && event.score<=1;
         if (event.levelCount !== undefined) return false;
         if (event.name === "game_selected") return event.score === undefined;
         if (event.mode === "classic") return false;
-        return event.name === "game_finished" ? event.score !== undefined && event.score <= 50 : event.score === undefined;
+        return event.name === "game_finished" ? event.score !== undefined && event.score <= (event.mode==="roulette"?100:50) : event.score === undefined;
     }
     if (isGameMode) return false;
     return event.name === "quiz_finished"

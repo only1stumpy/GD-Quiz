@@ -17,6 +17,7 @@ function SymbolArt({icon}:{icon:Icon}){
             <path d="m44 40 4 8 10 2-7 7 1 9-8-4-8 4 1-9-7-7 10-2Z" fill="currentColor"/>
         </>;
         case "gdle":return <>{Array.from({length:9},(_,i)=><rect key={i} x={12+22*(i%3)} y={12+22*Math.floor(i/3)} width="17" height="17" rx="4" fill="currentColor" fillOpacity={[1,5,6].includes(i)?1:.13}/>)}<path d="m37 43 4 4 7-8"/></>;
+        case "rank":return <><path d="M34 13 24 75m40-62L54 75M14 32h62M10 56h62" strokeWidth="7"/></>;
         case "roulette":return <>
             <circle cx="44" cy="44" r="32" strokeDasharray="7 5"/>
             <circle cx="44" cy="44" r="23" fill="currentColor" fillOpacity=".19"/>

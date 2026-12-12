@@ -1,4 +1,5 @@
 import {createHash,createHmac,randomUUID,timingSafeEqual} from "node:crypto";
+import {rouletteRound} from "./roulette";
 import {frameRound} from "./frames";
 import global from "./global-snapshot.json";
 import others,{rankNames} from "./rankings";
@@ -84,6 +85,7 @@ export function searchRound(list:ListId,query:string,mode:Mode,key:string,now:nu
 }
 export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,answer?:string,historyByDay=previous):Board|null{
     if(!key || !available(mode,list)) return null;
+    if(mode==="roulette")return rouletteRound(list,key,now,token,answer);
     if(mode==="frames")return frameRound(key,now,token,answer);
     const daily=mode==="daily", guessing=daily||mode==="gdle";
     let edition=catalogAt(now,historyByDay);
@@ -129,7 +131,7 @@ export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,a
             return {question:date+" · #"+(rank+1),solution:names[rank],choices:shuffle(names,salt)};
         }
         const solution=String(row[field]);
-        if(mode==="roulette") return {question:label(row),solution,choices:undefined};
+        if(mode==="rank") return {question:label(row),solution,choices:undefined};
         const alternatives=[...new Set(pool.map(x=>String(x[field])))].filter(x=>x!==solution);
         return {question:label(row),solution,choices:shuffle([solution,...shuffle(alternatives,salt,partial?3:undefined).slice(0,3)],salt+"a")};
     }
@@ -152,5 +154,5 @@ export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,a
     const score=history.length-Number(result?.correct===false);
     const {question,choices}=round(done?history.length-1:history.length);
     return {...base,token:encode(state,key,edition.version),question,choices,score,done,result:result??undefined,
-        ...(mode==="roulette"?{max,tolerance:tolerance(max,score)}:{})};
+        ...(mode==="rank"?{max,tolerance:tolerance(max,score)}:{})};
 }

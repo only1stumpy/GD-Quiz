@@ -14,6 +14,7 @@
 .game-card[data-game="higher-lower"]{--tone:#ff9585}
 .game-card[data-game="daily"]{--tone:#ffce6d}
 .game-card[data-game="gdle"]{--tone:#65e8bc}
+.game-card[data-game="rank"]{--tone:#8fded4}
 .game-card[data-game="roulette"]{--tone:#c3a2ff}
 .game-card[data-game="verifier"]{--tone:#73ccff}
 .game-card[data-game="retro"]{--tone:#ff99c6}

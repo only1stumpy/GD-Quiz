@@ -37,7 +37,7 @@
     "rankings": "Rankings",
     "entries": "Ranked entries",
     "compare": "Compare difficulty",
-    "compareDesc": "Rank demons, pick the harder level in a duel or guess its exact position in Roulette. Each hit narrows the margin for error.",
+    "compareDesc": "Rank demons, win a duel or guess a position. Play Roulette to climb from 1% to 100%.",
     "guess": "Follow the clues",
     "guessDesc": "Everyone on the same list gets one daily puzzle and eight guesses. Keep playing in GD-le or name the player who verified a level.",
     "history": "Revisit the rankings",
@@ -133,7 +133,7 @@
     "frames": {"title":"Guess the screenshot · Geometry Dash Quiz","description":"Find the level in 8 tries. Each miss or skip sharpens the image."},
     "daily": {
       "title": "Daily · Geometry Dash Quiz",
-      "description": "Guess the level in 8 tries. A new puzzle at midnight UTC."
+      "description": "Guess the level in 8 tries."
     },
     "gdle": {
       "title": "GD-le · Geometry Dash Quiz",
@@ -141,6 +141,10 @@
     },
     "roulette": {
       "title": "Roulette · Geometry Dash Quiz",
+      "description": "Spin for a random Geometry Dash level. Start at 1% and work up to 100%."
+    },
+    "rank": {
+      "title": "Guess the rank · Geometry Dash Quiz",
       "description": "Guess the rank. Your margin shrinks with each hit."
     },
     "verifier": {
@@ -184,7 +188,24 @@
       "description": "Which demon is harder? Compare two Geometry Dash levels from the Global Demonlist and try to beat your best streak."
     }
   },
-    "arcade": {
+  "spin": {
+    "target": "Target",
+    "cleared": "Cleared",
+    "pool": "Levels in the pool",
+    "rules": "Copy the ID and find the level in Geometry Dash. Come back and enter your progress. Even if you beat the target, it only goes up by 1%.",
+    "start": "Spin",
+    "again": "Spin again",
+    "copy": "Copy ID",
+    "progress": "My progress, %",
+    "submit": "Submit",
+    "invalid": "Enter a whole number from {min} to 100%.",
+    "end": "End run",
+    "resume": "Continue",
+    "stopped": "Run complete",
+    "won": "All 100 levels cleared!",
+    "history": "History"
+  },
+  "arcade": {
     "skip": "Skip",
     "source": "Verification video",
     "broken": "No frames available. Try another round.",
@@ -216,7 +237,7 @@
     "frames": {"title":"Guess the screenshot","summary":"Find the level in 8 tries. Each miss or skip sharpens the image.","action":"Play"},
     "daily": {
       "title": "Daily",
-      "summary": "Guess the level in 8 tries. A new puzzle at midnight UTC.",
+      "summary": "Guess the level in 8 tries.",
       "action": "Play"
     },
     "gdle": {
@@ -226,6 +247,11 @@
     },
     "roulette": {
       "title": "Roulette",
+      "summary": "Spin for a random Geometry Dash level. Start at 1% and work up to 100%.",
+      "action": "Play"
+    },
+    "rank": {
+      "title": "Guess the rank",
       "summary": "Guess the rank. Your margin shrinks with each hit.",
       "action": "Play"
     },

@@ -41,7 +41,7 @@ test("alternate classic snapshots carry the list through replay",()=>{
  for(const list of ["challenge","ill"] as const){
     const all=alternatePool(list);
     expect(all.length).toBeGreaterThan(list==="ill"?2000:400);
-    expect(play("roulette",list,"key",0)!.max).toBe(all.at(-1)!.placement);
+    expect(play("rank",list,"key",0)!.max).toBe(all.at(-1)!.placement);
     for(const x of all){
         expect(x.payload.list).toBe(list);
         expect(quizReplayPath(x.payload.list)).toBe("/quiz?list="+list);
@@ -49,33 +49,33 @@ test("alternate classic snapshots carry the list through replay",()=>{
     }
  }
 });
-test("roulette feedback identifies the previous round",()=>{
- const b=play("roulette","challenge","key",0)!;
+test("rank feedback identifies the previous round",()=>{
+ const b=play("rank","challenge","key",0)!;
  const rank=others.challenge.find(x=>x.name===b.question)!.rank;
- const next=play("roulette","challenge","key",1,b.token,String(rank))!;
+ const next=play("rank","challenge","key",1,b.token,String(rank))!;
  expect(next.result?.question).toBe(b.question);
  expect(next.question).not.toBe(b.question);
 });
 test("exact hit, inclusive tolerance and loss",()=>{
- const b=play("roulette","challenge","key",0)!;
+ const b=play("rank","challenge","key",0)!;
  const rank=others.challenge.find(x=>x.name===b.question)!.rank;
  const limit=b.tolerance!;
  for(const diff of [0,limit,limit+1]){
     const value=rank>b.max!/2?rank-diff:rank+diff;
-    const next=play("roulette","challenge","key",1,b.token,String(value))!;
+    const next=play("rank","challenge","key",1,b.token,String(value))!;
     expect(next.done).toBe(diff>limit);
     expect(next.result?.delta).toBe(diff);
-    expect(next).toEqual(play("roulette","challenge","key",1,b.token,String(value))!);
+    expect(next).toEqual(play("rank","challenge","key",1,b.token,String(value))!);
  }
 });
-test("50 distinct roulette draws, stable on retry and capped at the last hit",()=>{
+test("50 distinct rank draws, stable on retry and capped at the last hit",()=>{
  const ranks=new Map(others.challenge.map(x=>[x.name,x.rank]));
  const seen=new Set<string>();
- let b=play("roulette","challenge","key",0)!;
+ let b=play("rank","challenge","key",0)!;
  for(let i=0;i<50;i++){
    expect(b.done).toBe(false);
    seen.add(b.question!);
-   const next=()=>play("roulette","challenge","key",1,b.token,String(ranks.get(b.question!)))!;
+   const next=()=>play("rank","challenge","key",1,b.token,String(ranks.get(b.question!)))!;
    const hit=next();
    expect(hit).toEqual(next());
    b=hit;
@@ -83,13 +83,13 @@ test("50 distinct roulette draws, stable on retry and capped at the last hit",()
  expect(seen.size).toBe(50);
  expect(b.done).toBe(true);
  expect(b.score).toBe(50);
- expect(play("roulette","challenge","key",2,b.token,"1")).toBeNull();
+ expect(play("rank","challenge","key",2,b.token,"1")).toBeNull();
 });
 test("supported pools and bounds",()=>{
  for(const mode of modes)for(const list of ["global","ill","challenge"] as const){
    const run=play(mode,list,"key",0);
    expect(!!run).toBe(available(mode,list)&&(mode!=="frames"||framesEnabled));
-   if(mode==="roulette" && run){
+   if(mode==="rank" && run){
      for(const guess of [0,run.max!+1]) expect(play(mode,list,"key",0,run.token,String(guess))).toBeNull();
      for(const guess of [1,run.max!]) expect(play(mode,list,"key",0,run.token,String(guess))?.result).toBeDefined();
    }

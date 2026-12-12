@@ -37,7 +37,7 @@
     "rankings": "Rankingi",
     "entries": "Pozycji w rankingach",
     "compare": "Porównaj trudność",
-    "compareDesc": "Uszereguj demony, wybierz trudniejszy poziom w pojedynku lub zgadnij miejsce w ruletce. Każde trafienie zmniejsza margines błędu.",
+    "compareDesc": "Uszereguj demony, wygraj pojedynek lub zgadnij miejsce. W ruletce przejdź od 1% do 100%.",
     "guess": "Podążaj za wskazówkami",
     "guessDesc": "Na każdej liście wszyscy mają tę samą zagadkę dnia i osiem prób. Zagraj też w GD-le lub zgadnij, kto zweryfikował poziom.",
     "history": "Wróć do historii",
@@ -133,7 +133,7 @@
     "frames": {"title":"Zgadnij po obrazku · Geometry Dash Quiz","description":"Odgadnij poziom w 8 próbach. Błąd lub pominięcie wyostrza obraz."},
     "daily": {
       "title": "Zagadka dnia · Geometry Dash Quiz",
-      "description": "Zgadnij poziom w 8 próbach. Zmiana o 00:00 UTC."
+      "description": "Zgadnij poziom w 8 próbach."
     },
     "gdle": {
       "title": "GD-le · Geometry Dash Quiz",
@@ -141,6 +141,10 @@
     },
     "roulette": {
       "title": "Ruletka · Geometry Dash Quiz",
+      "description": "Zakręć ruletką i graj w losowe poziomy Geometry Dash od 1% do 100%."
+    },
+    "rank": {
+      "title": "Zgadnij miejsce · Geometry Dash Quiz",
       "description": "Zgadnij miejsce. Margines maleje po każdym trafieniu."
     },
     "verifier": {
@@ -184,7 +188,24 @@
       "description": "Który demon jest trudniejszy? Porównaj poziomy Geometry Dash z Global Demonlist i pobij swój rekord."
     }
   },
-    "arcade": {
+  "spin": {
+    "target": "Cel",
+    "cleared": "Zaliczone",
+    "pool": "Poziomy w puli",
+    "rules": "Skopiuj ID i znajdź poziom w Geometry Dash. Wróć i wpisz wynik. Nawet jeśli przekroczysz cel, wzrośnie on tylko o 1%.",
+    "start": "Zakręć",
+    "again": "Zakręć ponownie",
+    "copy": "Kopiuj ID",
+    "progress": "Mój postęp, %",
+    "submit": "Zatwierdź",
+    "invalid": "Wpisz liczbę całkowitą od {min} do 100%.",
+    "end": "Zakończ grę",
+    "resume": "Kontynuuj",
+    "stopped": "Gra zakończona",
+    "won": "100 poziomów zaliczonych!",
+    "history": "Historia"
+  },
+  "arcade": {
     "skip": "Pomiń",
     "source": "Film z weryfikacji",
     "broken": "Brak zdjęć. Spróbuj kolejnej rundy.",
@@ -216,7 +237,7 @@
     "frames": {"title":"Zgadnij po obrazku","summary":"Odgadnij poziom w 8 próbach. Błąd lub pominięcie wyostrza obraz.","action":"Zagraj"},
     "daily": {
       "title": "Zagadka dnia",
-      "summary": "Zgadnij poziom w 8 próbach. Zmiana o 00:00 UTC.",
+      "summary": "Zgadnij poziom w 8 próbach.",
       "action": "Zagraj"
     },
     "gdle": {
@@ -226,6 +247,11 @@
     },
     "roulette": {
       "title": "Ruletka",
+      "summary": "Zakręć ruletką i graj w losowe poziomy Geometry Dash od 1% do 100%.",
+      "action": "Zagraj"
+    },
+    "rank": {
+      "title": "Zgadnij miejsce",
       "summary": "Zgadnij miejsce. Margines maleje po każdym trafieniu.",
       "action": "Zagraj"
     },

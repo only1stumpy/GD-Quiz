@@ -40,7 +40,7 @@ test("same Daily and search for returning and new players during a rank change",
  }
  expect(search("challenge","Archived Level",catalogAt(1,history))).toHaveLength(1);
  expect(play("daily","challenge","key",86400000,a.token,undefined,history)).toBeNull();
- const roulette=play("roulette","challenge","key",86399999,undefined,undefined,history)!;
- expect(play("roulette","challenge","key",86400001,roulette.token,"333",history)?.score).toBe(1);
+ const roulette=play("rank","challenge","key",86399999,undefined,undefined,history)!;
+ expect(play("rank","challenge","key",86400001,roulette.token,"333",history)?.score).toBe(1);
  expect(catalogAt(86400000,history).version).not.toBe(old.version);
 });

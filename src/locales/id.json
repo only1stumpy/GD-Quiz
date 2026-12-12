@@ -37,7 +37,7 @@
     "rankings": "Peringkat",
     "entries": "Entri peringkat",
     "compare": "Bandingkan kesulitan",
-    "compareDesc": "Urutkan demon, pilih level tersulit dalam duel atau tebak peringkatnya di rolet. Setiap tebakan benar memperkecil toleransi.",
+    "compareDesc": "Urutkan demon, menangkan duel atau tebak peringkat. Capai 100% dari 1% di rolet.",
     "guess": "Ikuti petunjuk",
     "guessDesc": "Semua pemain di daftar yang sama mendapat satu teka-teki harian dengan delapan kesempatan. Lanjutkan di GD-le atau tebak siapa yang memverifikasi level.",
     "history": "Telusuri riwayat",
@@ -133,7 +133,7 @@
     "frames": {"title":"Tebak dari gambar · Geometry Dash Quiz","description":"Tebak level dalam 8 percobaan. Setiap kesalahan atau lewatan memperjelas gambar."},
     "daily": {
       "title": "Tantangan harian · Geometry Dash Quiz",
-      "description": "Tebak level dalam 8 percobaan. Berganti pukul 00:00 UTC."
+      "description": "Tebak level dalam 8 percobaan."
     },
     "gdle": {
       "title": "GD-le · Geometry Dash Quiz",
@@ -141,6 +141,10 @@
     },
     "roulette": {
       "title": "Rolet · Geometry Dash Quiz",
+      "description": "Putar rolet dan mainkan level acak Geometry Dash dari 1% hingga 100%."
+    },
+    "rank": {
+      "title": "Tebak peringkat · Geometry Dash Quiz",
       "description": "Tebak peringkat. Toleransi menyusut setiap jawaban benar."
     },
     "verifier": {
@@ -184,7 +188,24 @@
       "description": "Demon mana yang lebih sulit? Bandingkan level Geometry Dash dari Global Demonlist dan pecahkan rekormu."
     }
   },
-    "arcade": {
+  "spin": {
+    "target": "Target",
+    "cleared": "Selesai",
+    "pool": "Level dalam rolet",
+    "rules": "Salin ID dan cari level di Geometry Dash. Kembali dan masukkan progresmu. Meski melebihi target, target hanya naik 1%.",
+    "start": "Putar",
+    "again": "Putar lagi",
+    "copy": "Salin ID",
+    "progress": "Progres saya, %",
+    "submit": "Kirim",
+    "invalid": "Masukkan bilangan bulat dari {min} hingga 100%.",
+    "end": "Akhiri permainan",
+    "resume": "Lanjut",
+    "stopped": "Permainan selesai",
+    "won": "100 level selesai!",
+    "history": "Riwayat"
+  },
+  "arcade": {
     "skip": "Lewati",
     "source": "Video verifikasi",
     "broken": "Gambar tidak tersedia. Coba babak lain.",
@@ -216,7 +237,7 @@
     "frames": {"title":"Tebak dari gambar","summary":"Tebak level dalam 8 percobaan. Setiap kesalahan atau lewatan memperjelas gambar.","action":"Main"},
     "daily": {
       "title": "Tantangan harian",
-      "summary": "Tebak level dalam 8 percobaan. Berganti pukul 00:00 UTC.",
+      "summary": "Tebak level dalam 8 percobaan.",
       "action": "Main"
     },
     "gdle": {
@@ -226,6 +247,11 @@
     },
     "roulette": {
       "title": "Rolet",
+      "summary": "Putar rolet dan mainkan level acak Geometry Dash dari 1% hingga 100%.",
+      "action": "Main"
+    },
+    "rank": {
+      "title": "Tebak peringkat",
       "summary": "Tebak peringkat. Toleransi menyusut setiap jawaban benar.",
       "action": "Main"
     },

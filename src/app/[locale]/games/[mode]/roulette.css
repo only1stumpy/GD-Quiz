@@ -1,0 +1,28 @@
+.spin-panel{display:grid;grid-template-columns:2fr 3fr;align-items:center;gap:1.5rem;padding:1rem 0}
+.spin-dial{position:relative;isolation:isolate;justify-self:center;width:min(100%,14rem);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,#42375e,#151126 68%);color:#fff;box-shadow:0 0 40px #b597ff21}
+.spin-dial strong{font-size:clamp(2rem,6vw,3.4rem);line-height:1.15;letter-spacing:-.05em}
+.spin-dial::before,.spin-dial::after{content:"";position:absolute}
+.spin-dial::before{inset:0;border-radius:50%;background:repeating-conic-gradient(#ddcfff 0deg 13deg,#302344 13deg 15deg,#a279fc 15deg 28deg,#302344 28deg 30deg,#7751c4 30deg 43deg,#302344 43deg 45deg);mask:radial-gradient(closest-side,transparent 76%,black 77%);transform:rotate(-7deg)}
+.spin-dial::after{top:-.55rem;border: .85rem solid transparent;border-top:1.55rem solid white;filter:drop-shadow(0 2px 4px #23142c)}
+.spin-body,.spin-level{display:grid;gap:.75rem;min-width:0}
+.spin-body small,.spin-history small{opacity:.8}
+.spin-level label{width:100%}
+.arcade .spin-level input{flex:1 1 5rem}
+.arcade button.spin-action{background:#d3bcff;color:#211533;font-weight:800;font-size:1.1rem}
+.arcade button.spin-action:disabled{opacity:.55;cursor:default}
+.spin-stop{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem;font-size:.9rem}
+.spin-stop button:only-child{background:none;border-color:transparent;color:var(--chrome-muted)}
+.spin-history summary{cursor:pointer;padding-block:.5rem}
+.spin-history li{display:grid;grid-template-columns:3rem 1fr auto;gap:.5rem;padding:.65rem 0;border-top:1px solid #8885}
+.spin-history b{color:var(--palette-accent-light)}
+@media(max-width:640px){
+.spin-panel{grid-template-columns:minmax(0,1fr);gap:.85rem;padding:0}
+.spin-dial{width:8rem;font-size:.8rem}
+.spin-dial::after{border-width:.55rem;border-top-width:1rem}
+}
+@media(prefers-reduced-motion:no-preference){
+.spin-panel[data-phase=playing] .spin-dial::before{animation:spin-draw .8s cubic-bezier(.13,.66,.22,1)}
+.spin-level{animation:spin-show .25s .45s backwards}
+@keyframes spin-draw{from{transform:rotate(-682deg)}}
+@keyframes spin-show{from{opacity:0;transform:translateY(.4rem)}}
+}

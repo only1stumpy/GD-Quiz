@@ -37,7 +37,7 @@
     "rankings": "Sıralama",
     "entries": "Liste kaydı",
     "compare": "Zorlukları karşılaştır",
-    "compareDesc": "Demon seviyelerini sırala, düelloda daha zor olanı seç veya rulette sırasını tahmin et. Her isabette hata payı azalır.",
+    "compareDesc": "Demon seviyelerini sırala, düello kazan veya sırayı tahmin et. Rulette %1’den %100’e ilerle.",
     "guess": "İpuçlarını izle",
     "guessDesc": "Aynı listedeki herkes günlük bulmacayı sekiz denemede çözer. GD-le ile devam et veya seviyeyi kimin doğruladığını tahmin et.",
     "history": "Geçmişe dön",
@@ -133,7 +133,7 @@
     "frames": {"title":"Ekran görüntüsünden bul · Geometry Dash Quiz","description":"8 denemede seviyeyi bul. Her hata veya pas görüntüyü netleştirir."},
     "daily": {
       "title": "Günlük bilmece · Geometry Dash Quiz",
-      "description": "8 denemede seviyeyi bul. Saat 00:00 UTC’de yenilenir."
+      "description": "8 denemede seviyeyi bul."
     },
     "gdle": {
       "title": "GD-le · Geometry Dash Quiz",
@@ -141,6 +141,10 @@
     },
     "roulette": {
       "title": "Rulet · Geometry Dash Quiz",
+      "description": "Çarkı çevir ve rastgele Geometry Dash seviyelerinde %1’den %100’e ilerle."
+    },
+    "rank": {
+      "title": "Sırayı tahmin et · Geometry Dash Quiz",
       "description": "Sırayı tahmin et. Her doğru yanıtta tolerans azalır."
     },
     "verifier": {
@@ -184,7 +188,24 @@
       "description": "Hangi demon daha zor? Global Demonlist'teki Geometry Dash seviyelerini karşılaştır ve rekorunu kır."
     }
   },
-    "arcade": {
+  "spin": {
+    "target": "Hedef",
+    "cleared": "Tamamlanan",
+    "pool": "Havuzdaki seviyeler",
+    "rules": "ID’yi kopyala ve seviyeyi Geometry Dash’te bul. Geri dönüp ilerlemeni gir. Hedefi aşsan da sonraki hedef sadece %1 artar.",
+    "start": "Çevir",
+    "again": "Tekrar çevir",
+    "copy": "ID’yi kopyala",
+    "progress": "İlerlemem, %",
+    "submit": "Onayla",
+    "invalid": "{min} ile 100 arasında bir tam sayı gir.",
+    "end": "Oyunu bitir",
+    "resume": "Devam et",
+    "stopped": "Oyun bitti",
+    "won": "100 seviye tamamlandı!",
+    "history": "Geçmiş"
+  },
+  "arcade": {
     "skip": "Pas geç",
     "source": "Doğrulama videosu",
     "broken": "Görüntü yok. Yeni tur dene.",
@@ -216,7 +237,7 @@
     "frames": {"title":"Ekran görüntüsünden bul","summary":"8 denemede seviyeyi bul. Her hata veya pas görüntüyü netleştirir.","action":"Oyna"},
     "daily": {
       "title": "Günlük bilmece",
-      "summary": "8 denemede seviyeyi bul. Saat 00:00 UTC’de yenilenir.",
+      "summary": "8 denemede seviyeyi bul.",
       "action": "Oyna"
     },
     "gdle": {
@@ -226,6 +247,11 @@
     },
     "roulette": {
       "title": "Rulet",
+      "summary": "Çarkı çevir ve rastgele Geometry Dash seviyelerinde %1’den %100’e ilerle.",
+      "action": "Oyna"
+    },
+    "rank": {
+      "title": "Sırayı tahmin et",
       "summary": "Sırayı tahmin et. Her doğru yanıtta tolerans azalır.",
       "action": "Oyna"
     },

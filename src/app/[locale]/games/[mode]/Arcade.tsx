@@ -9,6 +9,7 @@ import {ListPicker} from "@/components/ui/ListPicker";
 import {createAttemptId,trackQuizEvent,trackGameLink} from "@/lib/quiz-events";
 import {scoreLink,sharedScore,shareResult} from "@/lib/score-link";
 import "./arcade.css";
+import Roulette from "./Roulette";
 
 type Props={mode:Mode;list:ListId};
 type Suggestion={id:number;name:string;holder:string};
@@ -35,7 +36,8 @@ function Game({mode,list}:Props){
     const t=useTranslations("games.higher-lower"),a=useTranslations("arcade"),games=useTranslations("games"),title=games(mode+".title");
     const results=useTranslations("results");
     const [manualLink,setManualLink]=useState("");
-    const key="gdquiz:v1:"+mode+":"+list;
+    const spin=useTranslations("spin");
+    const key="gdquiz:v1:"+(mode==="roulette"?"spin":mode)+":"+list;
     const [board,setBoard]=useState<Board>(),[busy,setBusy]=useState(false),[error,setError]=useState("");
     const [input,setInput]=useState(""),[hits,setHits]=useState<Suggestion[]>(),[index,setIndex]=useState(0);
     const [best,setBest]=useState(0),[clock,setClock]=useState(""),[copied,setCopied]=useState(false);
@@ -67,9 +69,11 @@ function Game({mode,list}:Props){
             }else attempt.current=storage.get(key+":id")||attempt.current;
             if(answer===undefined&&!replay)trackGameLink(mode,list,attempt.current);
             if(answer!==undefined&&answer!=="broken"){
-                trackQuizEvent("game_round",mode,attempt.current,{source:list,
-                    levelCount:next.guesses?.length??(board?.score??0)+1,score:Number(next.result?.correct===true)});
-                if(!board?.score&&!board?.guesses?.length)trackQuizEvent("game_first_answer",mode,attempt.current,{source:list});
+                if(!next.wheel||next.score>(board?.score??0)){
+                    trackQuizEvent("game_round",mode,attempt.current,{source:list,
+                        levelCount:next.guesses?.length??(board?.score??0)+1,score:Number(!!next.wheel||next.result?.correct===true)});
+                    if(!board?.score&&!board?.guesses?.length)trackQuizEvent("game_first_answer",mode,attempt.current,{source:list});
+                }
                 if(next.done)trackQuizEvent("game_finished",mode,attempt.current,{score:next.score,source:list});
             }
             const record=Math.max(next.score,Number(storage.get(key+":best"))||0);
@@ -116,7 +120,7 @@ function Game({mode,list}:Props){
     async function share(b:Board,copy=false){
         const date=mode==="daily"?new Date(b.expires-1).toISOString().slice(0,10):"";
         const {score,url,grid}=scoreLink(location.origin,location.pathname,list,{...b,guesses:displayed(b)},date);
-        const text=["GDQuiz · "+title+" · "+lists[list],date,score,grid].filter(Boolean).join("\n");
+        const text=["GDQuiz · "+title+" · "+lists[list],date,b.wheel?score+"%":score,grid].filter(Boolean).join("\n");
         const result=await shareResult(navigator,{title:"GDQuiz · "+title,text,url},copy);
         if(result==="cancelled")return;
         setCopied(result==="copied");
@@ -127,10 +131,10 @@ function Game({mode,list}:Props){
         {error&&<div role="alert">{error==="broken"?a("broken"):t(error)} <button disabled={busy} onClick={()=>void send(undefined,error==="broken"||(error==="expired"&&mode!=="daily"))}>{t("retry")}</button></div>}
         {!board&&!error&&<p role="status">{t("loading")}</p>}
         {board&&<>
-            {friend&&<details className="friend-grid"><summary>{a("friendScore")} · {friend.date} {friend.score}</summary><pre>{friend.grid}</pre></details>}
+            {friend&&<details className="friend-grid"><summary>{a("friendScore")} · {friend.date} {friend.score}{board.wheel&&"%"}</summary><pre>{friend.grid}</pre></details>}
             <div className="arcade-stats">
-                <strong>{board.guesses?a("attempts")+" · "+board.guesses.length+" / 8":t("streak")+" · "+board.score}</strong>
-                {mode==="daily"?<time>{a("countdown")} <b>{clock}</b></time>:<span>{t("best")} · {best}</span>}
+                <strong>{board.wheel?spin("cleared")+" · "+board.score+"%":board.guesses?a("attempts")+" · "+board.guesses.length+" / 8":t("streak")+" · "+board.score}</strong>
+                {mode==="daily"?<time>{a("countdown")} <b>{clock}</b></time>:<span>{t("best")} · {best}{board.wheel&&"%"}</span>}
             </div>
             {board.guesses&&<div className="attempt-meter" aria-hidden>{Array.from({length:8},(_,i)=><i key={i} data-used={i<board.guesses!.length}/>)}</div>}
             <div aria-live="polite">
@@ -144,7 +148,9 @@ function Game({mode,list}:Props){
                     alt={title} onError={()=>void send("broken")}/>
                 {board.source&&<figcaption><a href={board.source} target="_blank" rel="noopener noreferrer">{a("source")} ↗</a></figcaption>}
             </figure>}
-            <h2 ref={heading} tabIndex={-1}>{board.done&&board.guesses?a(board.result?.correct?"won":"lost"):board.done?(board.result?.correct?"✓":"×")+" "+title:board.question}</h2>
+            {board.wheel?<>{board.done&&<h2 ref={heading} tabIndex={-1}>{spin(board.score===100?"won":"stopped")}</h2>}
+                <Roulette key={board.wheel.phase+board.score} wheel={board.wheel} busy={busy} send={send}/>
+            </>:<h2 ref={heading} tabIndex={-1}>{board.done&&board.guesses?a(board.result?.correct?"won":"lost"):board.done?(board.result?.correct?"✓":"×")+" "+title:board.question}</h2>}
             {!board.done&&board.choices&&<div className="arcade-choices">
                 {board.choices.map(value=><button key={value} disabled={busy} onClick={()=>void send(value)}>{value}</button>)}
             </div>}
@@ -184,7 +190,7 @@ function Game({mode,list}:Props){
             </label>}
             {board.done&&<SaveScore title={title} list={list} guesses={displayed(board)}
                 date={mode==="daily"?new Date(board.expires-1).toISOString().slice(0,10):undefined}
-                score={board.guesses?(board.result?.correct?board.guesses.length:"×")+"/8":String(board.score)}/>}
+                score={board.guesses?(board.result?.correct?board.guesses.length:"×")+"/8":String(board.score)+(board.wheel?"%":"")}/>}
             {board.image?<div aria-live="polite">{board.guesses?.map((g,i)=><p key={i}>{g.cells[0].mark} {g.name||a("skip")}</p>)}</div>:
             board.guesses&&<div className="guess-scroll" role="region" aria-label={title} tabIndex={0}>
                 <table className="guess-board" aria-label={title}>

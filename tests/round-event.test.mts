@@ -9,7 +9,7 @@ test("duplicate round reports share the same database key but different rounds d
     expect(roundEventName({name:"quiz_finished",levelCount:5})).toBe("quiz_finished");
 });
 test("every game finish satisfies events_score_check, including losses and perfect runs",()=>{
-    for(const [mode,cap] of Object.entries({daily:8,gdle:8,frames:8,retro:16,placement:21,completions:50,roulette:50,verifier:50,"higher-lower":50})){
+    for(const [mode,cap] of Object.entries({daily:8,gdle:8,frames:8,retro:16,placement:21,completions:50,rank:50,roulette:100,verifier:50,"higher-lower":50})){
         for(let score=0;score<=cap;score++){
             const event=eventFields({name:"game_finished",mode,score,levelCount:undefined as number|undefined});
             expect(event.levelCount).toBeGreaterThanOrEqual(Math.max(1,score));

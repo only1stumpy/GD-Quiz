@@ -37,7 +37,7 @@
     "rankings": "Ranglisten",
     "entries": "Listeneinträge",
     "compare": "Vergleiche die Schwierigkeit",
-    "compareDesc": "Sortiere Dämonen, wähle im Duell das schwerere Level oder errate den Rang im Roulette. Mit jedem Treffer sinkt die Toleranz.",
+    "compareDesc": "Sortiere Dämonen, gewinne ein Duell oder errate den Rang. Im Roulette geht es von 1% bis 100%.",
     "guess": "Folge den Hinweisen",
     "guessDesc": "Pro Liste gibt es ein gemeinsames Tagesrätsel mit acht Versuchen. Spiele danach GD-le oder rate, wer das Level verifiziert hat.",
     "history": "Blick zurück",
@@ -133,7 +133,7 @@
     "frames": {"title":"Level am Bild erkennen · Geometry Dash Quiz","description":"Finde das Level in 8 Versuchen. Bei Fehlern oder Überspringen wird das Bild schärfer."},
     "daily": {
       "title": "Tagesrätsel · Geometry Dash Quiz",
-      "description": "Errate das Level in 8 Versuchen. Wechsel um 00:00 UTC."
+      "description": "Errate das Level in 8 Versuchen."
     },
     "gdle": {
       "title": "GD-le · Geometry Dash Quiz",
@@ -141,6 +141,10 @@
     },
     "roulette": {
       "title": "Roulette · Geometry Dash Quiz",
+      "description": "Drehe das Rad für ein zufälliges Geometry Dash-Level. Steigere dich von 1% bis 100%."
+    },
+    "rank": {
+      "title": "Rang erraten · Geometry Dash Quiz",
       "description": "Rate den Rang. Die Toleranz sinkt mit jedem Treffer."
     },
     "verifier": {
@@ -184,7 +188,24 @@
       "description": "Welcher Dämon ist schwerer? Vergleiche Geometry-Dash-Level aus der Global Demonlist und überbiete deinen Rekord."
     }
   },
-    "arcade": {
+  "spin": {
+    "target": "Ziel",
+    "cleared": "Geschafft",
+    "pool": "Levels im Pool",
+    "rules": "Kopiere die ID und suche das Level in Geometry Dash. Trage dann hier deinen Fortschritt ein. Auch wenn du mehr schaffst, steigt das Ziel nur um 1%.",
+    "start": "Drehen",
+    "again": "Erneut drehen",
+    "copy": "ID kopieren",
+    "progress": "Mein Fortschritt, %",
+    "submit": "Bestätigen",
+    "invalid": "Gib eine ganze Zahl von {min} bis 100% ein.",
+    "end": "Spiel beenden",
+    "resume": "Weiter",
+    "stopped": "Spiel beendet",
+    "won": "Alle 100 Levels geschafft!",
+    "history": "Verlauf"
+  },
+  "arcade": {
     "skip": "Überspringen",
     "source": "Verifizierungsvideo",
     "broken": "Keine Bilder verfügbar. Versuche eine neue Runde.",
@@ -216,7 +237,7 @@
     "frames": {"title":"Level am Bild erkennen","summary":"Finde das Level in 8 Versuchen. Bei Fehlern oder Überspringen wird das Bild schärfer.","action":"Spielen"},
     "daily": {
       "title": "Tagesrätsel",
-      "summary": "Errate das Level in 8 Versuchen. Wechsel um 00:00 UTC.",
+      "summary": "Errate das Level in 8 Versuchen.",
       "action": "Spielen"
     },
     "gdle": {
@@ -226,6 +247,11 @@
     },
     "roulette": {
       "title": "Roulette",
+      "summary": "Drehe das Rad für ein zufälliges Geometry Dash-Level. Steigere dich von 1% bis 100%.",
+      "action": "Spielen"
+    },
+    "rank": {
+      "title": "Rang erraten",
       "summary": "Rate den Rang. Die Toleranz sinkt mit jedem Treffer.",
       "action": "Spielen"
     },
