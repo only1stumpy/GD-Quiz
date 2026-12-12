@@ -246,7 +246,7 @@ body.site-body { display:flow-root; }
   opacity:0;
 }
 .hero-deck-tilt { --rx:0deg; --ry:0deg; transform:perspective(850px) rotateX(var(--rx)) rotateY(var(--ry)); }
-.hero-showcase .glass-display { position:relative; isolation:isolate; overflow:hidden; }
+.hero-showcase .glass-display { position:relative; isolation:isolate; overflow:clip; }
 .hero-deck-glare,.hero-deck-sweep { position:absolute; inset:0; pointer-events:none; z-index:-1; }
 .hero-deck-glare {
   background:radial-gradient(ellipse at 50% 45%,#e8dcff85,transparent 65%);
