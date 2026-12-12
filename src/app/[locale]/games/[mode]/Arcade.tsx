@@ -41,7 +41,7 @@ function Game({mode,list}:Props){
     const spin=useTranslations("spin");
     const format=useFormatter();
     // Retro questions arrive as "YYYY-MM-DD · #N"; show the date in the player's language.
-    const ask=(q?:string)=>q?.replace(/^(d{4}-d{2}-d{2})(?= · #d+$)/,d=>format.dateTime(new Date(d+"T00:00:00Z"),{dateStyle:"long",timeZone:"UTC"}));
+    const ask=(q?:string)=>q?.replace(/^(\d{4}-\d{2}-\d{2})(?= · #\d+$)/,d=>format.dateTime(new Date(d+"T00:00:00Z"),{dateStyle:"long",timeZone:"UTC"}));
     const key="gdquiz:v1:"+(mode==="roulette"?"spin":mode)+":"+list;
     const [board,setBoard]=useState<Board>(),[busy,setBusy]=useState(false),[error,setError]=useState("");
     const [input,setInput]=useState(""),[hits,setHits]=useState<Suggestion[]>(),[index,setIndex]=useState(0);
