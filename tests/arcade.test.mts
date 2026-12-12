@@ -68,6 +68,23 @@ test("exact hit, inclusive tolerance and loss",()=>{
     expect(next).toEqual(play("roulette","challenge","key",1,b.token,String(value))!);
  }
 });
+test("50 distinct roulette draws, stable on retry and capped at the last hit",()=>{
+ const ranks=new Map(others.challenge.map(x=>[x.name,x.rank]));
+ const seen=new Set<string>();
+ let b=play("roulette","challenge","key",0)!;
+ for(let i=0;i<50;i++){
+   expect(b.done).toBe(false);
+   seen.add(b.question!);
+   const next=()=>play("roulette","challenge","key",1,b.token,String(ranks.get(b.question!)))!;
+   const hit=next();
+   expect(hit).toEqual(next());
+   b=hit;
+ }
+ expect(seen.size).toBe(50);
+ expect(b.done).toBe(true);
+ expect(b.score).toBe(50);
+ expect(play("roulette","challenge","key",2,b.token,"1")).toBeNull();
+});
 test("supported pools and bounds",()=>{
  for(const mode of modes)for(const list of ["global","ill","challenge"] as const){
    const run=play(mode,list,"key",0);

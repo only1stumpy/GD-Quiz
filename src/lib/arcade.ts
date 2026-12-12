@@ -63,13 +63,14 @@ function decode(token:string,key:string,version:string){
     if(extra!==undefined || !/^[a-f0-9]{64}$/.test(mac) || !timingSafeEqual(signed(key,version+body),Buffer.from(mac,"hex"))) return null;
     return JSON.parse(Buffer.from(body,"base64url").toString()) as State;
 }
-function shuffle<T>(values:T[],seed:string){
+function shuffle<T>(values:T[],seed:string,limit=values.length){
     const copy=[...values];
-    for(let i=copy.length-1;i>0;i--){
+    const start=Math.max(0,copy.length-limit);
+    for(let i=copy.length-1;i>=start&&i>0;i--){
         const j=signed(seed,String(i)).readUInt32BE()%(i+1);
         [copy[i],copy[j]]=[copy[j],copy[i]];
     }
-    return copy;
+    return start?copy.slice(start):copy;
 }
 export function searchRound(list:ListId,query:string,mode:Mode,key:string,now:number,token?:string){
     if(mode==="frames")return search(list,query);
@@ -85,7 +86,7 @@ export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,a
     if(mode==="frames")return frameRound(key,now,token,answer);
     const daily=mode==="daily", guessing=daily||mode==="gdle";
     let edition=catalogAt(now,historyByDay);
-    let state:State|null=token?decode(token,key,edition.version):{mode,list,nonce:randomUUID(),expires:daily?(day(now)+1)*86400000:now+86400000,answers:[]};
+    let state:State|null=token?decode(token,key,edition.version):{mode,list,nonce:(guessing?"":"p")+randomUUID(),expires:daily?(day(now)+1)*86400000:now+86400000,answers:[]};
     if(token&&!state&&!daily){
         edition=catalogAt(now-86400000,historyByDay);
         state=decode(token,key,edition.version);
@@ -115,7 +116,10 @@ export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,a
     const pool=rows.filter(x=>x[field]!=null);
     const max=rows[rows.length-1].rank;
     const size=Math.min(50,mode==="retro"?retro.length:pool.length);
-    const order=shuffle(Array.from({length:mode==="retro"?size:pool.length},(_,i)=>i),seed);
+    // Only the final 50 draws and three distractors are used. Legacy UUID
+    // sessions retain their original full shuffle until they expire.
+    const partial=state.nonce.startsWith("p");
+    const order=shuffle(Array.from({length:mode==="retro"?size:pool.length},(_,i)=>i),seed,partial?size:undefined);
     function round(i:number){
         const index=order[i], row=pool[index], salt=seed+"-"+i;
         if(mode==="retro"){
@@ -126,7 +130,7 @@ export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,a
         const solution=String(row[field]);
         if(mode==="roulette") return {question:label(row),solution,choices:undefined};
         const alternatives=[...new Set(pool.map(x=>String(x[field])))].filter(x=>x!==solution);
-        return {question:label(row),solution,choices:shuffle([solution,...shuffle(alternatives,salt).slice(0,3)],salt+"a")};
+        return {question:label(row),solution,choices:shuffle([solution,...shuffle(alternatives,salt,partial?3:undefined).slice(0,3)],salt+"a")};
     }
     // Only the last answer can be wrong. Earlier transitions were already authenticated.
     function check(i:number,value:string){
