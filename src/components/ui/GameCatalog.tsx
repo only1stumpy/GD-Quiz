@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import {GameArt} from "./GameArt";
-import {GameBackLink} from "./GameBackLink";
 import { Link } from "@/i18n/navigation";
 import { activeGames } from "@/lib/game-catalog";
 import { trackQuizEvent, createAttemptId } from "@/lib/quiz-events";
@@ -12,7 +11,6 @@ export function GameCatalog({framesEnabled}:{framesEnabled:boolean}) {
     const games=activeGames(framesEnabled);
     return (
         <section className="site-width game-catalog" aria-labelledby="games-heading">
-            <GameBackLink home/>
             <h1 id="games-heading">{t("heading")}</h1>
             <ul className="game-catalog-grid">
                 {games.map(({id, href, icon},i) => (
