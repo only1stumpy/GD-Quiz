@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import {roundEventName} from "@/lib/round-event";
+import {eventFields} from "@/lib/round-event";
 import { gameIds } from "@/lib/game-catalog";
 import prisma from "@/lib/db";
 import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
@@ -80,9 +80,11 @@ export async function POST(req: NextRequest) {
     const parsed = eventSchema.safeParse(data);
     if (!parsed.success) return reply(400);
 
+    let fields;
+    try { fields=eventFields(parsed.data); } catch { return reply(400); }
     try {
         await prisma.event.createMany({
-            data: [{ id: randomUUID(), ...parsed.data, name:roundEventName(parsed.data) }],
+            data: [{ id: randomUUID(), ...fields }],
             skipDuplicates: true,
         });
         return reply(204);
