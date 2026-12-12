@@ -6,7 +6,7 @@ import {ListPicker} from "@/components/ui/ListPicker";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { Link } from "@/i18n/navigation";
+import {GameBackLink} from "@/components/ui/GameBackLink";
 import { isAppLocale } from "@/i18n/locales";
 import { localizePath } from "@/i18n/routing";
 import { buttonClass } from "@/components/ui/Button";
@@ -261,7 +261,7 @@ export default function HigherLowerClient({list}:{list:ListId}) {
     const selected = picked ?? play?.selection;
     return (
         <section className="site-width mode-shell comparison-shell" aria-labelledby="compare-title">
-            <Link href="/games" className="comparison-back">{t("back")}</Link>
+            <GameBackLink/>
             <ListPicker list={list} path="/higher-lower"/>
             <header className="comparison-heading">
                 <div>

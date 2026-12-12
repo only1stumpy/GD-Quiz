@@ -1,6 +1,4 @@
 .game-catalog{padding-block:clamp(1.25rem,3vw,3rem) 4rem;color:var(--chrome-text)}
-.catalog-back{display:inline-flex;align-items:center;min-height:44px;color:var(--chrome-muted);font-weight:600;font-size:.92rem}
-.catalog-back:hover{color:var(--palette-accent)}
 .game-catalog h1{font-size:clamp(2.1rem,4.8vw,3.75rem);font-weight:850;letter-spacing:-.045em;line-height:1.09;margin:.5rem 0 clamp(1.5rem,3vw,2.4rem)}
 .game-catalog-grid{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.85rem,1.45vw,1.3rem)}
 .game-catalog-item{display:flex;min-width:0}
@@ -28,8 +26,9 @@
 .game-card h2{font-size:clamp(1.24rem,1.65vw,1.55rem);font-weight:800;line-height:1.17;letter-spacing:-.025em;margin:3.3rem 0 .55rem}
 .game-card p{font-size:.95rem;line-height:1.45;color:var(--chrome-muted);margin-bottom:1.3rem}
 .game-card-action{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:.6rem;color:var(--tone);font-weight:750;font-size:.94rem}
-.game-card-action span{display:grid;place-items:center;flex:none;width:2rem;height:2rem;border-radius:50%;font-size:1.25rem;background:color-mix(in srgb,var(--tone) 13%,transparent)}
-.game-card:focus-visible,.catalog-back:focus-visible{outline:3px solid var(--palette-accent);outline-offset:4px}
+.game-card-action span{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;line-height:0;background:color-mix(in srgb,var(--tone) 13%,transparent)}
+.game-card-action svg{display:block;width:20px;height:20px}
+.game-card:focus-visible{outline:3px solid var(--palette-accent);outline-offset:4px}
 @media(hover:hover){
     .game-card:hover{border-color:var(--tone)}
     .game-card:hover .game-card-action span{background:var(--tone);color:#121622}

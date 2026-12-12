@@ -2,6 +2,7 @@
 
 import type {ListId} from "@/lib/lists";
 import {ListPicker} from "./ui/ListPicker";
+import {GameBackLink} from "./ui/GameBackLink";
 import { Link } from "@/i18n/navigation";
 import { useLocales } from "@/hooks/useLocales";
 import { useQuizLaunch } from "@/components/QuizLaunch";
@@ -16,7 +17,7 @@ export default function QuizClient({list}:{list:ListId}) {
 
     return (
         <section className="site-width mode-shell" aria-busy={isLoading}>
-            <Link href="/games" className="comparison-back">{locale("games.higher-lower.back")}</Link>
+            <GameBackLink/>
             <ListPicker list={list} path="/quiz"/>
             <h1 className="mode-heading mt-3">{locale("quizPage.title")}</h1>
             <div className="relative mt-6 sm:mt-8">

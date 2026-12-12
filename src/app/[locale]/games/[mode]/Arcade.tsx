@@ -2,6 +2,7 @@
 import {useEffect,useEffectEvent,useRef,useState} from "react";
 import {useTranslations} from "next-intl";
 import {Link} from "@/i18n/navigation";
+import {GameBackLink} from "@/components/ui/GameBackLink";
 import {available,columns,lists,type Board,type Mode,type ListId} from "@/lib/lists";
 import SaveScore from "@/components/ui/SaveScore";
 import {ListPicker} from "@/components/ui/ListPicker";
@@ -23,7 +24,7 @@ async function request<T>(params:object,signal:AbortSignal):Promise<T>{
 export default function Arcade({mode,list}:Props){
     const t=useTranslations("games"),a=useTranslations("arcade");
     return <section className="arcade">
-        <Link className="comparison-back" href="/games">{t("higher-lower.back")}</Link>
+        <GameBackLink/>
         <h1>{t(mode+".title")}</h1>
         <p>{t(mode+".summary")}</p>
         <ListPicker list={list} path={"/games/"+mode}/>

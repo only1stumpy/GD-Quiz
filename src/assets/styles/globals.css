@@ -562,10 +562,25 @@ body.site-body { display:flow-root; }
 .list-picker {display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
 .list-picker a {font-size:.85rem;border:1px solid var(--palette-edge,#ffffff45);border-radius:1.5rem;padding:.6rem .85rem}
 .list-picker [aria-current] {color:var(--palette-accent-light,#dbff91);border-color:currentColor}
-.comparison-action:focus-visible,.comparison-back:focus-visible,.comparison-share-text:focus-visible{outline:2px solid var(--palette-accent);outline-offset:3px}
+.comparison-action:focus-visible,.game-back:focus-visible,.comparison-share-text:focus-visible{outline:2px solid var(--palette-accent);outline-offset:3px}
 
 .comparison-shell { max-width:58rem; min-height:34rem; }
-.comparison-back { color:var(--chrome-muted,#bfc8d4); text-decoration:underline; text-underline-offset:.22em; display:inline-flex; align-items:center; min-height:2.75rem; margin-bottom:.4rem; }
+.game-back {
+  display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
+  min-height:44px; padding:.65rem 1rem; margin-bottom:.5rem;
+  border-radius:.9rem; border:1px solid var(--palette-edge);
+  background:linear-gradient(150deg,var(--palette-glass-b),var(--palette-tray));
+  box-shadow:inset 0 1px 0 #ffffff12,0 3px 8px #0002;
+  color:var(--chrome-text); text-decoration:none; font-size:.92rem; line-height:1.25; font-weight:700;
+}
+.game-back svg { display:block; flex:none; color:var(--palette-accent); }
+@media(hover:hover) {
+  .game-back:hover { border-color:var(--palette-accent); background:var(--palette-wash); }
+}
+.game-back:active { background:var(--card-bg); }
+@media(prefers-reduced-motion:no-preference) {
+  .game-back { transition:background-color .16s,border-color .16s; }
+}
 .comparison-heading { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:1.2rem; }
 .comparison-heading p { color:var(--chrome-muted,#bfc8d4); max-width:42ch; margin-top:.48rem; }
 .comparison-score { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
