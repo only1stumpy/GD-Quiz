@@ -5,7 +5,8 @@ import {Link} from "@/i18n/navigation";
 import {available,columns,lists,type Board,type Mode,type ListId} from "@/lib/lists";
 import SaveScore from "@/components/ui/SaveScore";
 import {ListPicker} from "@/components/ui/ListPicker";
-import {createAttemptId,trackQuizEvent,trackGameLink,gameSharePath} from "@/lib/quiz-events";
+import {createAttemptId,trackQuizEvent,trackGameLink} from "@/lib/quiz-events";
+import {scoreLink,sharedScore,shareResult} from "@/lib/score-link";
 import "./arcade.css";
 
 type Props={mode:Mode;list:ListId};
@@ -35,6 +36,8 @@ function Game({mode,list}:Props){
     const [board,setBoard]=useState<Board>(),[busy,setBusy]=useState(false),[error,setError]=useState("");
     const [input,setInput]=useState(""),[hits,setHits]=useState<Suggestion[]>(),[index,setIndex]=useState(0);
     const [best,setBest]=useState(0),[clock,setClock]=useState(""),[copied,setCopied]=useState(false);
+    const [reveal,setReveal]=useState<number>(),[friend,setFriend]=useState<ReturnType<typeof sharedScore>>(null);
+    const visible=columns.map((_,i)=>i).filter(i=>list==="global"||i<2||(list==="challenge"?i===2:i===3||i===4));
     const active=useRef<AbortController|null>(null),attempt=useRef<string|null>(null);
     const field=useRef<HTMLInputElement>(null),heading=useRef<HTMLHeadingElement>(null);
     async function send(answer?:string,replay=false){
@@ -68,6 +71,8 @@ function Game({mode,list}:Props){
             const record=Math.max(next.score,Number(storage.get(key+":best"))||0);
             storage.set(key+":best",String(record));setBest(record);
             storage.set(key,next.token);
+            setReveal(answer?next.guesses?.at(-1)?.id:undefined);
+            setFriend(sharedScore(location.hash));
             setInput("");setHits(undefined);setBoard(next);setCopied(false);
             if(answer!==undefined||replay)requestAnimationFrame(()=> (next.done||next.choices?heading.current:field.current)?.focus());
         }catch(status){
@@ -104,13 +109,14 @@ function Game({mode,list}:Props){
         },230);
         return ()=>{ctrl.abort();clearTimeout(timer)};
     },[board,input,list,mode]);
-    async function share(b:Board){
-        const grid=b.guesses?.map(g=>g.cells.map(c=>c.mark==="✓"?"🟩":c.mark==="—"?"⬜":"🟨").join("")).join("\n");
-        const score=b.guesses?(b.result?.correct?b.guesses.length:"×")+"/8":String(b.score);
+    async function share(b:Board,copy=false){
         const date=mode==="daily"?new Date(b.expires-1).toISOString().slice(0,10):"";
-        const text=["GDQuiz · "+title+" · "+lists[list],date,score,grid,location.origin+gameSharePath(location.pathname,list)].filter(Boolean).join("\n");
+        const {score,url,grid}=scoreLink(location.origin,location.pathname,list,b,date);
+        const text=["GDQuiz · "+title+" · "+lists[list],date,score,grid].filter(Boolean).join("\n");
         try{
-            await navigator.clipboard.writeText(text);setCopied(true);
+            const result=await shareResult(navigator,{title:"GDQuiz · "+title,text,url},copy);
+            if(result==="cancelled")return;
+            setCopied(result==="copied");
             trackQuizEvent("game_shared",mode,attempt.current,{source:list});
         }catch{setError("network")}
     }
@@ -118,10 +124,12 @@ function Game({mode,list}:Props){
         {error&&<div role="alert">{error==="broken"?a("broken"):t(error)} <button disabled={busy} onClick={()=>void send(undefined,error==="broken"||(error==="expired"&&mode!=="daily"))}>{t("retry")}</button></div>}
         {!board&&!error&&<p role="status">{t("loading")}</p>}
         {board&&<>
+            {friend&&<details className="friend-grid"><summary>{a("friendScore")} · {friend.date} {friend.score}</summary><pre>{friend.grid}</pre></details>}
             <div className="arcade-stats">
-                <strong>{board.guesses?board.guesses.length+" / 8":t("streak")+" · "+board.score}</strong>
-                {mode==="daily"?<time>⏳ {clock} · 00:00 UTC</time>:<span>{t("best")} · {best}</span>}
+                <strong>{board.guesses?a("attempts")+" · "+board.guesses.length+" / 8":t("streak")+" · "+board.score}</strong>
+                {mode==="daily"?<time>{a("countdown")} <b>{clock}</b></time>:<span>{t("best")} · {best}</span>}
             </div>
+            {board.guesses&&<div className="attempt-meter" aria-hidden>{Array.from({length:8},(_,i)=><i key={i} data-used={i<board.guesses!.length}/>)}</div>}
             <div aria-live="polite">
                 {board.result&&<p className={board.result.correct?"hit":"miss"}>
                     {board.result.correct?"✓":"×"} {board.result.question??a("answer")} → <strong>{board.result.answer}</strong>
@@ -133,7 +141,7 @@ function Game({mode,list}:Props){
                     alt={title} onError={()=>void send("broken")}/>
                 {board.source&&<figcaption><a href={board.source} target="_blank" rel="noopener noreferrer">{a("source")} ↗</a></figcaption>}
             </figure>}
-            <h2 ref={heading} tabIndex={-1}>{board.done?(board.result?.correct?"✓":"×")+" "+title:board.question}</h2>
+            <h2 ref={heading} tabIndex={-1}>{board.done&&board.guesses?a(board.result?.correct?"won":"lost"):board.done?(board.result?.correct?"✓":"×")+" "+title:board.question}</h2>
             {!board.done&&board.choices&&<div className="arcade-choices">
                 {board.choices.map(value=><button key={value} disabled={busy} onClick={()=>void send(value)}>{value}</button>)}
             </div>}
@@ -159,23 +167,36 @@ function Game({mode,list}:Props){
                     }}/>
                 <div role="listbox" id="matches" aria-label={a("search")}>
                     {hits?.map((x,i)=><button type="button" role="option" tabIndex={-1} aria-selected={i===index}
-                        key={x.id} id={"hit-"+i} disabled={busy} onClick={()=>void send(String(x.id))}>{x.name} · {x.holder}</button>)}
+                        key={x.id} id={"hit-"+i} disabled={busy} onClick={()=>void send(String(x.id))}>{x.name}{x.holder&&" · "+x.holder}</button>)}
                 </div>
                 {hits?.length===0&&<p>{a("empty")}</p>}
             </>}
             {board.done&&<div className="arcade-choices">
                 {mode!=="daily"?<button disabled={busy} onClick={()=>void send(undefined,true)}>{t("again")}</button>:<Link href={"/games/gdle?list="+list}>{games("gdle.title")} →</Link>}
-                <button onClick={()=>void share(board)}>{copied?t("copied"):t("share")}</button>
+                <button className="share-main" onClick={()=>void share(board)}>{t("share")}</button>
+                <button onClick={()=>void share(board,true)}>{copied?t("copied"):a("copyLink")}</button>
             </div>}
             {board.done&&<SaveScore title={title} list={list} guesses={board.guesses}
                 date={mode==="daily"?new Date(board.expires-1).toISOString().slice(0,10):undefined}
                 score={board.guesses?(board.result?.correct?board.guesses.length:"×")+"/8":String(board.score)}/>}
-            <div aria-live="polite">{board.guesses?.slice().reverse().map((guess,i)=><div key={i} className="arcade-row">
-                <strong>{board.image&&guess.cells[0].mark+" "}{guess.name||a("skip")}</strong>
-                {!board.image&&<dl>{guess.cells.map(({mark,value},j)=><div key={j} className={mark==="✓"?"hit":""}>
-                    <dt>{a(columns[j])}</dt><dd>{mark} {value??a("missing")}</dd>
-                </div>)}</dl>}
-            </div>)}</div>
+            {board.image?<div aria-live="polite">{board.guesses?.map((g,i)=><p key={i}>{g.cells[0].mark} {g.name||a("skip")}</p>)}</div>:
+            board.guesses&&<div className="guess-scroll" role="region" aria-label={title} tabIndex={0}>
+                <table className="guess-board" aria-label={title}>
+                    <thead><tr><th scope="col">{a("level")}</th>{visible.map(j=><th key={j} scope="col">{a(j===1&&list!=="global"?"publisher":columns[j])}</th>)}</tr></thead>
+                    <tbody aria-live="polite">
+                        {board.guesses.slice().reverse().map(g=><tr key={g.id} className={g.id===reveal?"new-guess":undefined}>
+                            <th scope="row">{g.name}</th>
+                            {visible.map((j,i)=>{
+                                const {value,mark}=g.cells[j];
+                                return <td key={j} data-mark={mark} style={{animationDelay:i*75+"ms"}}>
+                                    <b>{mark}</b>{value??a("missing")}
+                                </td>;
+                            })}
+                        </tr>)}
+                        {!board.guesses.length&&<tr className="empty-guess"><th scope="row">?</th>{visible.map(j=><td key={j}>?</td>)}</tr>}
+                    </tbody>
+                </table>
+            </div>}
         </>}
     </section>;
 }
