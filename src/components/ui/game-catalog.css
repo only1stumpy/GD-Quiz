@@ -10,19 +10,37 @@
 /* One card style for every mode: a real level thumbnail and plain text, no per-mode colours. */
 .game-card{display:flex;flex-direction:column;width:100%;overflow:hidden;border-radius:1rem;border:1px solid var(--card-border);
     background:var(--card-bg);color:var(--chrome-text);text-decoration:none;overflow-wrap:anywhere}
-.game-cover{position:relative;display:flex;gap:2px;aspect-ratio:16/9;overflow:hidden;background:#000}
-.game-card[data-size="compact"] .game-cover{aspect-ratio:2/1}
-.game-cover img{flex:1 1 0;min-width:0;width:100%;height:100%;object-fit:cover}
-.game-cover b{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:.2rem .5rem;border-radius:.45rem;background:var(--dark-bg);
-    color:var(--chrome-text);font:800 .78rem var(--font-orbitron),sans-serif;text-transform:uppercase}
-.game-cover small{position:absolute;left:.5rem;bottom:.45rem;max-width:calc(100% - 1rem);padding:.12rem .42rem;border-radius:.3rem;
-    background:#000000c4;color:#f2f4f8;font-size:.72rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* Guessing games hide the level: the cover is blurred and carries no name. */
-.game-card:is([data-game="daily"],[data-game="frames"]) .game-cover img{filter:blur(7px) saturate(.75);scale:1.12}
-.game-card:is([data-game="daily"],[data-game="frames"]) .game-cover small{display:none}
-.game-card:is([data-game="daily"],[data-game="frames"]) .game-cover::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;
-    color:#fff;font:800 clamp(2.4rem,5vw,3.6rem) var(--font-orbitron),sans-serif;text-shadow:0 2px 12px #000a}
-
+/* Covers are drawings of how each game is played (ModeScene), not decoration. */
+.game-cover{display:block;aspect-ratio:2/1;overflow:hidden;border-bottom:1px solid var(--card-border);
+    background:color-mix(in srgb,var(--palette-accent) 7%,var(--dark-bg))}
+.mode-scene{display:block;width:100%;height:100%}
+.mode-scene text{font-family:var(--font-inter,Inter),sans-serif}
+.mode-scene .sc-card{fill:var(--card-bg);stroke:var(--palette-edge);stroke-width:1}
+.mode-scene .sc-tray{fill:var(--palette-tray)}
+.mode-scene .sc-hot{stroke:var(--palette-accent);stroke-width:1.6}
+.mode-scene .sc-ok{fill:#125441;stroke:#35b98a}
+.mode-scene .sc-shadow{filter:drop-shadow(0 6px 8px #0008)}
+.mode-scene .sc-hot-fill{fill:var(--palette-accent)}
+.mode-scene .sc-bar{fill:var(--palette-edge)}
+.mode-scene .sc-label{fill:var(--chrome-text);font-size:12px;font-weight:700}
+.mode-scene .sc-muted-text{fill:var(--chrome-muted);font-size:13px;font-weight:700}
+.mode-scene .sc-accent-text{fill:var(--palette-accent)}
+.mode-scene .sc-num{fill:var(--palette-accent);font:800 13px var(--font-orbitron,Orbitron),sans-serif}
+.mode-scene .sc-big{fill:var(--chrome-text);font:900 30px var(--font-orbitron,Orbitron),sans-serif}
+.mode-scene .sc-on-image{fill:#fff;filter:drop-shadow(0 2px 6px #000)}
+.mode-scene .sc-vs{fill:var(--chrome-text);font:800 9px var(--font-orbitron,Orbitron),sans-serif}
+.mode-scene .sc-mark{fill:#fff;font-size:13px;font-weight:800}
+.mode-scene .sc-cell{stroke-width:1}
+.mode-scene .sc-ok.sc-cell{fill:#125441;stroke:#35b98a}
+.mode-scene .sc-near,.mode-scene .sc-down{fill:#583c16;stroke:#bc8c40}
+.mode-scene .sc-no{fill:#642839;stroke:#b75065}
+.mode-scene .sc-arrow{fill:none;stroke:var(--palette-accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.mode-scene .sc-wedge{fill:var(--palette-tray);stroke:var(--palette-edge)}
+.mode-scene .sc-wedge--alt{fill:color-mix(in srgb,var(--palette-accent) 35%,var(--card-bg))}
+.mode-scene .sc-track{stroke:var(--palette-edge);stroke-width:6;stroke-linecap:round}
+.mode-scene .sc-range{stroke:var(--palette-accent);stroke-width:6;stroke-linecap:round}
+.mode-scene .sc-person{fill:var(--chrome-muted)}
+.mode-scene .sc-blur{filter:blur(5px)}
 .game-card-body{display:flex;flex-direction:column;gap:.3rem;padding:.95rem 1.05rem 1.1rem}
 .game-card h2{font-size:1.08rem;font-weight:800;line-height:1.2;letter-spacing:-.015em}
 .game-card[data-size="feature"] h2{font-size:clamp(1.15rem,1.6vw,1.4rem)}
@@ -34,8 +52,8 @@
     .game-card:hover h2{color:var(--palette-accent)}
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
-    .game-cover img{transition:transform .3s ease}
-    .game-card:hover .game-cover img{transform:scale(1.04)}
+    .mode-scene{transition:transform .3s ease}
+    .game-card:hover .mode-scene{transform:scale(1.03)}
 }
 
 /* Home page block */
@@ -48,14 +66,12 @@
 @media(max-width:62rem){.game-grid[data-size="compact"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:50rem){
     .game-grid[data-size="feature"]{grid-template-columns:minmax(0,1fr)}
-    .game-card[data-size="feature"] .game-cover{aspect-ratio:2.2/1}
     .game-grid[data-size="compact"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* Phones: compact modes become rows with the cover on the left. */
 @media(max-width:34rem){
     .game-grid[data-size="compact"]{grid-template-columns:minmax(0,1fr)}
     .game-card[data-size="compact"]{flex-direction:row}
-    .game-card[data-size="compact"] .game-cover{flex:none;width:7.5rem;aspect-ratio:auto}
-    .game-card[data-size="compact"] .game-cover small{display:none}
+    .game-card[data-size="compact"] .game-cover{flex:none;width:8.5rem;align-self:center;border-bottom:0;border-inline-end:1px solid var(--card-border)}
     .game-card[data-size="compact"] .game-card-body{padding:.7rem .85rem;justify-content:center}
 }

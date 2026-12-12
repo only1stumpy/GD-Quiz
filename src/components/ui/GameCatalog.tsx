@@ -1,10 +1,10 @@
 "use client";
 
-import { YouTubeThumb } from "./YouTubeThumb";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { activeGames, type GameId } from "@/lib/game-catalog";
-import { featuredGames, gameCovers } from "@/lib/game-covers";
+import { featuredGames } from "@/lib/game-covers";
+import { ModeScene } from "./ModeScene";
 import { trackQuizEvent, createAttemptId } from "@/lib/quiz-events";
 import "./game-catalog.css";
 
@@ -12,21 +12,10 @@ type Game = ReturnType<typeof activeGames>[number];
 
 function GameCard({game,size}:{game:Game;size:"feature"|"compact"}) {
     const t = useTranslations("games");
-    const covers = gameCovers[game.id as GameId];
-    // hqdefault is 4:3 with letterboxing, which a 16:9 crop hides; split halves need the 16:9 mqdefault.
-    // Blurred covers are not worth the larger file either.
-    const large = size === "feature" && covers.length === 1 && game.id !== "daily";
     return (
         <Link className="game-card" data-game={game.id} data-size={size} href={game.href}
               onClick={() => trackQuizEvent("game_selected", game.id, createAttemptId())}>
-            <span className="game-cover" data-split={covers.length > 1 || undefined}>
-                {covers.map(({video}) => (
-                    <YouTubeThumb key={video} video={video} size={large?"hqdefault":"mqdefault"}
-                           alt="" width={large?480:320} height={large?360:180} />
-                ))}
-                {covers.length > 1 && <b aria-hidden="true">vs</b>}
-                <small>{covers.map(({level}) => level).join(" / ")}</small>
-            </span>
+            <span className="game-cover"><ModeScene id={game.id as GameId}/></span>
             <span className="game-card-body">
                 <h2>{t(`${game.id}.title`)}</h2>
                 <p>{t(`${game.id}.summary`)}</p>
