@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { isFeaturedDuelDemon } from "./duel-featured-demons";
 import type { RankedDemon, Pair, Side, PublicDemon, PublicPair } from "./higher-lower-types";
 
-export const STREAK_LIMIT = 50;
+import { STREAK_LIMIT } from "./higher-lower-types";
 
 const FEATURED_DRAW_SHARE = 0.60;
 
@@ -26,7 +26,7 @@ export function pickDemon(
 }
 
 export function duelOrder(pair: Pair, seed: string, streak: number): Record<Side, RankedDemon> {
-    // Legacy tokens and the opening pair keep their original seeded order.
+    // Honor explicit sides on older runs. New rounds independently shuffle both sides.
     const mirrored = pair.anchorSide ? pair.anchorSide === "right" :
         createHash("sha256").update(`sides:${seed}:${streak}`).digest()[0] % 2 === 1;
     return mirrored ? {left: pair.challenger, right: pair.anchor} : {left: pair.anchor, right: pair.challenger};
@@ -37,13 +37,46 @@ export function judgeDuel(pair: Record<Side, RankedDemon>, picked: Side) {
     return {winner, correct: picked === winner, retained: pair[winner]};
 }
 
+// Soft difficulty depends only on correct answers, never on the chosen side.
+// See DUEL.md for boundaries, retention and the sparse-catalog fallback.
+export function duelGap(streak: number) {
+    return streak < 5 ? 500 : streak < 10 ? 250 : streak < 15 ? 100 :
+        streak < 20 ? 50 : streak < 30 ? 25 : streak < 50 ? 10 : 5;
+}
+
 export function nextDuelPair(
-    pool: readonly RankedDemon[], seed: string, draw: number, used: readonly number[],
-    usedRanks: readonly number[], result: ReturnType<typeof judgeDuel>,
+    pool: readonly RankedDemon[], seed: string, streak: number, used: readonly number[],
+    usedRanks: readonly number[], result?: ReturnType<typeof judgeDuel>, previous?: Pair,
 ): Pair | undefined {
-    if (!result.correct) return;
-    const challenger = pickDemon(pool, seed, draw, used, usedRanks, result.retained);
-    return challenger && {anchor: result.retained, challenger, anchorSide: result.winner};
+    if (streak >= STREAK_LIMIT || (result && !result.correct)) return;
+    const gap = duelGap(streak);
+    const ids = new Set(used), ranks = new Set(usedRanks);
+    const fresh = pool.filter(x => !ids.has(x.id) && !ranks.has(x.placement));
+    function challenge(anchor: RankedDemon, anchorWins: number): Pair | undefined {
+        const nearby = fresh.filter(x => x.id !== anchor.id && x.placement !== anchor.placement &&
+            Math.abs(x.placement - anchor.placement) <= gap);
+        const top = anchor.placement <= 5 ? nearby.filter(x => x.placement <= 5) : [];
+        const challenger = pickDemon(top.length ? top : nearby, seed, streak * 2 + 1, [], [], anchor);
+        if (challenger) return {anchor, challenger, anchorWins};
+    }
+    if (result) {
+        const wins = previous?.anchor.id === result.retained.id ? (previous.anchorWins ?? 0) + 1 : 1;
+        if (wins < 3) {
+            const next = challenge(result.retained, wins);
+            if (next) return next;
+        }
+    }
+    // Retire both cards at three wins or if no close challenger remains.
+    // Exclude isolated ranks before drawing to avoid retries and never widen the gap.
+    const places = [...new Set(fresh.map(x => x.placement))].sort((a,b) => a-b);
+    const viable = new Set(places.filter((rank,i) =>
+        rank - places[i-1] <= gap || places[i+1] - rank <= gap));
+    const anchor = pickDemon(fresh.filter(x => viable.has(x.placement)), seed, streak * 2, [], []);
+    return anchor && challenge(anchor, 0);
+}
+
+export function newCards(pair: Pair) {
+    return pair.anchorWins ? [pair.challenger] : [pair.anchor, pair.challenger];
 }
 
 export function publicPair({left, right}: Record<Side, RankedDemon>): PublicPair {

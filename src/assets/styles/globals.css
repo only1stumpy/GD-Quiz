@@ -648,7 +648,7 @@ body.site-body { display:flow-root; }
 .duel-feedback-line { min-height:1.6em; color:var(--chrome-muted,#bfc8d4); }
 .comparison-score dd > span { display:inline-block; }
 
-/* The revealed winner is stable; only the outgoing and incoming opponent move. */
+.duel-refresh { display:inline-block; color:var(--palette-accent-light); }
 @media (prefers-reduced-motion:no-preference) {
   .duel-card:is(:active,[aria-pressed="true"]):not([data-result]) { animation:none; transform:scale(.98); }
   .duel-card[data-side="left"] { --duel-side:-1; }
@@ -664,7 +664,7 @@ body.site-body { display:flow-root; }
   .duel-rank[data-revealed] { animation:duel-reveal 250ms cubic-bezier(.15,.83,.28,1.2) both; }
   .duel-rank-icon path { stroke-dasharray:1; animation:duel-mark-draw 290ms ease-out 110ms both; }
   .comparison-score [data-increased] { animation:duel-score-up 300ms ease-out; }
-  .duel-feedback-line[data-result],.comparison-actions { animation:duel-feedback-in 220ms ease-out both; }
+  .duel-refresh,.duel-feedback-line[data-result],.comparison-actions { animation:duel-feedback-in 220ms ease-out both; }
 }
 @keyframes duel-enter {
   from { opacity:0; transform:translate3d(calc(var(--duel-side,1) * 13px),8px,0) scale(.978); }

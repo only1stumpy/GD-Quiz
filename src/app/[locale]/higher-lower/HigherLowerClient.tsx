@@ -12,14 +12,15 @@ import { localizePath } from "@/i18n/routing";
 import { buttonClass } from "@/components/ui/Button";
 import { createAttemptId, trackQuizEvent, trackGameLink, gameSharePath } from "@/lib/quiz-events";
 import { beforeLocaleSwitch, saveLocaleHandoff, takeLocaleHandoff } from "@/lib/locale-switch";
+import { STREAK_LIMIT } from "@/lib/higher-lower-types";
 import type { HigherLowerAnswer, HigherLowerRound, PublicDemon, Side } from "@/lib/higher-lower-types";
 
-type Play = {round: HigherLowerRound; streak: number; attempt: string | null; answer?: HigherLowerAnswer; selection?: Side; incoming?: Side};
+type Play = {round: HigherLowerRound; streak: number; attempt: string | null; answer?: HigherLowerAnswer; selection?: Side; incoming?: Side | "both"; fresh?: boolean};
 type Failure = "network" | "expired" | "limited";
 const game = "higher-lower";
 const handoff = "higher-lower-duel";
 const sides: Side[] = ["left", "right"];
-// Leave time to read the revealed ranks, then swap the departing card only.
+// Leave time to read the revealed ranks, then animate every changed slot.
 const revealTime = 820;
 const reducedRevealTime = 520;
 
@@ -56,7 +57,7 @@ function DemonCard({demon, side, rank, result, disabled, selected, entering, lea
 function getBest(recordKey:string) {
     try {
         const value = Number(localStorage.getItem(recordKey));
-        return Number.isInteger(value) && value >= 0 && value <= 50 ? value : 0;
+        return Number.isInteger(value) && value >= 0 && value <= STREAK_LIMIT ? value : 0;
     } catch { return 0; }
 }
 
@@ -218,14 +219,16 @@ export default function HigherLowerClient({list}:{list:ListId}) {
 
     useEffect(() => {
         if (!play?.answer?.next || busy) return;
-        const answer = play.answer;
         const next = play.answer.next;
         const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? reducedRevealTime : revealTime;
         const timer = window.setTimeout(() => {
             const activeCard = document.activeElement?.closest<HTMLButtonElement>(".duel-card");
             const nextIds = [next.pair.left.id, next.pair.right.id];
             const moveFocus = activeCard && board.current?.contains(activeCard) && !nextIds.includes(Number(activeCard.dataset.demon));
-            setPlay({round: next, streak: play.streak, attempt: play.attempt, incoming: answer.winner === "left" ? "right" : "left"});
+            const changed = sides.filter(side => play.round.pair[side].id !== next.pair[side].id);
+            const fresh = sides.every(side => !nextIds.includes(play.round.pair[side].id));
+            setPlay({round: next, streak: play.streak, attempt: play.attempt,
+                incoming: changed.length === 2 ? "both" : changed[0], fresh});
             setPicked(undefined);
             if (moveFocus) requestAnimationFrame(() => heading.current?.focus());
         }, delay);
@@ -289,9 +292,9 @@ export default function HigherLowerClient({list}:{list:ListId}) {
                         {sides.map(side => (
                             <DemonCard key={pair[side].id} demon={pair[side]} side={side} selected={selected === side}
                                 disabled={busy || !!reveal || error === "expired"}
-                                entering={!reveal && (play?.incoming === side || play?.streak === 0)}
-                                leaving={!!reveal?.next && reveal.winner !== side}
-                                retained={!reveal && !!play?.incoming && play.incoming !== side}
+                                entering={!reveal && (play?.incoming === "both" || play?.incoming === side || play?.streak === 0)}
+                                leaving={!!reveal?.next && reveal.next.pair[side].id !== pair[side].id}
+                                retained={!reveal && !!play?.incoming && play.incoming !== "both" && play.incoming !== side}
                                 result={reveal ? reveal.winner === side ? "correct" : selected === side ? "wrong" : undefined : undefined}
                                 rank={reveal ? `#${fmt.number(reveal.placements[side])}` : undefined}
                                 onPick={() => { if (!busy && !reveal && error !== "expired") void guess(side); }} />
@@ -300,6 +303,7 @@ export default function HigherLowerClient({list}:{list:ListId}) {
                     </div>
                     <div className="comparison-feedback">
                         <p role="status" className="duel-feedback-line" data-result={reveal ? reveal.correct ? "correct" : "wrong" : undefined}>
+                            {!reveal && play?.fresh && <strong className="duel-refresh">{t("newDuel")}</strong>}
                             {reveal && t(reveal.next ? "correct" : reveal.correct ? "cleared" : "miss", {
                                 count: reveal.streak, name: pair[reveal.winner].name,
                             })}

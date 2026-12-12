@@ -5,8 +5,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
 import { ensureDemonlistCatalog } from "@/lib/demonlist-sync";
-import { duelOrder, judgeDuel, nextDuelPair, pickDemon, publicPair, STREAK_LIMIT } from "@/lib/higher-lower-rules";
+import { duelOrder, judgeDuel, newCards, nextDuelPair, publicPair } from "@/lib/higher-lower-rules";
 import { openRun, resumeRun, sealRun, tokenPattern, RUN_DURATION, type Run } from "@/lib/higher-lower-session";
+import { STREAK_LIMIT } from "@/lib/higher-lower-types";
 import type { HigherLowerAnswer, HigherLowerRound, RankedDemon } from "@/lib/higher-lower-types";
 import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
 
@@ -76,11 +77,10 @@ export async function POST(req: NextRequest) {
         if (input.action === "start") {
             const pool = input.list && input.list!=="global"?alternatePool(input.list):await getCatalog();
             const seed = randomBytes(16).toString("hex");
-            const anchor = pickDemon(pool, seed, 0, [], []);
-            if (!anchor) return json({}, 503);
-            const challenger = pickDemon(pool, seed, 1, [anchor.id], [anchor.placement], anchor);
-            if (!challenger) return json({}, 503);
-            return json(reply({seed, list:input.list, pair: {anchor, challenger}, streak: 0, expires: Date.now() + RUN_DURATION,
+            const pair = nextDuelPair(pool, seed, 0, [], []);
+            if (!pair) return json({}, 503);
+            const {anchor, challenger} = pair;
+            return json(reply({seed, list:input.list, pair, streak: 0, expires: Date.now() + RUN_DURATION,
                 used: [anchor.id, challenger.id], usedRanks: [anchor.placement, challenger.placement]}));
         }
         const run = openRun(input.token, secret, Date.now());
@@ -93,9 +93,13 @@ export async function POST(req: NextRequest) {
         const answer: HigherLowerAnswer = {correct, winner, streak, placements: {left: left.placement, right: right.placement}, next: null};
         if (correct && streak < STREAK_LIMIT) {
             const pool=run.list && run.list!=="global"?alternatePool(run.list):await getCatalog();
-            const pair = nextDuelPair(pool, run.seed, streak + 1, run.used, run.usedRanks, result);
-            if (pair) answer.next = reply({...run, streak, pair,
-                used: [...run.used, pair.challenger.id], usedRanks: [...run.usedRanks, pair.challenger.placement]});
+            const pair = nextDuelPair(pool, run.seed, streak, run.used, run.usedRanks, result, run.pair);
+            if (pair) {
+                const added = newCards(pair);
+                answer.next = reply({...run, streak, pair,
+                    used: [...run.used, ...added.map(x => x.id)],
+                    usedRanks: [...run.usedRanks, ...added.map(x => x.placement)]});
+            }
         }
         return json(answer);
     } catch {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { duelOrder, judgeDuel, nextDuelPair, pickDemon, publicPair } from "../src/lib/higher-lower-rules";
+import { newCards, duelGap, duelOrder, judgeDuel, nextDuelPair, pickDemon, publicPair } from "../src/lib/higher-lower-rules";
 import { openRun, sealRun, resumeRun, type Run } from "../src/lib/higher-lower-session";
 import { isFeaturedDuelDemon } from "../src/lib/duel-featured-demons";
 import { gameCatalog } from "../src/lib/game-catalog";
@@ -25,24 +25,65 @@ describe("Higher or Lower", () => {
         expect(rounds[8]).toEqual(duelOrder(pair, "sample seed", 8));
     });
 
-    test.each(["left", "right"] as const)("preserves the winner on %s for successive rounds", (side) => {
-        const other = side === "left" ? "right" : "left";
-        const ref = {...state, pair: {...pair, anchorSide: side}};
-        const ordered = duelOrder(ref.pair, ref.seed, ref.streak);
-        const result = judgeDuel(ordered, side);
-        const harder = {id: 21, placement: 1, name: "New", holder: ""};
-        const later = {id: 22, placement: 2, name: "Later", holder: ""};
-        const next = nextDuelPair([anchor, challenger, harder], ref.seed, 1, ref.used, ref.usedRanks, result)!;
-        const token = sealRun({...ref, pair: next, streak: ref.streak + 1}, "example secret");
-        const round = openRun(token, "example secret", 1000)!;
-        const shown = duelOrder(round.pair, round.seed, round.streak);
-        expect(shown[side]).toEqual(anchor);
-        expect(shown[other]).toEqual(harder);
-        const returnPick = judgeDuel(shown, other);
-        const third = nextDuelPair([later], ref.seed, 2, [anchor.id, challenger.id, harder.id], [5, 9, 1], returnPick)!;
-        expect(duelOrder(third, ref.seed, ref.streak + 2)[other]).toEqual(harder);
-        expect(duelOrder(third, ref.seed, ref.streak + 2)[side]).toEqual(later);
-        expect(nextDuelPair([harder], ref.seed, 1, ref.used, ref.usedRanks, judgeDuel(ordered, other))).toBeUndefined();
+    test("gap changes after the exact number of wins", () => {
+        for (const [n,before,after] of [[5,500,250],[10,250,100],[15,100,50],[20,50,25],[30,25,10],[50,10,5]]) {
+            expect(duelGap(n-1)).toBe(before);
+            expect(duelGap(n)).toBe(after);
+        }
+    });
+
+    test("top five priority, three wins, fresh pair and sparse pool fallback", () => {
+        const pool = [1,2,3,4,5,100,101,900].map(id => ({...anchor,id,placement:id}));
+        const result = judgeDuel({left:pool[0],right:pool[1]}, "left");
+        const previous = {anchor:pool[0],challenger:pool[1]};
+        const used = [1,2];
+        for (let wins=0;wins<3;wins++) {
+            const next = nextDuelPair(pool,"seed",wins+1,used,used,result,{...previous,anchorWins:wins})!;
+            expect(next.anchorWins).toBe((wins+1)%3);
+            if(wins<2){
+                expect(next.anchor.id).toBe(1);
+                expect(next.challenger.placement).toBeLessThanOrEqual(5);
+            }else{
+                expect(used.includes(next.anchor.id)).toBe(false);
+                expect(used.includes(next.challenger.id)).toBe(false);
+            }
+            used.push(next.challenger.id);
+        }
+        const isolated = nextDuelPair(pool,"seed",51,[1,2,3,4,5],[1,2,3,4,5],result,previous)!;
+        expect(new Set([isolated.anchor.id,isolated.challenger.id])).toEqual(new Set([100,101]));
+        expect(nextDuelPair(pool,"seed",1,[],[],{...result,correct:false})).toBeUndefined();
+    });
+
+    test("100 wins keep the gap, encrypted state, side shuffle and pair uniqueness", () => {
+        const pool=Array.from({length:430},(_,i)=>({...anchor,id:i+1,placement:i+1}));
+        const used:number[]=[], played=new Set<string>(), sides=new Set<string>();
+        let next=nextDuelPair(pool,state.seed,0,[],[])!;
+        let last=0, wins=0;
+        for(let streak=0;streak<100;streak++){
+            const added=newCards(next);
+            for(const x of added){
+                expect(used.includes(x.id)).toBe(false);
+                used.push(x.id);
+            }
+            const token=sealRun({...state,streak,pair:next,used,usedRanks:used},"key");
+            const restored=openRun(token,"key",1000)!;
+            const shown=duelOrder(restored.pair,state.seed,streak);
+            const key=[shown.left.id,shown.right.id].sort().join("-");
+            expect(played.has(key)).toBe(false);
+            played.add(key);
+            const diff=shown.left.placement-shown.right.placement;
+            expect(Math.abs(diff)).toBeLessThanOrEqual(duelGap(streak));
+            if(next.anchorWins)sides.add(shown.left.id===last?"left":"right");
+            const result=judgeDuel(shown,diff<0?"left":"right");
+            wins=last===result.retained.id?wins+1:1;
+            last=result.retained.id;
+            expect(wins).toBeLessThanOrEqual(3);
+            const advance=()=>nextDuelPair(pool,state.seed,streak+1,used,used,result,restored.pair);
+            next=advance()!;
+            expect(next).toEqual(advance());
+        }
+        expect(next).toBeUndefined();
+        expect(sides.size).toBe(2);
     });
 
     test("filters already-played levels and ranks even when ranks change", () => {
