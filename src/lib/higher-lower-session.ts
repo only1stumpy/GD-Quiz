@@ -31,6 +31,11 @@ export function sealRun(run: Run, secret: string) {
     return Buffer.concat([nonce, cipher.getAuthTag(), ciphertext]).toString("base64url");
 }
 
+/** Identifies one duel of one run. A wrong answer ends the run, so the streak numbers the duels. */
+export function duelRound(run: Run) {
+    return `${run.seed}:${run.streak}`;
+}
+
 export function resumeRun(token:string, secret:string, now:number, list:NonNullable<Run["list"]>){
     const run=openRun(token,secret,now);
     return run && (run.list??"global")===list ? run : null;

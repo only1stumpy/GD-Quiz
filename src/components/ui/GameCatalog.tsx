@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { YouTubeThumb } from "./YouTubeThumb";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { activeGames, type GameId } from "@/lib/game-catalog";
@@ -21,7 +21,7 @@ function GameCard({game,size}:{game:Game;size:"feature"|"compact"}) {
               onClick={() => trackQuizEvent("game_selected", game.id, createAttemptId())}>
             <span className="game-cover" data-split={covers.length > 1 || undefined}>
                 {covers.map(({video}) => (
-                    <Image key={video} src={`https://img.youtube.com/vi/${video}/${large?"hqdefault":"mqdefault"}.jpg`}
+                    <YouTubeThumb key={video} video={video} size={large?"hqdefault":"mqdefault"}
                            alt="" width={large?480:320} height={large?360:180} />
                 ))}
                 {covers.length > 1 && <b aria-hidden="true">vs</b>}

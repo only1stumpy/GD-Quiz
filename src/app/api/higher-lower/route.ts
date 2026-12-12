@@ -6,11 +6,13 @@ import { z } from "zod";
 import prisma from "@/lib/db";
 import { ensureDemonlistCatalog } from "@/lib/demonlist-sync";
 import { duelOrder, judgeDuel, newCards, nextDuelPair, publicPair } from "@/lib/higher-lower-rules";
-import { openRun, resumeRun, sealRun, tokenPattern, RUN_DURATION, type Run } from "@/lib/higher-lower-session";
+import { duelRound, openRun, resumeRun, sealRun, tokenPattern, RUN_DURATION, type Run } from "@/lib/higher-lower-session";
 import { STREAK_LIMIT } from "@/lib/higher-lower-types";
 import type { HigherLowerAnswer, HigherLowerRound, RankedDemon } from "@/lib/higher-lower-types";
-import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
-import { claimAnswer } from "@/lib/answer-lock";
+import { applyRateLimit, rateLimiters, redis } from "@/lib/ratelimit";
+import { createAnswerLock } from "@/lib/answer-lock";
+
+const claimAnswer = createAnswerLock(redis);
 
 export const maxDuration = 40;
 const limit = 6144;
@@ -86,7 +88,8 @@ export async function POST(req: NextRequest) {
         }
         const run = openRun(input.token, secret, Date.now());
         if (!run) return json({}, 410);
-        const side = await claimAnswer("duel", input.token, input.side, (run.expires - Date.now()) / 1000);
+        // Keyed by run and duel: resume re-seals the same duel under a new token.
+        const side = await claimAnswer("duel", duelRound(run), input.side, (run.expires - Date.now()) / 1000);
         if (side !== "left" && side !== "right") return json({}, 503);
         const ordered = duelOrder(run.pair, run.seed, run.streak);
         const {left, right} = ordered;

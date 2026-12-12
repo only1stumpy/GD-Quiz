@@ -1,6 +1,6 @@
 import {createHash,createHmac,randomUUID,timingSafeEqual} from "node:crypto";
 import {rouletteRound} from "./roulette";
-import {frameRound} from "./frames";
+import {frameAnswerRound,frameRound} from "./frames";
 import global from "./global-snapshot.json";
 import others,{rankNames} from "./rankings";
 import archive from "./previous-rankings.json";
@@ -82,6 +82,17 @@ export function searchRound(list:ListId,query:string,mode:Mode,key:string,now:nu
         if(decode(token,key,prior.version))return search(list,query,prior);
     }
     return search(list,query,today);
+}
+/**
+ * Names the round a token is at: its run and how many answers it already holds. Used to
+ * lock answers per round rather than per token string. Roulette is self-reported and has none.
+ */
+export function answerRound(mode:Mode,list:ListId,key:string,now:number,token:string,historyByDay=previous):string|null{
+    if(mode==="roulette")return null;
+    if(mode==="frames")return frameAnswerRound(key,token);
+    const state=decode(token,key,catalogAt(now,historyByDay).version)
+        ??(mode==="daily"?null:decode(token,key,catalogAt(now-86400000,historyByDay).version));
+    return state&&state.mode===mode&&state.list===list?`${state.nonce}:${state.answers.length}`:null;
 }
 export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,answer?:string,historyByDay=previous):Board|null{
     if(!key || !available(mode,list)) return null;

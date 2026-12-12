@@ -18,16 +18,27 @@ export function usableFrames(input:Frame[]){
 const pool=usableFrames(frames);
 export const framesEnabled=pool.length>0;
 
+const signer=(key:string,items:Frame[])=>(value:string)=>createHmac("sha256",key).update("frames/1/"+items.map(f=>f.id).join(",")+"/"+value).digest();
+function openFrame(sign:(value:string)=>Buffer,token:string):State|null{
+    const [body,mac,extra]=token.split(".");
+    if(extra!==undefined||!/^[a-f0-9]{64}$/.test(mac)||!timingSafeEqual(sign(body),Buffer.from(mac,"hex")))return null;
+    return JSON.parse(Buffer.from(body,"base64url").toString());
+}
+/** The round a frames token is at: run, frame and attempt. See answerRound in arcade.ts. */
+export function frameAnswerRound(key:string,token:string,items=pool){
+    const state=items.length&&key?openFrame(signer(key,items),token):null;
+    return state?`${state.nonce}:${state.offset}:${state.attempts.length}`:null;
+}
+
 // The client sees its guesses and one pre-rendered image. The seed is a server HMAC.
 export function frameRound(key:string,now:number,token?:string,answer?:string,items=pool):Board|null{
     if(!items.length||!key||(!token&&answer!==undefined))return null;
-    const sign=(value:string)=>createHmac("sha256",key).update("frames/1/"+items.map(f=>f.id).join(",")+"/"+value).digest();
+    const sign=signer(key,items);
     let state:State;
     if(token){
-        const [body,mac,extra]=token.split(".");
-        if(extra!==undefined||!/^[a-f0-9]{64}$/.test(mac)||!timingSafeEqual(sign(body),Buffer.from(mac,"hex")))return null;
-        state=JSON.parse(Buffer.from(body,"base64url").toString());
-        if(state.expires<=now)return null;
+        const opened=openFrame(sign,token);
+        if(!opened||opened.expires<=now)return null;
+        state=opened;
     }else state={nonce:randomUUID(),expires:now+86400000,attempts:[],offset:0};
     const start=sign("pick/"+state.nonce).readUInt32BE()%items.length;
     const frame=()=>items[(start+state.offset)%items.length];

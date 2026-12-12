@@ -1,7 +1,7 @@
 "use client";
 
 import {lists} from "@/lib/lists";
-import Image from "next/image";
+import { YouTubeThumb } from "@/components/ui/YouTubeThumb";
 import { useFormatter } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import getVideoId from "@/functions/getVideoId";
@@ -77,7 +77,7 @@ export default function ResultPage() {
                             return (
                                 <li key={level.id} className={`${isCorrect ? "border-l-emerald-400 bg-emerald-950/70" : "border-l-rose-400 bg-rose-950/60"} flex items-center gap-3 rounded-xl border border-l-4 border-white/15 p-3 sm:gap-4`}>
                                     {videoId && (
-                                        <Image src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`} alt=""
+                                        <YouTubeThumb video={videoId} size="mqdefault" alt=""
                                                width={320} height={180} className="aspect-video w-24 shrink-0 rounded-md border border-white/10 object-cover sm:w-40" />
                                     )}
                                     <div className="min-w-0 flex-1">

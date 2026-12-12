@@ -5,7 +5,7 @@ import SaveScore from "@/components/ui/SaveScore";
 import {ListPicker} from "@/components/ui/ListPicker";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
+import { YouTubeThumb } from "@/components/ui/YouTubeThumb";
 import {GameBackLink} from "@/components/ui/GameBackLink";
 import { isAppLocale } from "@/i18n/locales";
 import { localizePath } from "@/i18n/routing";
@@ -36,7 +36,7 @@ function DemonCard({demon, side, rank, result, disabled, selected, entering, lea
             onClick={onPick}>
             <span className="duel-art" aria-hidden="true">
                 {demon.videoId && !imageFailed && (
-                    <Image src={`https://img.youtube.com/vi/${demon.videoId}/hqdefault.jpg`} alt="" fill
+                    <YouTubeThumb video={demon.videoId} alt="" fill
                         sizes="(max-width: 48rem) 45vw, 430px" loading="eager" onError={() => setImageFailed(true)} />
                 )}
                 <span className="duel-emblem">{Array.from(demon.name)[0]?.toUpperCase()}</span>
