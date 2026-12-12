@@ -10,15 +10,16 @@ type Level = {id:number;name:string;rank:number;holder:string;creator?:string|nu
 export function snapshot(globalData:typeof global, otherData:typeof others){
     const global=globalData,others=otherData;
     const catalogs:Record<ListId,Level[]>={global:global.rows,...others};
-    const duplicateNames=new Set<string>();
+    const duplicates=new WeakSet<Level>();
     for(const catalog of Object.values(catalogs)){
-        const seen=new Set<string>();
+        const seen=new Map<string,Level>();
         for(const row of catalog){
-            if(seen.has(row.name))duplicateNames.add(row.name);
-            seen.add(row.name);
+            const first=seen.get(row.name);
+            if(first){duplicates.add(first);duplicates.add(row)}
+            else seen.set(row.name,row);
         }
     }
-    const label=(x:Level)=>duplicateNames.has(x.name)?x.name+(x.holder?" · "+x.holder:""):x.name;
+    const label=(x:Level)=>duplicates.has(x)&&x.holder?x.name+" · "+x.holder:x.name;
     const version=createHash("sha256").update(JSON.stringify([global,others])).digest("hex");
     return {catalogs,label,version,retro:global.retro};
 }

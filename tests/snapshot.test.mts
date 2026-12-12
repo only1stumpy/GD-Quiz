@@ -21,6 +21,13 @@ test("two imports preserve the first UTC snapshot and one midnight of overlap",(
     expect(read().map((x:{day:number})=>x.day)).toEqual([1,2]);
  }finally{rmSync(dir,{recursive:true,force:true})}
 });
+test("duplicate names in another ranking do not change a unique challenge label",()=>{
+ const challenge={...others.challenge[0],name:"Same"};
+ const ill=others.ill.slice(0,2).map((x,i)=>({...x,name:"Same",holder:"Player"+i}));
+ const edition=snapshot(global,{challenge:[challenge],ill});
+ expect(edition.label(challenge)).toBe("Same");
+ expect(ill.map(row=>edition.label(row))).toEqual(["Same · Player0","Same · Player1"]);
+});
 test("same Daily and search for returning and new players during a rank change",()=>{
  const old=snapshot(global,{...others,challenge:[{...others.challenge[0],name:"Archived Level",rank:333}]});
  const history=new Map([[0,old]]);
