@@ -1,4 +1,5 @@
 import {createHash,createHmac,randomUUID,timingSafeEqual} from "node:crypto";
+import {frameRound} from "./frames";
 import global from "./global-snapshot.json";
 import others from "./other-snapshots.json";
 import {available,columns,type Board,type ListId,type Mode} from "./lists";
@@ -61,6 +62,7 @@ function shuffle<T>(values:T[],seed:string){
 }
 export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,answer?:string):Board|null{
     if(!key || !available(mode,list)) return null;
+    if(mode==="frames")return frameRound(key,now,token,answer);
     const daily=mode==="daily", guessing=daily||mode==="gdle";
     const state:State|null=token?decode(token,key):{mode,list,nonce:randomUUID(),expires:daily?(day(now)+1)*86400000:now+86400000,answers:[]};
     if(!state || state.expires<=now || mode!==state.mode || list!==state.list || (!token && answer!==undefined)) return null;

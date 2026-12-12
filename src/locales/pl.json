@@ -128,6 +128,7 @@
     "copy": "Link skopiowany"
   },
   "seo": {
+    "frames": {"title":"Zgadnij po obrazku · Geometry Dash Quiz","description":"Odgadnij poziom w 8 próbach. Błąd lub pominięcie wyostrza obraz."},
     "daily": {
       "title": "Zagadka dnia · Geometry Dash Quiz",
       "description": "Zgadnij poziom w 8 próbach. Zmiana o 00:00 UTC."
@@ -182,6 +183,9 @@
     }
   },
     "arcade": {
+    "skip": "Pomiń",
+    "source": "Film z weryfikacji",
+    "broken": "Brak zdjęć. Spróbuj kolejnej rundy.",
     "hint": "Strzałki wskazują cel. ↑ oznacza bliżej pierwszego miejsca, dłuższy poziom lub więcej obiektów. ✓ oznacza zgodność.",
       "rank": "Miejsce",
       "creator": "Twórca",
@@ -200,6 +204,7 @@
       "answer": "Odpowiedź"
     },
   "games": {
+    "frames": {"title":"Zgadnij po obrazku","summary":"Odgadnij poziom w 8 próbach. Błąd lub pominięcie wyostrza obraz.","action":"Zagraj"},
     "daily": {
       "title": "Zagadka dnia",
       "summary": "Zgadnij poziom w 8 próbach. Zmiana o 00:00 UTC.",

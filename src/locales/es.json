@@ -128,6 +128,7 @@
     "copy": "Enlace copiado"
   },
   "seo": {
+    "frames": {"title":"Adivina la captura · Geometry Dash Quiz","description":"Encuentra el nivel en 8 intentos. Cada fallo o salto aclara la imagen."},
     "daily": {
       "title": "Reto diario · Geometry Dash Quiz",
       "description": "Adivina el nivel en 8 intentos. Cambia a las 00:00 UTC."
@@ -182,6 +183,9 @@
     }
   },
     "arcade": {
+    "skip": "Saltar",
+    "source": "Vídeo de verificación",
+    "broken": "No hay imágenes disponibles. Prueba otra ronda.",
     "hint": "Las flechas apuntan al objetivo. ↑ indica más cerca del puesto 1, mayor duración o más objetos. ✓ indica coincidencia.",
       "rank": "Puesto",
       "creator": "Creador",
@@ -200,6 +204,7 @@
       "answer": "Respuesta"
     },
   "games": {
+    "frames": {"title":"Adivina la captura","summary":"Encuentra el nivel en 8 intentos. Cada fallo o salto aclara la imagen.","action":"Jugar"},
     "daily": {
       "title": "Reto diario",
       "summary": "Adivina el nivel en 8 intentos. Cambia a las 00:00 UTC.",

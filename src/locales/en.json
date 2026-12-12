@@ -128,6 +128,7 @@
     "copy": "Link copied to clipboard"
   },
   "seo": {
+    "frames": {"title":"Guess the screenshot · Geometry Dash Quiz","description":"Find the level in 8 tries. Each miss or skip sharpens the image."},
     "daily": {
       "title": "Daily · Geometry Dash Quiz",
       "description": "Guess the level in 8 tries. A new puzzle at midnight UTC."
@@ -182,6 +183,9 @@
     }
   },
     "arcade": {
+    "skip": "Skip",
+    "source": "Verification video",
+    "broken": "No frames available. Try another round.",
     "hint": "Arrows point to the target. ↑ means closer to #1, longer or more objects. ✓ means a match.",
       "rank": "Rank",
       "creator": "Creator",
@@ -200,6 +204,7 @@
       "answer": "Answer"
     },
   "games": {
+    "frames": {"title":"Guess the screenshot","summary":"Find the level in 8 tries. Each miss or skip sharpens the image.","action":"Play"},
     "daily": {
       "title": "Daily",
       "summary": "Guess the level in 8 tries. A new puzzle at midnight UTC.",

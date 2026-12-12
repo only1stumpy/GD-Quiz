@@ -128,6 +128,7 @@
     "copy": "Link copiado"
   },
   "seo": {
+    "frames": {"title":"Adivinhe pela imagem · Geometry Dash Quiz","description":"Descubra o nível em 8 tentativas. Cada erro ou salto revela mais detalhes."},
     "daily": {
       "title": "Desafio diário · Geometry Dash Quiz",
       "description": "Adivinhe o nível em 8 tentativas. Muda às 00:00 UTC."
@@ -182,6 +183,9 @@
     }
   },
     "arcade": {
+    "skip": "Pular",
+    "source": "Vídeo de verificação",
+    "broken": "Sem imagens disponíveis. Tente outra rodada.",
     "hint": "As setas apontam para o alvo. ↑ indica mais perto do 1º lugar, maior duração ou mais objetos. ✓ indica valor igual.",
       "rank": "Posição",
       "creator": "Criador",
@@ -200,6 +204,7 @@
       "answer": "Resposta"
     },
   "games": {
+    "frames": {"title":"Adivinhe pela imagem","summary":"Descubra o nível em 8 tentativas. Cada erro ou salto revela mais detalhes.","action":"Jogar"},
     "daily": {
       "title": "Desafio diário",
       "summary": "Adivinhe o nível em 8 tentativas. Muda às 00:00 UTC.",

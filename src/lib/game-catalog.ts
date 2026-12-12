@@ -6,5 +6,8 @@ export const gameCatalog = [
     ...modes.map(id=>({id,href:`/games/${id}`,icon:id})),
 ] as const;
 
+export function activeGames(framesEnabled:boolean){
+    return gameCatalog.filter(game=>game.id!=="frames"||framesEnabled);
+}
 export type GameId = typeof gameCatalog[number]["id"];
 export const gameIds = gameCatalog.map(({id}) => id) as [GameId, ...GameId[]];

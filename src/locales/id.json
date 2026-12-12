@@ -128,6 +128,7 @@
     "copy": "Tautan disalin"
   },
   "seo": {
+    "frames": {"title":"Tebak dari gambar · Geometry Dash Quiz","description":"Tebak level dalam 8 percobaan. Setiap kesalahan atau lewatan memperjelas gambar."},
     "daily": {
       "title": "Tantangan harian · Geometry Dash Quiz",
       "description": "Tebak level dalam 8 percobaan. Berganti pukul 00:00 UTC."
@@ -182,6 +183,9 @@
     }
   },
     "arcade": {
+    "skip": "Lewati",
+    "source": "Video verifikasi",
+    "broken": "Gambar tidak tersedia. Coba babak lain.",
     "hint": "Panah mengarah ke target. ↑ berarti lebih dekat ke peringkat 1, lebih panjang atau lebih banyak objek. ✓ berarti cocok.",
       "rank": "Peringkat",
       "creator": "Pembuat",
@@ -200,6 +204,7 @@
       "answer": "Jawaban"
     },
   "games": {
+    "frames": {"title":"Tebak dari gambar","summary":"Tebak level dalam 8 percobaan. Setiap kesalahan atau lewatan memperjelas gambar.","action":"Main"},
     "daily": {
       "title": "Tantangan harian",
       "summary": "Tebak level dalam 8 percobaan. Berganti pukul 00:00 UTC.",

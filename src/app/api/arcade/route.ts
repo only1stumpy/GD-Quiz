@@ -1,6 +1,7 @@
 import type {NextRequest} from "next/server";
 import {z} from "zod";
 import {play,search} from "@/lib/arcade";
+import {framesEnabled} from "@/lib/frames";
 import {modes} from "@/lib/lists";
 import {applyRateLimit,rateLimiters} from "@/lib/ratelimit";
 
@@ -13,6 +14,7 @@ export async function POST(req:NextRequest){
     const parsed=schema.safeParse(await req.json().catch(()=>null));
     if(!parsed.success)return fail(400);
     const {list,mode,token,answer,query}=parsed.data;
+    if(mode==="frames"&&!framesEnabled)return fail(503);
     const limited=await applyRateLimit(req,rateLimiters.arcade,true);
     if(limited)return limited;
     if(query!==undefined)return Response.json(search(list,query));

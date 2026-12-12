@@ -128,6 +128,7 @@
     "copy": "Bağlantı kopyalandı"
   },
   "seo": {
+    "frames": {"title":"Ekran görüntüsünden bul · Geometry Dash Quiz","description":"8 denemede seviyeyi bul. Her hata veya pas görüntüyü netleştirir."},
     "daily": {
       "title": "Günlük bilmece · Geometry Dash Quiz",
       "description": "8 denemede seviyeyi bul. Saat 00:00 UTC’de yenilenir."
@@ -182,6 +183,9 @@
     }
   },
     "arcade": {
+    "skip": "Pas geç",
+    "source": "Doğrulama videosu",
+    "broken": "Görüntü yok. Yeni tur dene.",
     "hint": "Oklar hedefi gösterir. ↑ birinciliğe daha yakın, daha uzun veya daha çok nesne demektir. ✓ eşleşmeyi gösterir.",
       "rank": "Sıra",
       "creator": "Yapımcı",
@@ -200,6 +204,7 @@
       "answer": "Yanıt"
     },
   "games": {
+    "frames": {"title":"Ekran görüntüsünden bul","summary":"8 denemede seviyeyi bul. Her hata veya pas görüntüyü netleştirir.","action":"Oyna"},
     "daily": {
       "title": "Günlük bilmece",
       "summary": "8 denemede seviyeyi bul. Saat 00:00 UTC’de yenilenir.",

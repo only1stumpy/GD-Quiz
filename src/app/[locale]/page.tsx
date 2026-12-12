@@ -9,4 +9,5 @@ export async function generateMetadata({params}: PageProps<"/[locale]">) {
   return pageMetadata(locale, "home", "/");
 }
 
-export default HomeClient;
+import {framesEnabled} from "@/lib/frames";
+export default function Home(){return <HomeClient framesEnabled={framesEnabled}/>;}

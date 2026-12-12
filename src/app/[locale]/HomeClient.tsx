@@ -7,7 +7,7 @@ import { useLocales } from "@/hooks/useLocales";
 import { GameCatalog } from "@/components/ui/GameCatalog";
 import { HomeMotion } from "@/components/ui/HomeMotion";
 
-export default function Home() {
+export default function Home({framesEnabled}:{framesEnabled:boolean}) {
     const { locale } = useLocales();
     const [skipIntro, setSkipIntro] = useState(false);
     useLayoutEffect(() => {
@@ -22,7 +22,7 @@ export default function Home() {
                     <h1 id="home-title" className="site-home-title">GDQuiz</h1>
                     <p className="hero-lead">{locale("games.intro")}</p>
                 </div>
-                <GameCatalog />
+                <GameCatalog framesEnabled={framesEnabled}/>
                 <HomeMotion replayLabel={locale("home.replayMotion")} skipIntro={skipIntro} />
             </section>
         </div>

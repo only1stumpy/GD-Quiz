@@ -3,6 +3,7 @@ import others from "../src/lib/other-snapshots.json";
 import {judgeDuel,pickDemon} from "../src/lib/higher-lower-rules";
 import {isFeaturedDuelDemon} from "../src/lib/duel-featured-demons";
 import {expect,test} from "bun:test";
+import {framesEnabled} from "../src/lib/frames";
 import {play,clues,normalize,tolerance} from "../src/lib/arcade";
 import {modes,available} from "../src/lib/lists";
 test("UTC rollover and authenticated replay",()=>{
@@ -66,7 +67,7 @@ test("exact hit, inclusive tolerance and loss",()=>{
 test("supported pools and bounds",()=>{
  for(const mode of modes)for(const list of ["global","ill","challenge"] as const){
    const run=play(mode,list,"key",0);
-   expect(!!run).toBe(available(mode,list));
+   expect(!!run).toBe(available(mode,list)&&(mode!=="frames"||framesEnabled));
    if(mode==="roulette" && run){
      for(const guess of [0,run.max!+1]) expect(play(mode,list,"key",0,run.token,String(guess))).toBeNull();
      for(const guess of [1,run.max!]) expect(play(mode,list,"key",0,run.token,String(guess))?.result).toBeDefined();
