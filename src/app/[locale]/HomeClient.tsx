@@ -8,16 +8,21 @@ import { buttonClass } from "@/components/ui/Button";
 import { HomeCard } from "@/components/ui/HomeCard";
 import { HomeMotion, useHomeReveals } from "@/components/ui/HomeMotion";
 import { locales } from "@/i18n/locales";
+import type {homeOverview} from "@/lib/home-overview";
+import {useFormatter} from "next-intl";
 
-export default function Home() {
+export default function Home({overview}:{overview:typeof homeOverview}) {
     const { locale } = useLocales();
+    const fmt=useFormatter();
     const [skipIntro, setSkipIntro] = useState(false);
     useLayoutEffect(() => {
         if (takeLocaleHandoff<boolean>("home")) setSkipIntro(true);
     }, []);
     const container = useHomeReveals<HTMLDivElement>(skipIntro);
     const stats = [
-        { value:"1800+", label:locale("home.hardest") },
+        { value:overview.games, label:locale("home.modes") },
+        { value:overview.listCount, label:locale("home.rankings") },
+        { value:fmt.number(overview.entries), label:locale("home.entries") },
         { value:locales.length, label:locale("home.interfaceLanguages") },
     ];
 
@@ -30,25 +35,25 @@ export default function Home() {
                     <p className="hero-lead">{locale("games.intro")}</p>
                     <div className="hero-actions">
                         <Link href="/games" className={buttonClass("main")}>
-                            {locale("games.daily.action")}
+                            {locale("home.button")}
                         </Link>
                         <p className="hero-by">{locale("home.by", {author:"only1stumpy"})}</p>
                     </div>
                 </div>
-                <HomeMotion replayLabel={locale("home.replayMotion")} skipIntro={skipIntro} />
+                <HomeMotion podiums={overview.podiums} replayLabel={locale("home.replayMotion")} skipIntro={skipIntro} />
             </section>
             <dl className="hero-stats" data-home-reveal>
                 {stats.map(({value,label}) => (
-                    <div key={value}>
+                    <div key={label}>
                         <dt>{label}</dt>
                         <dd>{value}</dd>
                     </div>
                 ))}
             </dl>
             <section className="feature-grid" data-home-reveal>
-                <HomeCard badge="◇" title={locale("home.legendary")} description={locale("home.brutal")} />
-                <HomeCard badge="▷" title={locale("home.epic")} description={locale("home.vid")} />
-                <HomeCard badge="✦" title={locale("home.ultimate")} description={locale("home.mastery")} />
+                <HomeCard badge="comparison" title={locale("home.compare")} description={locale("home.compareDesc")} />
+                <HomeCard badge="daily" title={locale("home.guess")} description={locale("home.guessDesc")} />
+                <HomeCard badge="retro" title={locale("home.history")} description={locale("home.historyDesc")} />
             </section>
         </div>
     );

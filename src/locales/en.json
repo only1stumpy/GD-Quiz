@@ -30,17 +30,18 @@
   },
   "home": {
     "replayMotion": "Replay ranking demo",
-    "desc": "How well do you know Geometry Dash? Rank demons from hardest to easiest, then see how your picks compare with the Global Demonlist.",
-    "button": "Start Challenge",
-    "hardest": "Hardest levels",
+    "button": "Play",
+    "by": "by {author}",
     "interfaceLanguages": "Interface languages",
-    "legendary": "Legendary levels",
-    "brutal": "From Grief to The Golden and Acu, can you rank the hardest levels?",
-    "epic": "Epic showcases",
-    "vid": "Watch skilled players tackle impossible levels before you place them in your ranking.",
-    "ultimate": "The ultimate test",
-    "mastery": "Compare your ranking with the Global Demonlist. Can you get every level right?",
-    "by": "by {author}"
+    "modes": "Game modes",
+    "rankings": "Rankings",
+    "entries": "Ranked entries",
+    "compare": "Compare difficulty",
+    "compareDesc": "Rank demons, pick the harder level in a duel or guess its exact position in Roulette. Each hit narrows the margin for error.",
+    "guess": "Follow the clues",
+    "guessDesc": "Everyone on the same list gets one daily puzzle and eight guesses. Keep playing in GD-le or name the player who verified a level.",
+    "history": "Revisit the rankings",
+    "historyDesc": "Who made the top ten last year? Explore past rankings, guess where levels debuted and count the players who reached 100%."
   },
   "quizPage": {
     "title": "Choose a difficulty",

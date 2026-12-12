@@ -30,17 +30,18 @@
   },
   "home": {
     "replayMotion": "Repetir demonstração de ranking",
-    "desc": "Quanto você sabe de Geometry Dash? Ordene os demônios do mais difícil ao mais fácil e compare seu ranking com a Global Demonlist.",
-    "button": "Começar o desafio",
-    "hardest": "Fases mais difíceis",
+    "button": "Jogar",
+    "by": "por {author}",
     "interfaceLanguages": "Idiomas da interface",
-    "legendary": "Fases lendárias",
-    "brutal": "De Grief a The Golden e Acu, você consegue classificar as fases mais difíceis?",
-    "epic": "Jogadas incríveis",
-    "vid": "Veja jogadores habilidosos vencerem fases impossíveis antes de classificá-las.",
-    "ultimate": "O teste definitivo",
-    "mastery": "Compare seu ranking com a Global Demonlist. Você consegue acertar todas as fases?",
-    "by": "por {author}"
+    "modes": "Modos de jogo",
+    "rankings": "Rankings",
+    "entries": "Posições nos rankings",
+    "compare": "Compare a dificuldade",
+    "compareDesc": "Ordene os demônios, escolha o mais difícil no duelo ou adivinhe sua posição na roleta. A margem de erro diminui a cada acerto.",
+    "guess": "Siga as pistas",
+    "guessDesc": "Todos na mesma lista têm o mesmo desafio diário e oito tentativas. Continue no GD-le ou adivinhe quem verificou o nível.",
+    "history": "Relembre os rankings",
+    "historyDesc": "Quem estava no top 10 há um ano? Adivinhe em que posição o nível estreou e quantos jogadores chegaram a 100%."
   },
   "quizPage": {
     "title": "Escolha a dificuldade",

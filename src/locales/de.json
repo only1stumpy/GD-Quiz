@@ -30,17 +30,18 @@
   },
   "home": {
     "replayMotion": "Rangdemo erneut abspielen",
-    "desc": "Wie gut kennst du Geometry Dash? Sortiere Dämonen von schwer bis leicht und vergleiche dein Ranking mit der Global Demonlist.",
-    "button": "Challenge starten",
-    "hardest": "Schwierigste Level",
+    "button": "Spielen",
+    "by": "von {author}",
     "interfaceLanguages": "Menüsprachen",
-    "legendary": "Legendäre Level",
-    "brutal": "Von Grief bis The Golden und Acu: Wie würdest du die schwersten Level einordnen?",
-    "epic": "Spektakuläre Runs",
-    "vid": "Sieh erfahrenen Spielern bei fast unmöglichen Leveln zu, bevor du sie einordnest.",
-    "ultimate": "Der ultimative Test",
-    "mastery": "Vergleiche dein Ranking mit der Global Demonlist. Ordnet sich jedes Level richtig ein?",
-    "by": "von {author}"
+    "modes": "Spielmodi",
+    "rankings": "Ranglisten",
+    "entries": "Listeneinträge",
+    "compare": "Vergleiche die Schwierigkeit",
+    "compareDesc": "Sortiere Dämonen, wähle im Duell das schwerere Level oder errate den Rang im Roulette. Mit jedem Treffer sinkt die Toleranz.",
+    "guess": "Folge den Hinweisen",
+    "guessDesc": "Pro Liste gibt es ein gemeinsames Tagesrätsel mit acht Versuchen. Spiele danach GD-le oder rate, wer das Level verifiziert hat.",
+    "history": "Blick zurück",
+    "historyDesc": "Wer war vor einem Jahr in den Top 10? Errate den ersten Rang eines Levels und wie viele Spieler es zu 100 % geschafft haben."
   },
   "quizPage": {
     "title": "Schwierigkeit wählen",

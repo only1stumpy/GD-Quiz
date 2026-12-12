@@ -169,11 +169,6 @@
     background:linear-gradient(117deg,var(--palette-glass-a),var(--palette-glass-b));
   }
   .hero-stats>div+div { border-color:var(--card-border); }
-  .feature-grid article>p:first-child {
-    border-color:var(--palette-edge);
-    background:var(--palette-tray);
-    color:var(--palette-metal);
-  }
   .ui-button--main,.ui-button--main:hover:not(:disabled) {
     color:var(--palette-ink);
     border-color:var(--palette-accent-light);

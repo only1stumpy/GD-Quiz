@@ -30,17 +30,18 @@
   },
   "home": {
     "replayMotion": "Putar ulang demo peringkat",
-    "desc": "Seberapa baik kamu mengenal Geometry Dash? Urutkan demon dari tersulit ke termudah, lalu bandingkan dengan Global Demonlist.",
-    "button": "Mulai tantangan",
-    "hardest": "Level tersulit",
+    "button": "Main",
+    "by": "oleh {author}",
     "interfaceLanguages": "Bahasa antarmuka",
-    "legendary": "Level legendaris",
-    "brutal": "Dari Grief hingga The Golden dan Acu, bisakah kamu mengurutkan level yang paling sulit?",
-    "epic": "Aksi luar biasa",
-    "vid": "Tonton pemain andal menaklukkan level yang mustahil sebelum menyusun peringkatmu.",
-    "ultimate": "Ujian sesungguhnya",
-    "mastery": "Bandingkan peringkatmu dengan Global Demonlist. Bisakah kamu menebak semua posisi?",
-    "by": "oleh {author}"
+    "modes": "Mode permainan",
+    "rankings": "Peringkat",
+    "entries": "Entri peringkat",
+    "compare": "Bandingkan kesulitan",
+    "compareDesc": "Urutkan demon, pilih level tersulit dalam duel atau tebak peringkatnya di rolet. Setiap tebakan benar memperkecil toleransi.",
+    "guess": "Ikuti petunjuk",
+    "guessDesc": "Semua pemain di daftar yang sama mendapat satu teka-teki harian dengan delapan kesempatan. Lanjutkan di GD-le atau tebak siapa yang memverifikasi level.",
+    "history": "Telusuri riwayat",
+    "historyDesc": "Siapa yang masuk 10 besar tahun lalu? Tebak peringkat awal level dan berapa pemain yang menyelesaikannya hingga 100%."
   },
   "quizPage": {
     "title": "Pilih tingkat kesulitan",
