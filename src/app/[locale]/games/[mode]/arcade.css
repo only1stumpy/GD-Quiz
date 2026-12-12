@@ -1,0 +1,69 @@
+/* Same width and top offset as the other game pages, so switching modes keeps the layout still. */
+.arcade { width:min(var(--shell),calc(100% - var(--gutter)*2)); margin:0 auto; padding-block:clamp(1.9rem,5.7vw,4.2rem) 2.65rem; color:var(--chrome-text,#fff); overflow-wrap:anywhere }
+.arcade h2 { font-size:1.6rem; font-weight:800; outline:none }
+.arcade p,.arcade dt {color:var(--chrome-muted,#bac3d3)}
+/* One short rules line under the title, as on the other game pages. */
+.arcade > h1 + p {margin:.5rem 0 1.25rem;max-width:46ch;color:var(--chrome-muted)}
+.arcade-panel { display:grid;gap:1rem;padding:clamp(.85rem,3vw,1.7rem);border-radius:1.25rem;background:var(--card-bg,#191e27);border:1px solid var(--palette-edge,#ffffff40);grid-template-columns:minmax(0,1fr) }
+
+.arcade-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+
+
+.arcade .hit,.arcade-stats strong {color:var(--palette-accent-light,#d3fa91)}
+.arcade .miss,.arcade [role=alert] {color:#ff939d}
+.arcade-stats,.arcade form {display:flex;gap:.65rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.arcade button,.arcade input,.arcade-choices a {padding:.78rem;border-radius:.8rem;background:var(--palette-tray,#10141e);border:1px solid var(--palette-edge,#ffffff42);min-width:0;cursor:pointer;color:inherit}
+.arcade input {width:100%;font-size:1rem;cursor:text}
+.arcade button:hover,.arcade button:focus-visible,.arcade [aria-selected=true],.arcade input:focus {outline:2px solid var(--palette-accent,#c5f45c)}
+.arcade-panel .arcade-hint {font-size:.9rem;line-height:1.45}
+.arcade-panel [aria-live]:empty {display:none}
+.arcade-panel .hit,.arcade-panel .miss {border-inline-start:3px solid currentColor;padding:.6rem .8rem;background:#0002;border-radius:.35rem}
+.arcade-choices a {text-align:center}
+.arcade form button,.arcade-choices button:hover {border-color:var(--palette-accent,#c5f45c)}
+.arcade-panel [role=option] {text-align:left}
+@media(max-width:30rem){.arcade-panel form>*{width:100%}.arcade-panel .arcade-choices:has(a){grid-template-columns:1fr}}
+.arcade button:disabled {opacity:.6}
+.arcade button:active {transform:scale(.98)}
+.arcade [role=listbox] {display:grid;gap:.3rem}
+/* Matches open over the clue table instead of pushing it down while typing. */
+.arcade .search-field {position:relative}
+.arcade .search-field [role=listbox]:not(:empty) {position:absolute;z-index:5;inset:calc(100% + .35rem) 0 auto;max-height:min(20rem,50vh);overflow:auto;
+    padding:.35rem;border-radius:.9rem;background:var(--card-bg,#191e27);border:1px solid var(--palette-edge,#ffffff42);box-shadow:0 14px 32px #000a}
+@media(min-width:38rem){.arcade .arcade-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.arcade [role=listbox]:empty,.arcade h2:empty {display:none}
+@media(min-width:38rem){.arcade form input{width:9rem}}
+
+
+/* The back link must keep its hit area while the first board loads. */
+/* Do not anchor the viewport to the footer when the loading text expands
+   into a full board. Keep native history restoration on other pages. */
+html:has(.arcade){scrollbar-gutter:stable;overflow-anchor:none}
+.arcade-stats time{font-size:.9rem;color:var(--chrome-muted);font-variant-numeric:tabular-nums}
+.arcade-stats time b{color:var(--chrome-text);margin-inline-start:.3rem}
+.attempt-meter{display:grid;grid-template-columns:repeat(8,1fr);gap:.35rem}
+.attempt-meter i{height:.32rem;background:var(--palette-edge);border-radius:1rem}
+.attempt-meter [data-used=true]{background:var(--palette-accent)}
+.guess-scroll{overflow:auto;overscroll-behavior-inline:contain}
+.guess-board{width:100%;border-collapse:separate;border-spacing:5px;table-layout:fixed;min-width:42rem}
+.guess-board th,.guess-board td{text-align:center;font-size:.875rem;line-height:1.25;padding:.55rem .28rem;border-radius:.6rem}
+.guess-board thead th{color:var(--chrome-muted);font-weight:600}
+.guess-board th:first-child{width:18%;position:sticky;left:0;background:var(--card-bg);z-index:1}
+.guess-board tbody th{background:var(--palette-tray);font-weight:750}
+.guess-board td{height:5rem;font-weight:650;border:1px solid #ffffff23;background:#293140;color:#edf3ff}
+.guess-board td b{display:block;font-size:1.3rem;margin-bottom:.18rem}
+.guess-board [data-mark="✓"]{background:#125441;border-color:#35b98a;color:#d4fff0}
+.guess-board [data-mark="×"]{background:#642839;border-color:#b75065;color:#ffe5eb}
+.guess-board [data-mark="↑"],.guess-board [data-mark="↓"]{background:#583c16;border-color:#bc8c40;color:#ffedbe}
+.guess-board .empty-guess td{background:transparent;color:var(--chrome-muted);border:1px dashed var(--palette-edge)}
+.arcade .share-main{background:var(--palette-accent);color:var(--dark-bg);font-weight:750}
+.friend-grid summary{cursor:pointer}
+.friend-grid pre{margin-top:.5rem;line-height:1.45}
+@media(prefers-reduced-motion:no-preference){
+ .new-guess td{animation:turn-clue .28s ease-out backwards}
+ @keyframes turn-clue{from{opacity:0;transform:perspective(360px) rotateX(-72deg)}to{opacity:1;transform:none}}
+}
+@media(max-width:48rem){
+ .guess-board{min-width:36rem;border-spacing:3px}
+ .guess-board th,.guess-board td{font-size:.78rem}
+ .guess-board th:first-child{width:6rem;box-shadow:3px 0 var(--card-bg)}
+}

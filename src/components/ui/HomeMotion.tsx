@@ -4,6 +4,8 @@ import {
     useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject,
 } from "react";
 import { beforeLocaleSwitch, saveLocaleHandoff, takeLocaleHandoff } from "@/lib/locale-switch";
+import {lists,type ListId} from "@/lib/lists";
+import {useTranslations} from "next-intl";
 
 type TopDemon = { id: number; placement: number; name: string };
 
@@ -62,9 +64,12 @@ function resetTilt(ref: RefObject<HTMLDivElement | null>) {
     ["--rx", "--ry", "--glare-x", "--glare-y"].forEach((key) => el.style.removeProperty(key));
 }
 
-export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; skipIntro: boolean }) {
-    const [levels, setLevels] = useState<TopDemon[] | null>(null);
-    const hasLevels = levels !== null;
+export function HomeMotion({ replayLabel, skipIntro, podiums }: { replayLabel: string; skipIntro: boolean; podiums:Record<ListId,TopDemon[]> }) {
+    const [globalTop, setLevels] = useState<TopDemon[]>(podiums.global);
+    const [source,setSource]=useState<ListId>("global");
+    const t=useTranslations("arcade");
+    const levels=source==="global"?globalTop:podiums[source];
+    const hasLevels = levels.length===3;
     const [order, setOrder] = useState(shuffled);
     const [isRanked, setIsRanked] = useState(false);
     const [effectsKey, setEffectsKey] = useState(0);
@@ -84,7 +89,8 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
     const observer = useRef<IntersectionObserver | null>(null);
 
     const captureTop = useEffectEvent((href: string) => {
-        if (levels) saveLocaleHandoff("home-top", href, levels);
+        saveLocaleHandoff("home-top", href, globalTop);
+        saveLocaleHandoff("home-list", href, source);
     });
     useEffect(() => {
         const capture = (event: Event) => captureTop((event as CustomEvent<string>).detail);
@@ -95,6 +101,8 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
     useLayoutEffect(() => {
         carriedTop.current ??= takeLocaleHandoff<TopDemon[]>("home-top");
         if (carriedTop.current) setLevels(carriedTop.current);
+        const saved=takeLocaleHandoff<ListId>("home-list");
+        if(saved&&Object.hasOwn(lists,saved))setSource(saved);
     }, []);
 
     useEffect(() => {
@@ -231,12 +239,12 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
             <div className="hero-deck-tilt" ref={deck}>
                 <div className="glass-display">
                     <div className="glass-display-top" aria-hidden="true">
-                        <span>Global Demonlist / Top 3</span>
+                        <span>{lists[source]} / Top 3</span>
                         <span className="glass-display-dots"><i /><i /><i /></span>
                     </div>
                     <div className="hero-deck-glare" aria-hidden="true" />
                     <div className="hero-deck-sweep" key={`sweep-${effectsKey}`} aria-hidden="true" />
-                    {levels && <ol className="sr-only" aria-label="Global Demonlist Top 3">
+                    {levels && <ol className="sr-only" aria-live="polite" aria-label={lists[source]+" Top 3"}>
                         {levels.map(({id, name}) => <li key={id}>{name}</li>)}
                     </ol>}
                     <ol className="glass-demo-list" ref={list} aria-hidden="true" data-ranked={showChecks}>
@@ -244,7 +252,7 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
                             const level = levels?.[key];
                             const id = level?.id ?? -(key + 1);
                             return (
-                                <li key={id} data-rank-card={id} data-rank-tint={rankTints[key]}>
+                                <li key={source+id} data-rank-card={source+id} data-rank-tint={rankTints[key]}>
                                     <span className="demo-rank">0{rank + 1}</span>
                                     <span className="demo-icon">{level ? Array.from(level.name)[0].toUpperCase() : "·"}</span>
                                     <strong className="min-w-0 truncate" title={level?.name}>{level?.name ?? "—"}</strong>
@@ -266,6 +274,13 @@ export function HomeMotion({ replayLabel, skipIntro }: { replayLabel: string; sk
                         })}
                     </ol>
                     <div className="hero-deck-controls">
+                        <div className="hero-lists" role="group" aria-label={t("list")}>
+                            {(["global","challenge","ill"] as const).map(id=>
+                                <button type="button" key={id} aria-label={lists[id]} aria-pressed={source===id}
+                                    onClick={()=>{if(source!==id){setSource(id);replay()}}}>
+                                    {id==="global"?"Global":id==="challenge"?"Challenge":"ILL"}
+                                </button>)}
+                        </div>
                         <button type="button" className="hero-replay" onClick={replay} disabled={!hasLevels} aria-label={replayLabel} title={replayLabel}>
                             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                                 <path d="M2.5 7a5.5 5.5 0 1 1 1.25 4.5M2.5 3v4.25h4.25" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

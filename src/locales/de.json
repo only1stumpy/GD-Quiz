@@ -30,16 +30,7 @@
   },
   "home": {
     "replayMotion": "Rangdemo erneut abspielen",
-    "desc": "Wie gut kennst du Geometry Dash? Sortiere Dämonen von schwer bis leicht und vergleiche dein Ranking mit der Global Demonlist.",
-    "button": "Challenge starten",
-    "hardest": "Schwierigste Level",
-    "interfaceLanguages": "Menüsprachen",
-    "legendary": "Legendäre Level",
-    "brutal": "Von Grief bis The Golden und Acu: Wie würdest du die schwersten Level einordnen?",
-    "epic": "Spektakuläre Runs",
-    "vid": "Sieh erfahrenen Spielern bei fast unmöglichen Leveln zu, bevor du sie einordnest.",
-    "ultimate": "Der ultimative Test",
-    "mastery": "Vergleiche dein Ranking mit der Global Demonlist. Ordnet sich jedes Level richtig ein?",
+    "button": "Spielen",
     "by": "von {author}"
   },
   "quizPage": {
@@ -128,9 +119,43 @@
     "copy": "Link kopiert"
   },
   "seo": {
+    "catalog": {"title":"Wähle einen Modus · GDQuiz","description":"Wie gut kennst du Geometry Dash? Sortiere Demons von Grief bis The Golden und Acu, wähle im Duell den schwereren oder löse das Tagesrätsel."},
+    "frames": {"title":"Level am Bild erkennen · Geometry Dash Quiz","description":"Finde das Level in 8 Versuchen. Bei Fehlern oder Überspringen wird das Bild schärfer."},
+    "daily": {
+      "title": "Tagesrätsel · Geometry Dash Quiz",
+      "description": "Errate das Level in 8 Versuchen."
+    },
+    "gdle": {
+      "title": "GD-le · Geometry Dash Quiz",
+      "description": "Finde das Level mit Pfeilen in 8 Versuchen."
+    },
+    "roulette": {
+      "title": "Roulette · Geometry Dash Quiz",
+      "description": "Drehe das Rad für ein zufälliges Geometry Dash-Level. Steigere dich von 1% bis 100%."
+    },
+    "rank": {
+      "title": "Rang erraten · Geometry Dash Quiz",
+      "description": "Rate den Rang. Die Toleranz sinkt mit jedem Treffer."
+    },
+    "verifier": {
+      "title": "Verifizierer · Geometry Dash Quiz",
+      "description": "Wer hat dieses Level verifiziert?"
+    },
+    "retro": {
+      "title": "Retro · Geometry Dash Quiz",
+      "description": "Welches Level war an diesem Tag auf diesem Top-10-Platz?"
+    },
+    "completions": {
+      "title": "Sieger · Geometry Dash Quiz",
+      "description": "Wie viele Spieler haben einen 100%-Eintrag?"
+    },
+    "placement": {
+      "title": "Einstieg · Geometry Dash Quiz",
+      "description": "Auf welchem Rang stieg das Level ein?"
+    },
     "home": {
-      "title": "Geometry-Dash-Quiz: Sortiere die Dämonen – GDQuiz",
-      "description": "Wie gut kennst du Geometry Dash? Sortiere Dämonen kostenlos nach Schwierigkeit und vergleiche das Ergebnis mit der Global Demonlist."
+      "title": "Geometry-Dash-Quiz: Dämonen-Challenges | GDQuiz",
+      "description": "Wie gut kennst du Geometry Dash? Sortiere Demons von Grief bis The Golden und Acu, wähle im Duell den schwereren oder löse das Tagesrätsel."
     },
     "quiz": {
       "title": "Spielmodi im Geometry-Dash-Quiz – GDQuiz",
@@ -147,6 +172,133 @@
     "result": {
       "title": "Quizergebnisse – GDQuiz",
       "description": "Vergleiche dein Geometry-Dash-Ranking mit der Global Demonlist."
+    },
+    "higher-lower": {
+      "title": "Schwerer oder leichter? Geometry Dash | GDQuiz",
+      "description": "Welcher Dämon ist schwerer? Vergleiche Geometry-Dash-Level aus der Global Demonlist und überbiete deinen Rekord."
+    }
+  },
+  "spin": {
+    "target": "Ziel",
+    "cleared": "Geschafft",
+    "pool": "Levels im Pool",
+    "rules": "Kopiere die ID und suche das Level in Geometry Dash. Trage dann hier deinen Fortschritt ein. Auch wenn du mehr schaffst, steigt das Ziel nur um 1%.",
+    "start": "Drehen",
+    "again": "Erneut drehen",
+    "copy": "ID kopieren",
+    "progress": "Mein Fortschritt, %",
+    "submit": "Bestätigen",
+    "invalid": "Gib eine ganze Zahl von {min} bis 100% ein.",
+    "end": "Spiel beenden",
+    "resume": "Weiter",
+    "stopped": "Spiel beendet",
+    "won": "Alle 100 Levels geschafft!",
+    "history": "Verlauf"
+  },
+  "arcade": {
+    "skip": "Überspringen",
+    "source": "Verifizierungsvideo",
+    "broken": "Keine Bilder verfügbar. Versuche eine neue Runde.",
+    "hint": "Pfeile zeigen zum Ziel. ↑ bedeutet näher an Platz 1, länger oder mehr Objekte. ✓ bedeutet gleich.",
+      "rank": "Rang",
+      "creator": "Ersteller",
+      "verifier": "Verifizierer",
+      "version": "Version",
+      "length": "Dauer (s)",
+      "objects": "Objekte",
+      "missing": "Keine Daten",
+      "search": "Levelname",
+      "guess": "Raten",
+      "unavailable": "Für diese Liste nicht verfügbar",
+      "level": "Level",
+      "attempts": "Versuche",
+      "countdown": "Nächstes Rätsel in",
+      "copyLink": "Link kopieren",
+      "won": "Gelöst",
+      "lost": "Keine Versuche mehr",
+      "friendScore": "Ergebnis eines Freundes",
+      "publisher": "Publisher",
+      "list": "Liste",
+      "empty": "Keine Treffer",
+      "next": "Weiter",
+      "answer": "Antwort"
+    },
+  "games": {
+    "frames": {"title":"Level am Bild erkennen","summary":"Finde das Level in 8 Versuchen. Bei Fehlern oder Überspringen wird das Bild schärfer.","action":"Spielen"},
+    "daily": {
+      "title": "Tagesrätsel",
+      "summary": "Ein geheimes Level pro Tag, für alle dasselbe. Acht Versuche.",
+      "action": "Spielen"
+    },
+    "gdle": {
+      "title": "GD-le",
+      "summary": "Wie das Tagesrätsel, nur so oft du willst. Pfeile zeigen, ob du drüber oder drunter liegst.",
+      "action": "Spielen"
+    },
+    "roulette": {
+      "title": "Roulette",
+      "summary": "Drehe das Rad für ein zufälliges Geometry Dash-Level. Steigere dich von 1% bis 100%.",
+      "action": "Spielen"
+    },
+    "rank": {
+      "title": "Rang erraten",
+      "summary": "Rate den Rang. Die Toleranz sinkt mit jedem Treffer.",
+      "action": "Spielen"
+    },
+    "verifier": {
+      "title": "Verifizierer",
+      "summary": "Wer hat dieses Level verifiziert?",
+      "action": "Spielen"
+    },
+    "retro": {
+      "title": "Retro",
+      "summary": "Welches Level war an diesem Tag auf diesem Top-10-Platz?",
+      "action": "Spielen"
+    },
+    "completions": {
+      "title": "Sieger",
+      "summary": "Wie viele Spieler haben einen 100%-Eintrag?",
+      "action": "Spielen"
+    },
+    "placement": {
+      "title": "Einstieg",
+      "summary": "Auf welchem Rang stieg das Level ein?",
+      "action": "Spielen"
+    },
+    "heading": "Wähle einen Modus",
+    "more": "Weitere Modi",
+    "start": "Hier anfangen",
+    "all": "Alle {count} Modi",
+    "intro": "Wie gut kennst du Geometry Dash? Sortiere Demons von Grief bis The Golden und Acu, wähle im Duell den schwereren oder löse das Tagesrätsel.",
+    "classic": {
+      "title": "Sortiere die Dämonen",
+      "summary": "Ordne die Level vom schwersten zum leichtesten und vergleiche dein Ranking mit der Global Demonlist.",
+      "action": "Schwierigkeit wählen"
+    },
+    "higher-lower": {
+      "title": "Schwerer oder leichter?",
+      "summary": "Errate den schwierigeren Dämon und versuche, eine möglichst lange Serie zu erreichen.",
+      "action": "Spielen",
+      "back": "Alle Modi",
+      "newDuel": "Neues Duell",
+      "rules": "Tippe auf die Karte des schwierigeren Dämons. Je länger die Serie, desto näher liegen die Ränge.",
+      "streak": "Serie",
+      "best": "Rekord",
+      "question": "Welcher Dämon ist schwerer?",
+      "loading": "Wird geladen…",
+      "network": "Das Spiel konnte nicht geladen werden. Versuche es erneut.",
+      "expired": "Die Runde ist abgelaufen. Starte eine neue.",
+      "limited": "Zu viele Anfragen. Warte kurz und versuche es erneut.",
+      "retry": "Erneut versuchen",
+      "harder": "Schwerer",
+      "easier": "Leichter",
+      "correct": "Richtig! {name} ist schwerer.",
+      "miss": "{name} war schwerer. Serie: {count}.",
+      "cleared": "Runde geschafft! Serie: {count}.",
+      "again": "Erneut spielen",
+      "share": "Ergebnis teilen",
+      "copied": "Ergebnis kopiert",
+      "shareText": "Meine Serie in GDQuiz: {count}. Kannst du das knacken?"
     }
   }
 }

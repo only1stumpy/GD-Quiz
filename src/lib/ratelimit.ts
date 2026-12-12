@@ -19,6 +19,15 @@ const rateLimitNamespace = process.env.VERCEL_ENV === "preview"
   : "@upstash/ratelimit";
 
 export const rateLimiters = {
+  arcade: new Ratelimit({
+    redis, limiter: Ratelimit.slidingWindow(150, "1 m"), prefix: `${rateLimitNamespace}:arcade`,
+  }),
+  higherLowerStart: new Ratelimit({
+    redis, limiter: Ratelimit.slidingWindow(20, "1 m"), prefix: `${rateLimitNamespace}:higher-lower-start`,
+  }),
+  higherLowerGuess: new Ratelimit({
+    redis, limiter: Ratelimit.slidingWindow(75, "1 m"), prefix: `${rateLimitNamespace}:higher-lower-guess`,
+  }),
   resultPublish: new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(10, "1 m"),

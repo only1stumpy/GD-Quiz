@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { YouTubeThumb } from "@/components/ui/YouTubeThumb";
 import { DndContext, closestCenter } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import SortableLevel from "@/components/ui/SortableLevel";
@@ -25,7 +25,7 @@ function LevelVideo({ video, title, watchLabel }: { video: string; title: string
                 ) : (
                     <button type="button" className="play-poster focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-cyan-200"
                         aria-label={title} onClick={() => setPlaying(true)}>
-                        <Image src={`https://img.youtube.com/vi/${video}/hqdefault.jpg`} alt="" fill
+                        <YouTubeThumb video={video} alt="" fill
                             sizes="(max-width: 850px) 100vw, 830px" className="object-cover" />
                         <span className="play-poster-icon" aria-hidden="true">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 5v14l11-7z" /></svg>
@@ -53,7 +53,7 @@ export default function QuizPage() {
 
     return (
         <section className="site-width play-shell">
-            {showHowToPlay && <HowToPlay onClose={handleShowHowToPlay} num={levelCount} />}
+            {showHowToPlay && <HowToPlay list={(currentLevel??watchedLevels[0])?.list} onClose={handleShowHowToPlay} num={levelCount} />}
             {isLoading ? (
                 <QuizPending />
             ) : (

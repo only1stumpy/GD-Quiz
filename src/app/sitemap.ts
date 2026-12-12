@@ -3,9 +3,13 @@ import {locales, type AppLocale} from "@/i18n/locales";
 import {localizedAlternates, siteOrigin} from "@/i18n/metadata";
 import {localizePath} from "@/i18n/routing";
 
+import {activeGames} from "@/lib/game-catalog";
+import {framesEnabled} from "@/lib/frames";
+
 const pages = [
   {path: "/", available: locales},
-  {path: "/quiz", available: locales},
+  {path: "/games", available: locales},
+  ...activeGames(framesEnabled).map(({href: path}) => ({path, available: locales})),
   {path: "/privacy", available: ["en", "ru"] as const},
 ] satisfies ReadonlyArray<{path: string; available: readonly AppLocale[]}>;
 

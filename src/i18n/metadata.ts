@@ -42,6 +42,6 @@ export async function pageMetadata(locale: AppLocale, namespace: string, path?: 
     ),
     title, description,
     ...(canonical && {alternates: {canonical, ...(indexed && {languages: localizedAlternates(path, supported)})}}),
-    ...(indexed ? {} : {robots: {index: false, follow: true}}),
+    ...(indexed && process.env.VERCEL_ENV!=="preview" ? {} : {robots: {index: false, follow: true}}),
   };
 }

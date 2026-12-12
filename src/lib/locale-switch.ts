@@ -31,7 +31,7 @@ export function takeLocaleHandoff<T>(kind: string): T | undefined {
         const {target, at, data} = JSON.parse(raw);
         if (Date.now() - at <= maxAge && target !== currentLocation()) return;
         fallback.delete(key);
-        try { sessionStorage.removeItem(key); } catch {}
+        try { sessionStorage.removeItem(key); } catch { /* Storage disabled */ }
         if (target === currentLocation() && Date.now() - at <= maxAge) return data as T;
     } catch {
         fallback.delete(key);

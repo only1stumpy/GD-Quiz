@@ -7,7 +7,8 @@ import { findChallenge, getPublicResult } from "@/lib/public-share";
 import { isShareMode, maskedResultRows, seedPattern, shareIdPattern } from "@/lib/share-data";
 import { FIXED_LEVEL_COUNTS } from "@/types/difficulty";
 
-const publicKinds = ["home", "quiz", "privacy", "mode-custom", "mode-friend", "play", "result", "palette"];
+import {modes} from "@/lib/lists";
+const publicKinds = [...modes,"catalog","home", "quiz", "higher-lower", "privacy", "mode-custom", "mode-friend", "play", "result", "palette"];
 const abstractSort = [{}, {}, {}];
 // Same marker order and default-theme tints as the difficulty picker.
 const difficultyAppearance = {
@@ -57,8 +58,18 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
             rows: abstractSort,
         } : { title: t("quizPage.title"), rows: modeRows };
         ttl = round ? expiresIn(round.expiresAt) : round === undefined ? 0 : 30;
+    } else if (kind === "catalog") {
+        card = {title:t("games.heading"),action:t("games.daily.action"),rows:abstractSort};
     } else if (kind === "quiz") {
         card = { title: t("quizPage.title"), rows: modeRows };
+    } else if (modes.some(mode=>mode===kind)) {
+        card = {title:t(`games.${kind}.title`),action:t(`games.${kind}.action`),rows:abstractSort};
+    } else if (kind === "higher-lower") {
+        card = { title: t("games.higher-lower.title"), action: t("games.higher-lower.action"), rows: [
+            {text: "# ?", marker: "?", tint: "#aabbff"},
+            {text: t("games.higher-lower.harder"), marker: "1", tint: "#e0ff9d"},
+            {text: t("games.higher-lower.easier"), marker: "2", tint: "#9af5cd"},
+        ] };
     } else if (kind === "mode-custom") {
         card = { title: t("mode.titleCustom"), rows: abstractSort };
     } else if (kind === "mode-friend") {

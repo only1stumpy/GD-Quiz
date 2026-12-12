@@ -1,3 +1,4 @@
+import {quizReplayPath} from "@/lib/lists";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -25,7 +26,8 @@ export function useResults() {
     useEffect(() => setOrigin(window.location.origin), []);
     const shareUrl = origin ? new URL(localizePath(seedPath, language), origin).href : "";
 
-    return { mode, seed, seedPath, loading, receipt, result, shareUrl, goToModes: () => router.push("/quiz") };
+    const list=receipt?.levels[0]?.list;
+    return { mode, seed, seedPath, loading, receipt, result, shareUrl, goToModes: () => router.push(quizReplayPath(list)) };
 }
 
 type ShareOptions = { shareUrl: string; score: string; modeLabel: string; cardTitle: string; mode: string; seed: string; receipt: QuizReceipt | null; correctPlaces: ReadonlyMap<number, number> | undefined };

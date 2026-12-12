@@ -77,8 +77,8 @@ export async function syncDemonlist() {
   const rows = await readCatalog();
   return prisma.$transaction(async (tx) => {
     // Shared between the daily and first-run paths; out-of-date rows never leak mid-sync.
-    const [{ locked }] = await tx.$queryRaw<{ locked: boolean }[]>
-      `SELECT pg_try_advisory_xact_lock(603519147::bigint) AS locked`;
+    const [{ locked }] = await tx.$queryRaw<{ locked: boolean }[]>`
+      SELECT pg_try_advisory_xact_lock(603519147::bigint) AS locked`;
     if (!locked) return { total: 0, upserted: 0, removed: 0, skipped: true };
     const current = await tx.demonlistLevel.count();
     if (current > MIN_CATALOG_SIZE && rows.length < current * 0.75) {

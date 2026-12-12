@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+import {lists} from "@/lib/lists";
+import { YouTubeThumb } from "@/components/ui/YouTubeThumb";
 import { useFormatter } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import getVideoId from "@/functions/getVideoId";
@@ -43,7 +44,7 @@ export default function ResultPage() {
                         </p>
                         <p className="mb-5 text-sm text-(--chrome-muted)">{locale("results.scoreExplain")}</p>
                         <div className="flex flex-wrap justify-center gap-2">
-                            <button type="button" onClick={share.share} className={shareAction} disabled={!shareUrl || share.busy} aria-busy={share.busy} aria-describedby="public-share-note">{locale(share.busy ? "main.loading" : "results.shareResult")}</button>
+                            <button type="button" onClick={share.share} className={`${shareAction} ui-button--main`} disabled={!shareUrl || share.busy} aria-busy={share.busy} aria-describedby="public-share-note">{locale(share.busy ? "main.loading" : "results.shareResult")}</button>
                             {share.imageUrl && (
                                 <a href={share.imageUrl} download="gdquiz-result.png" className={shareAction} onClick={share.logShare}>
                                     {locale("results.downloadCard")}
@@ -67,25 +68,26 @@ export default function ResultPage() {
                         )}
                     </section>
 
-                    <ol className="space-y-4">
+                    {/* Compact rows: a full-width 16:9 thumbnail per level made ten levels several screens long. */}
+                    <ol className="space-y-3">
                         {receipt.levels.map((level, index) => {
                             const correct = result.correctPlaces.get(level.id);
                             const isCorrect = correct === index + 1;
                             const videoId = getVideoId(level.verification_url);
                             return (
-                                <li key={level.id} className={`${isCorrect ? "bg-emerald-950" : "bg-rose-950"} p-4 rounded-xl border border-white/15`}>
-                                    <div className="mb-2 flex flex-wrap justify-between gap-2 text-sm text-slate-200">
-                                        <span>{locale("results.yourRank", { placement: index + 1 })}</span>
-                                        <span>{locale("results.correctRank", { placement: correct ?? 0 })}</span>
-                                    </div>
-                                    <div className="mb-2 flex flex-wrap justify-between gap-2">
-                                        <p className="font-semibold">{level.name}</p>
-                                        <p className="text-sm text-slate-200">{locale("results.globalRank", { placement: level.placement })}</p>
-                                    </div>
+                                <li key={level.id} className={`${isCorrect ? "border-l-emerald-400 bg-emerald-950/70" : "border-l-rose-400 bg-rose-950/60"} flex items-center gap-3 rounded-xl border border-l-4 border-white/15 p-3 sm:gap-4`}>
                                     {videoId && (
-                                        <Image src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`} alt={level.name}
-                                               width={480} height={360} className="w-full aspect-video object-cover rounded-md border border-white/10" />
+                                        <YouTubeThumb video={videoId} size="mqdefault" alt=""
+                                               width={320} height={180} className="aspect-video w-24 shrink-0 rounded-md border border-white/10 object-cover sm:w-40" />
                                     )}
+                                    <div className="min-w-0 flex-1">
+                                        <p className="break-words font-semibold sm:text-lg">{level.name}</p>
+                                        <p className="text-sm text-slate-300">{level.list?lists[level.list]+" · #"+format.number(level.placement):locale("results.globalRank", { placement: level.placement })}</p>
+                                        <p className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-sm text-slate-200">
+                                            <span>{locale("results.yourRank", { placement: index + 1 })}</span>
+                                            <span className={isCorrect ? "text-emerald-300" : "text-rose-200"}>{locale("results.correctRank", { placement: correct ?? 0 })}</span>
+                                        </p>
+                                    </div>
                                 </li>
                             );
                         })}

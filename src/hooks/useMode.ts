@@ -11,7 +11,7 @@ import { useNotify } from "@/hooks/useNotify";
 
 type CatalogPage = { query: string; rows: LevelChoice[]; nextOffset: number | null };
 
-export function useMode() {
+export function useMode(list:import("@/lib/lists").ListId) {
     const notify = useNotify();
     const { language } = useLocales();
     const { start, busy: launching } = useQuizLaunch();
@@ -34,7 +34,7 @@ export function useMode() {
     useEffect(() => {
         if (mode !== "custom") return;
         const controller = new AbortController();
-        void API.getCatalogSummary(controller.signal).then(({ min, max }) => {
+        void API.getCatalogSummary(controller.signal,list).then(({ min, max }) => {
             if (controller.signal.aborted) return;
             setBounds({ min, max });
             setLow(min);
@@ -42,7 +42,7 @@ export function useMode() {
             setCatalogError(false);
         }).catch(() => { if (!controller.signal.aborted) setCatalogError(true); });
         return () => controller.abort();
-    }, [mode, retry]);
+    }, [mode, retry,list]);
 
     useEffect(() => {
         if (mode !== "friend") return;
@@ -52,7 +52,7 @@ export function useMode() {
         const timeout = window.setTimeout(() => {
             setSearchLoading(true);
             setCatalogError(false);
-            void API.searchLevels(query, 0, controller.signal).then(({ data, nextOffset }) => {
+            void API.searchLevels(query, 0, controller.signal,list).then(({ data, nextOffset }) => {
                 if (!controller.signal.aborted) setPage({ query, rows: data, nextOffset });
             }).catch(() => {
                 if (!controller.signal.aborted) setCatalogError(true);
@@ -61,7 +61,7 @@ export function useMode() {
             });
         }, query ? 300 : 0);
         return () => { window.clearTimeout(timeout); controller.abort(); moreRequest.current?.abort(); };
-    }, [mode, searchTerm, retry]);
+    }, [mode, searchTerm, retry,list]);
 
     const query = searchTerm.trim();
     const matches = page?.query === query ? page : null;
@@ -72,7 +72,7 @@ export function useMode() {
         setSearchLoading(true);
         setCatalogError(false);
         try {
-            const { data, nextOffset } = await API.searchLevels(query, matches.nextOffset, controller.signal);
+            const { data, nextOffset } = await API.searchLevels(query, matches.nextOffset, controller.signal,list);
             if (controller.signal.aborted) return;
             setPage((previous) => previous?.query === query ? {
                 query,
@@ -115,8 +115,8 @@ export function useMode() {
         }
         if (mode !== "custom" && mode !== "friend") return;
         const input: SeedSettings = mode === "custom"
-            ? { mode, count, low, high }
-            : { mode, levelIds: selectedLevels.map(({ id }) => id) };
+            ? { mode, count, low, high,list }
+            : { mode, levelIds: selectedLevels.map(({ id }) => id),list };
         if (!copy) return start(input);
         pending.current = true;
         setBusy(true);

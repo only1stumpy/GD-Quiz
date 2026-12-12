@@ -30,16 +30,7 @@
   },
   "home": {
     "replayMotion": "Odtwórz ponownie pokaz rankingu",
-    "desc": "Jak dobrze znasz Geometry Dash? Ułóż demony od najtrudniejszego do najłatwiejszego i porównaj swój ranking z Global Demonlist.",
-    "button": "Rozpocznij wyzwanie",
-    "hardest": "Najtrudniejszych poziomów",
-    "interfaceLanguages": "Języków interfejsu",
-    "legendary": "Legendarne poziomy",
-    "brutal": "Od Grief po The Golden i Acu: czy ułożysz najtrudniejsze poziomy?",
-    "epic": "Niesamowite pokazy",
-    "vid": "Przed ułożeniem rankingu zobacz, jak świetni gracze pokonują niemożliwe poziomy.",
-    "ultimate": "Prawdziwy sprawdzian",
-    "mastery": "Porównaj ranking z Global Demonlist. Trafisz wszystkie pozycje?",
+    "button": "Zagraj",
     "by": "autor: {author}"
   },
   "quizPage": {
@@ -128,9 +119,43 @@
     "copy": "Link skopiowany"
   },
   "seo": {
+    "catalog": {"title":"Wybierz tryb · GDQuiz","description":"Jak dobrze znasz Geometry Dash? Ułóż demony od Grief po The Golden i Acu, wybierz trudniejszy w pojedynku albo rozwiąż zagadkę dnia."},
+    "frames": {"title":"Zgadnij po obrazku · Geometry Dash Quiz","description":"Odgadnij poziom w 8 próbach. Błąd lub pominięcie wyostrza obraz."},
+    "daily": {
+      "title": "Zagadka dnia · Geometry Dash Quiz",
+      "description": "Zgadnij poziom w 8 próbach."
+    },
+    "gdle": {
+      "title": "GD-le · Geometry Dash Quiz",
+      "description": "Znajdź poziom w 8 próbach dzięki strzałkom."
+    },
+    "roulette": {
+      "title": "Ruletka · Geometry Dash Quiz",
+      "description": "Zakręć ruletką i graj w losowe poziomy Geometry Dash od 1% do 100%."
+    },
+    "rank": {
+      "title": "Zgadnij miejsce · Geometry Dash Quiz",
+      "description": "Zgadnij miejsce. Margines maleje po każdym trafieniu."
+    },
+    "verifier": {
+      "title": "Weryfikator · Geometry Dash Quiz",
+      "description": "Kto zweryfikował ten poziom?"
+    },
+    "retro": {
+      "title": "Retro · Geometry Dash Quiz",
+      "description": "Który poziom zajmował to miejsce w top 10 tego dnia?"
+    },
+    "completions": {
+      "title": "Zwycięzcy · Geometry Dash Quiz",
+      "description": "Ilu graczy ma wpis ze 100%?"
+    },
+    "placement": {
+      "title": "Debiut · Geometry Dash Quiz",
+      "description": "Na którym miejscu zadebiutował poziom?"
+    },
     "home": {
-      "title": "Quiz Geometry Dash: uszereguj demony – GDQuiz",
-      "description": "Jak dobrze znasz Geometry Dash? Zagraj za darmo, ułóż demony według trudności i porównaj wynik z Global Demonlist."
+      "title": "Quiz o Geometry Dash: wyzwania z demonami | GDQuiz",
+      "description": "Jak dobrze znasz Geometry Dash? Ułóż demony od Grief po The Golden i Acu, wybierz trudniejszy w pojedynku albo rozwiąż zagadkę dnia."
     },
     "quiz": {
       "title": "Tryby quizu Geometry Dash – GDQuiz",
@@ -147,6 +172,133 @@
     "result": {
       "title": "Wyniki quizu – GDQuiz",
       "description": "Porównaj ranking Geometry Dash z Global Demonlist."
+    },
+    "higher-lower": {
+      "title": "Trudniejszy czy łatwiejszy? Geometry Dash | GDQuiz",
+      "description": "Który demon jest trudniejszy? Porównaj poziomy Geometry Dash z Global Demonlist i pobij swój rekord."
+    }
+  },
+  "spin": {
+    "target": "Cel",
+    "cleared": "Zaliczone",
+    "pool": "Poziomy w puli",
+    "rules": "Skopiuj ID i znajdź poziom w Geometry Dash. Wróć i wpisz wynik. Nawet jeśli przekroczysz cel, wzrośnie on tylko o 1%.",
+    "start": "Zakręć",
+    "again": "Zakręć ponownie",
+    "copy": "Kopiuj ID",
+    "progress": "Mój postęp, %",
+    "submit": "Zatwierdź",
+    "invalid": "Wpisz liczbę całkowitą od {min} do 100%.",
+    "end": "Zakończ grę",
+    "resume": "Kontynuuj",
+    "stopped": "Gra zakończona",
+    "won": "100 poziomów zaliczonych!",
+    "history": "Historia"
+  },
+  "arcade": {
+    "skip": "Pomiń",
+    "source": "Film z weryfikacji",
+    "broken": "Brak zdjęć. Spróbuj kolejnej rundy.",
+    "hint": "Strzałki wskazują cel. ↑ oznacza bliżej pierwszego miejsca, dłuższy poziom lub więcej obiektów. ✓ oznacza zgodność.",
+      "rank": "Miejsce",
+      "creator": "Twórca",
+      "verifier": "Weryfikator",
+      "version": "Wersja",
+      "length": "Czas (s)",
+      "objects": "Obiekty",
+      "missing": "Brak danych",
+      "search": "Nazwa poziomu",
+      "guess": "Zgadnij",
+      "unavailable": "Niedostępne dla tej listy",
+      "level": "Poziom",
+      "attempts": "Próby",
+      "countdown": "Następna zagadka za",
+      "copyLink": "Kopiuj link",
+      "won": "Odgadnięto",
+      "lost": "Koniec prób",
+      "friendScore": "Wynik znajomego",
+      "publisher": "Wydawca",
+      "list": "Lista",
+      "empty": "Brak wyników",
+      "next": "Dalej",
+      "answer": "Odpowiedź"
+    },
+  "games": {
+    "frames": {"title":"Zgadnij po obrazku","summary":"Odgadnij poziom w 8 próbach. Błąd lub pominięcie wyostrza obraz.","action":"Zagraj"},
+    "daily": {
+      "title": "Zagadka dnia",
+      "summary": "Jeden tajemniczy poziom dziennie, ten sam dla wszystkich. Osiem prób.",
+      "action": "Zagraj"
+    },
+    "gdle": {
+      "title": "GD-le",
+      "summary": "Jak zagadka dnia, ale grasz, ile chcesz. Strzałki pokazują, czy celujesz za wysoko, czy za nisko.",
+      "action": "Zagraj"
+    },
+    "roulette": {
+      "title": "Ruletka",
+      "summary": "Zakręć ruletką i graj w losowe poziomy Geometry Dash od 1% do 100%.",
+      "action": "Zagraj"
+    },
+    "rank": {
+      "title": "Zgadnij miejsce",
+      "summary": "Zgadnij miejsce. Margines maleje po każdym trafieniu.",
+      "action": "Zagraj"
+    },
+    "verifier": {
+      "title": "Weryfikator",
+      "summary": "Kto zweryfikował ten poziom?",
+      "action": "Zagraj"
+    },
+    "retro": {
+      "title": "Retro",
+      "summary": "Który poziom zajmował to miejsce w top 10 tego dnia?",
+      "action": "Zagraj"
+    },
+    "completions": {
+      "title": "Zwycięzcy",
+      "summary": "Ilu graczy ma wpis ze 100%?",
+      "action": "Zagraj"
+    },
+    "placement": {
+      "title": "Debiut",
+      "summary": "Na którym miejscu zadebiutował poziom?",
+      "action": "Zagraj"
+    },
+    "heading": "Wybierz tryb",
+    "more": "Więcej trybów",
+    "start": "Zacznij tutaj",
+    "all": "{count, plural, one {# tryb} few {Wszystkie # tryby} many {Wszystkie # trybów} other {Wszystkie # trybu}}",
+    "intro": "Jak dobrze znasz Geometry Dash? Ułóż demony od Grief po The Golden i Acu, wybierz trudniejszy w pojedynku albo rozwiąż zagadkę dnia.",
+    "classic": {
+      "title": "Uszereguj demony",
+      "summary": "Ułóż poziomy od najtrudniejszego do najłatwiejszego i porównaj swój ranking z Global Demonlist.",
+      "action": "Wybierz trudność"
+    },
+    "higher-lower": {
+      "title": "Trudniejszy czy łatwiejszy?",
+      "summary": "Zgadnij, który demon jest trudniejszy, i zdobądź jak najdłuższą serię.",
+      "action": "Zagraj",
+      "back": "Wszystkie tryby",
+      "newDuel": "Nowy pojedynek",
+      "rules": "Naciśnij kartę trudniejszego demona. Im dłuższa seria, tym bliższe miejsca w rankingu.",
+      "streak": "Seria",
+      "best": "Rekord",
+      "question": "Który demon jest trudniejszy?",
+      "loading": "Wczytywanie…",
+      "network": "Nie udało się wczytać gry. Spróbuj ponownie.",
+      "expired": "Seria wygasła. Rozpocznij nową.",
+      "limited": "Za dużo żądań. Odczekaj chwilę i spróbuj ponownie.",
+      "retry": "Spróbuj ponownie",
+      "harder": "Trudniejszy",
+      "easier": "Łatwiejszy",
+      "correct": "Dobrze! {name} jest trudniejszy.",
+      "miss": "Trudniejszy był {name}. Wynik serii: {count}.",
+      "cleared": "Koniec! Wynik serii: {count}.",
+      "again": "Zagraj ponownie",
+      "share": "Udostępnij wynik",
+      "copied": "Skopiowano wynik",
+      "shareText": "Moja seria w GDQuiz: {count}. Dasz radę ją pobić?"
     }
   }
 }

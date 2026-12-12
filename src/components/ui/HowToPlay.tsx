@@ -1,16 +1,18 @@
 "use client";
 
+import {lists,type ListId} from "@/lib/lists";
 import { useEffect, useId, useRef } from "react";
 import { useLocales } from "@/hooks/useLocales";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { useLockBodyScroll } from "@/hooks/useLockBodyScroll";
 
 type Props = {
+    list?: ListId;
     onClose: () => void;
     num: number;
 };
 
-export default function HowToPlay({ onClose, num }: Props) {
+export default function HowToPlay({ onClose, num,list="global" }: Props) {
     const { locale, rich } = useLocales();
     const dialogRef = useRef<HTMLDialogElement>(null);
     const titleId = useId();
@@ -44,7 +46,7 @@ export default function HowToPlay({ onClose, num }: Props) {
             <h2 id={titleId} className="mb-4 text-2xl font-bold">{locale("HowToPlay.title")}</h2>
             <p className="mb-3">{rich("HowToPlay.instructions", {
                 num,
-                list: (chunks) => <ExternalLink href="https://demonlist.org/">{chunks}</ExternalLink>,
+                list: () => <ExternalLink href={{global:"https://demonlist.org/",ill:"https://impossiblelevels.com/",challenge:"https://challengelist.gd/challenges/"}[list]}>{lists[list]}</ExternalLink>,
             })}</p>
             <p className="mb-3">{locale("HowToPlay.video")}</p>
             <p>

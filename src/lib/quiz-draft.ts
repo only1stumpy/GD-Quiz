@@ -39,5 +39,5 @@ export function clearQuizDraft(roundKey: string) {
     try {
         const draft = JSON.parse(sessionStorage.getItem(key) ?? "null") as Partial<Draft> | null;
         if (draft?.key === roundKey) sessionStorage.removeItem(key);
-    } catch {}
+    } catch { /* Storage disabled */ }
 }

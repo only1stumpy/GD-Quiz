@@ -30,16 +30,7 @@
   },
   "home": {
     "replayMotion": "Putar ulang demo peringkat",
-    "desc": "Seberapa baik kamu mengenal Geometry Dash? Urutkan demon dari tersulit ke termudah, lalu bandingkan dengan Global Demonlist.",
-    "button": "Mulai tantangan",
-    "hardest": "Level tersulit",
-    "interfaceLanguages": "Bahasa antarmuka",
-    "legendary": "Level legendaris",
-    "brutal": "Dari Grief hingga The Golden dan Acu, bisakah kamu mengurutkan level yang paling sulit?",
-    "epic": "Aksi luar biasa",
-    "vid": "Tonton pemain andal menaklukkan level yang mustahil sebelum menyusun peringkatmu.",
-    "ultimate": "Ujian sesungguhnya",
-    "mastery": "Bandingkan peringkatmu dengan Global Demonlist. Bisakah kamu menebak semua posisi?",
+    "button": "Main",
     "by": "oleh {author}"
   },
   "quizPage": {
@@ -128,9 +119,43 @@
     "copy": "Tautan disalin"
   },
   "seo": {
+    "catalog": {"title":"Pilih mode · GDQuiz","description":"Seberapa kenal kamu dengan Geometry Dash? Urutkan demon dari Grief sampai The Golden dan Acu, pilih yang lebih sulit dalam duel, atau pecahkan teka-teki harian."},
+    "frames": {"title":"Tebak dari gambar · Geometry Dash Quiz","description":"Tebak level dalam 8 percobaan. Setiap kesalahan atau lewatan memperjelas gambar."},
+    "daily": {
+      "title": "Tantangan harian · Geometry Dash Quiz",
+      "description": "Tebak level dalam 8 percobaan."
+    },
+    "gdle": {
+      "title": "GD-le · Geometry Dash Quiz",
+      "description": "Ikuti panah untuk menemukan level dalam 8 percobaan."
+    },
+    "roulette": {
+      "title": "Rolet · Geometry Dash Quiz",
+      "description": "Putar rolet dan mainkan level acak Geometry Dash dari 1% hingga 100%."
+    },
+    "rank": {
+      "title": "Tebak peringkat · Geometry Dash Quiz",
+      "description": "Tebak peringkat. Toleransi menyusut setiap jawaban benar."
+    },
+    "verifier": {
+      "title": "Verifikator · Geometry Dash Quiz",
+      "description": "Siapa yang memverifikasi level ini?"
+    },
+    "retro": {
+      "title": "Retro · Geometry Dash Quiz",
+      "description": "Level apa yang menempati posisi 10 besar ini pada tanggal tersebut?"
+    },
+    "completions": {
+      "title": "Pemenang · Geometry Dash Quiz",
+      "description": "Berapa pemain yang punya catatan 100%?"
+    },
+    "placement": {
+      "title": "Posisi awal · Geometry Dash Quiz",
+      "description": "Pada peringkat berapa level ini masuk daftar?"
+    },
     "home": {
-      "title": "Kuis Geometry Dash: Urutkan Demon – GDQuiz",
-      "description": "Seberapa baik kamu mengenal Geometry Dash? Urutkan demon berdasarkan tingkat kesulitan dalam kuis gratis dan bandingkan dengan Global Demonlist."
+      "title": "Kuis Geometry Dash: tantangan level demon | GDQuiz",
+      "description": "Seberapa kenal kamu dengan Geometry Dash? Urutkan demon dari Grief sampai The Golden dan Acu, pilih yang lebih sulit dalam duel, atau pecahkan teka-teki harian."
     },
     "quiz": {
       "title": "Mode Kuis Geometry Dash – GDQuiz",
@@ -147,6 +172,133 @@
     "result": {
       "title": "Hasil Kuis – GDQuiz",
       "description": "Bandingkan peringkat Geometry Dash-mu dengan Global Demonlist."
+    },
+    "higher-lower": {
+      "title": "Lebih sulit atau lebih mudah? Geometry Dash | GDQuiz",
+      "description": "Demon mana yang lebih sulit? Bandingkan level Geometry Dash dari Global Demonlist dan pecahkan rekormu."
+    }
+  },
+  "spin": {
+    "target": "Target",
+    "cleared": "Selesai",
+    "pool": "Level dalam rolet",
+    "rules": "Salin ID dan cari level di Geometry Dash. Kembali dan masukkan progresmu. Meski melebihi target, target hanya naik 1%.",
+    "start": "Putar",
+    "again": "Putar lagi",
+    "copy": "Salin ID",
+    "progress": "Progres saya, %",
+    "submit": "Kirim",
+    "invalid": "Masukkan bilangan bulat dari {min} hingga 100%.",
+    "end": "Akhiri permainan",
+    "resume": "Lanjut",
+    "stopped": "Permainan selesai",
+    "won": "100 level selesai!",
+    "history": "Riwayat"
+  },
+  "arcade": {
+    "skip": "Lewati",
+    "source": "Video verifikasi",
+    "broken": "Gambar tidak tersedia. Coba babak lain.",
+    "hint": "Panah mengarah ke target. ↑ berarti lebih dekat ke peringkat 1, lebih panjang atau lebih banyak objek. ✓ berarti cocok.",
+      "rank": "Peringkat",
+      "creator": "Pembuat",
+      "verifier": "Verifikator",
+      "version": "Versi",
+      "length": "Durasi (d)",
+      "objects": "Objek",
+      "missing": "Tidak ada data",
+      "search": "Nama level",
+      "guess": "Tebak",
+      "unavailable": "Tidak tersedia untuk daftar ini",
+      "level": "Level",
+      "attempts": "Percobaan",
+      "countdown": "Teka-teki berikutnya",
+      "copyLink": "Salin tautan",
+      "won": "Berhasil",
+      "lost": "Kesempatan habis",
+      "friendScore": "Hasil teman",
+      "publisher": "Penerbit",
+      "list": "Daftar",
+      "empty": "Tidak ditemukan",
+      "next": "Lanjut",
+      "answer": "Jawaban"
+    },
+  "games": {
+    "frames": {"title":"Tebak dari gambar","summary":"Tebak level dalam 8 percobaan. Setiap kesalahan atau lewatan memperjelas gambar.","action":"Main"},
+    "daily": {
+      "title": "Tantangan harian",
+      "summary": "Satu level misteri setiap hari, sama untuk semua orang. Delapan tebakan.",
+      "action": "Main"
+    },
+    "gdle": {
+      "title": "GD-le",
+      "summary": "Seperti teka-teki harian, tapi main sepuasnya. Panah menunjukkan tebakanmu terlalu tinggi atau rendah.",
+      "action": "Main"
+    },
+    "roulette": {
+      "title": "Rolet",
+      "summary": "Putar rolet dan mainkan level acak Geometry Dash dari 1% hingga 100%.",
+      "action": "Main"
+    },
+    "rank": {
+      "title": "Tebak peringkat",
+      "summary": "Tebak peringkat. Toleransi menyusut setiap jawaban benar.",
+      "action": "Main"
+    },
+    "verifier": {
+      "title": "Verifikator",
+      "summary": "Siapa yang memverifikasi level ini?",
+      "action": "Main"
+    },
+    "retro": {
+      "title": "Retro",
+      "summary": "Level apa yang menempati posisi 10 besar ini pada tanggal tersebut?",
+      "action": "Main"
+    },
+    "completions": {
+      "title": "Pemenang",
+      "summary": "Berapa pemain yang punya catatan 100%?",
+      "action": "Main"
+    },
+    "placement": {
+      "title": "Posisi awal",
+      "summary": "Pada peringkat berapa level ini masuk daftar?",
+      "action": "Main"
+    },
+    "heading": "Pilih mode",
+    "more": "Mode lainnya",
+    "start": "Mulai dari sini",
+    "all": "Semua {count} mode",
+    "intro": "Seberapa kenal kamu dengan Geometry Dash? Urutkan demon dari Grief sampai The Golden dan Acu, pilih yang lebih sulit dalam duel, atau pecahkan teka-teki harian.",
+    "classic": {
+      "title": "Urutkan demon",
+      "summary": "Urutkan level dari yang tersulit hingga termudah, lalu bandingkan dengan Global Demonlist.",
+      "action": "Pilih tingkat kesulitan"
+    },
+    "higher-lower": {
+      "title": "Lebih sulit atau lebih mudah?",
+      "summary": "Tebak demon mana yang lebih sulit dan kumpulkan rentetan jawaban benar sepanjang mungkin.",
+      "action": "Main",
+      "back": "Semua mode",
+      "newDuel": "Duel baru",
+      "rules": "Ketuk kartu demon yang lebih sulit. Makin panjang rentetanmu, makin dekat peringkat kedua lawan.",
+      "streak": "Rentetan",
+      "best": "Rekor pribadi",
+      "question": "Demon mana yang lebih sulit?",
+      "loading": "Memuat…",
+      "network": "Gagal memuat game. Coba lagi.",
+      "expired": "Ronde ini sudah kedaluwarsa. Mulai ronde baru.",
+      "limited": "Terlalu banyak permintaan. Tunggu sebentar dan coba lagi.",
+      "retry": "Coba lagi",
+      "harder": "Lebih sulit",
+      "easier": "Lebih mudah",
+      "correct": "Benar! {name} lebih sulit.",
+      "miss": "{name} lebih sulit. Total jawaban benar berturut-turut: {count}.",
+      "cleared": "Ronde selesai! Rentetan akhir: {count}.",
+      "again": "Main lagi",
+      "share": "Bagikan hasil",
+      "copied": "Hasil disalin",
+      "shareText": "Aku menjawab {count} kali berturut-turut dengan benar di GDQuiz. Bisa mengalahkannya?"
     }
   }
 }

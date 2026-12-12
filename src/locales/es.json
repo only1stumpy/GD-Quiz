@@ -30,16 +30,7 @@
   },
   "home": {
     "replayMotion": "Repetir la demostración de clasificación",
-    "desc": "¿Cuánto sabes de Geometry Dash? Ordena los demonios de más difícil a más fácil y compara tu clasificación con la Global Demonlist.",
-    "button": "Empezar el reto",
-    "hardest": "Niveles más difíciles",
-    "interfaceLanguages": "Idiomas de la interfaz",
-    "legendary": "Niveles legendarios",
-    "brutal": "De Grief a The Golden y Acu, ¿puedes ordenar los niveles más difíciles?",
-    "epic": "Jugadas increíbles",
-    "vid": "Mira cómo jugadores expertos superan niveles imposibles antes de ordenarlos.",
-    "ultimate": "La prueba definitiva",
-    "mastery": "Compara tu clasificación con la Global Demonlist. ¿Puedes acertar todos los niveles?",
+    "button": "Jugar",
     "by": "de {author}"
   },
   "quizPage": {
@@ -128,9 +119,43 @@
     "copy": "Enlace copiado"
   },
   "seo": {
+    "catalog": {"title":"Elige un modo · GDQuiz","description":"¿Cuánto sabes de Geometry Dash? Ordena demonios de Grief a The Golden y Acu, elige el más difícil en un duelo o resuelve el reto diario."},
+    "frames": {"title":"Adivina la captura · Geometry Dash Quiz","description":"Encuentra el nivel en 8 intentos. Cada fallo o salto aclara la imagen."},
+    "daily": {
+      "title": "Reto diario · Geometry Dash Quiz",
+      "description": "Adivina el nivel en 8 intentos."
+    },
+    "gdle": {
+      "title": "GD-le · Geometry Dash Quiz",
+      "description": "Usa las flechas y encuentra el nivel en 8 intentos."
+    },
+    "roulette": {
+      "title": "Ruleta · Geometry Dash Quiz",
+      "description": "Gira la ruleta y juega niveles aleatorios de Geometry Dash del 1% al 100%."
+    },
+    "rank": {
+      "title": "Adivina el puesto · Geometry Dash Quiz",
+      "description": "Adivina el puesto. El margen baja con cada acierto."
+    },
+    "verifier": {
+      "title": "Verificador · Geometry Dash Quiz",
+      "description": "¿Quién verificó este nivel?"
+    },
+    "retro": {
+      "title": "Retro · Geometry Dash Quiz",
+      "description": "¿Qué nivel ocupaba ese puesto del top 10 en esa fecha?"
+    },
+    "completions": {
+      "title": "Victorias · Geometry Dash Quiz",
+      "description": "¿Cuántos jugadores tienen un registro del 100%?"
+    },
+    "placement": {
+      "title": "Puesto inicial · Geometry Dash Quiz",
+      "description": "¿En qué puesto entró el nivel?"
+    },
     "home": {
-      "title": "Quiz de Geometry Dash: ordena los demonios – GDQuiz",
-      "description": "¿Cuánto sabes de Geometry Dash? Ordena los demonios de más difícil a más fácil en este quiz gratis y compara tu resultado con la Global Demonlist."
+      "title": "Quiz de Geometry Dash: retos de demonios | GDQuiz",
+      "description": "¿Cuánto sabes de Geometry Dash? Ordena demonios de Grief a The Golden y Acu, elige el más difícil en un duelo o resuelve el reto diario."
     },
     "quiz": {
       "title": "Modos del quiz de Geometry Dash – GDQuiz",
@@ -147,6 +172,133 @@
     "result": {
       "title": "Resultados del quiz – GDQuiz",
       "description": "Compara tu clasificación de Geometry Dash con la Global Demonlist."
+    },
+    "higher-lower": {
+      "title": "¿Más difícil o más fácil? Geometry Dash | GDQuiz",
+      "description": "¿Qué demonio es más difícil? Compara niveles de Geometry Dash de la Global Demonlist y bate tu récord."
+    }
+  },
+  "spin": {
+    "target": "Meta",
+    "cleared": "Superado",
+    "pool": "Niveles en la ruleta",
+    "rules": "Copia el ID y busca el nivel en Geometry Dash. Vuelve y apunta tu progreso. Aunque superes la meta, solo sube un 1%.",
+    "start": "Girar",
+    "again": "Volver a girar",
+    "copy": "Copiar ID",
+    "progress": "Mi progreso, %",
+    "submit": "Confirmar",
+    "invalid": "Introduce un número entero entre {min} y 100%.",
+    "end": "Terminar partida",
+    "resume": "Continuar",
+    "stopped": "Partida terminada",
+    "won": "¡100 niveles superados!",
+    "history": "Historial"
+  },
+  "arcade": {
+    "skip": "Saltar",
+    "source": "Vídeo de verificación",
+    "broken": "No hay imágenes disponibles. Prueba otra ronda.",
+    "hint": "Las flechas apuntan al objetivo. ↑ indica más cerca del puesto 1, mayor duración o más objetos. ✓ indica coincidencia.",
+      "rank": "Puesto",
+      "creator": "Creador",
+      "verifier": "Verificador",
+      "version": "Versión",
+      "length": "Duración (s)",
+      "objects": "Objetos",
+      "missing": "Sin datos",
+      "search": "Nombre del nivel",
+      "guess": "Adivinar",
+      "unavailable": "No disponible en esta lista",
+      "level": "Nivel",
+      "attempts": "Intentos",
+      "countdown": "Siguiente reto en",
+      "copyLink": "Copiar enlace",
+      "won": "Acertaste",
+      "lost": "Sin intentos",
+      "friendScore": "Resultado de tu amigo",
+      "publisher": "Publicador",
+      "list": "Lista",
+      "empty": "Sin resultados",
+      "next": "Siguiente",
+      "answer": "Respuesta"
+    },
+  "games": {
+    "frames": {"title":"Adivina la captura","summary":"Encuentra el nivel en 8 intentos. Cada fallo o salto aclara la imagen.","action":"Jugar"},
+    "daily": {
+      "title": "Reto diario",
+      "summary": "Un nivel misterioso al día, el mismo para todos. Ocho intentos.",
+      "action": "Jugar"
+    },
+    "gdle": {
+      "title": "GD-le",
+      "summary": "Como el reto diario, pero juega todo lo que quieras. Las flechas dicen si te pasas o te quedas corto.",
+      "action": "Jugar"
+    },
+    "roulette": {
+      "title": "Ruleta",
+      "summary": "Gira la ruleta y juega niveles aleatorios de Geometry Dash del 1% al 100%.",
+      "action": "Jugar"
+    },
+    "rank": {
+      "title": "Adivina el puesto",
+      "summary": "Adivina el puesto. El margen baja con cada acierto.",
+      "action": "Jugar"
+    },
+    "verifier": {
+      "title": "Verificador",
+      "summary": "¿Quién verificó este nivel?",
+      "action": "Jugar"
+    },
+    "retro": {
+      "title": "Retro",
+      "summary": "¿Qué nivel ocupaba ese puesto del top 10 en esa fecha?",
+      "action": "Jugar"
+    },
+    "completions": {
+      "title": "Victorias",
+      "summary": "¿Cuántos jugadores tienen un registro del 100%?",
+      "action": "Jugar"
+    },
+    "placement": {
+      "title": "Puesto inicial",
+      "summary": "¿En qué puesto entró el nivel?",
+      "action": "Jugar"
+    },
+    "heading": "Elige un modo",
+    "more": "Más modos",
+    "start": "Empieza aquí",
+    "all": "Los {count} modos",
+    "intro": "¿Cuánto sabes de Geometry Dash? Ordena demonios de Grief a The Golden y Acu, elige el más difícil en un duelo o resuelve el reto diario.",
+    "classic": {
+      "title": "Ordena los demonios",
+      "summary": "Ordena los niveles del más difícil al más fácil y compara tu lista con la Global Demonlist.",
+      "action": "Elegir dificultad"
+    },
+    "higher-lower": {
+      "title": "¿Más difícil o más fácil?",
+      "summary": "Adivina qué demonio es más difícil y consigue la racha más larga posible.",
+      "action": "Jugar",
+      "back": "Todos los modos",
+      "newDuel": "Nuevo duelo",
+      "rules": "Toca la tarjeta del demonio más difícil. Cuanto mayor sea la racha, más cerca estarán los dos en la clasificación.",
+      "streak": "Racha",
+      "best": "Récord personal",
+      "question": "¿Qué demonio es más difícil?",
+      "loading": "Cargando…",
+      "network": "No se pudo cargar la partida. Inténtalo de nuevo.",
+      "expired": "La partida ha caducado. Empieza otra.",
+      "limited": "Demasiadas peticiones. Espera un momento e inténtalo de nuevo.",
+      "retry": "Reintentar",
+      "harder": "Más difícil",
+      "easier": "Más fácil",
+      "correct": "¡Correcto! {name} es más difícil.",
+      "miss": "{name} era más difícil. Racha final: {count}.",
+      "cleared": "¡Partida completada! Racha final: {count}.",
+      "again": "Volver a jugar",
+      "share": "Compartir resultado",
+      "copied": "Resultado copiado",
+      "shareText": "Conseguí una racha de {count} en GDQuiz. ¿Puedes superarla?"
     }
   }
 }

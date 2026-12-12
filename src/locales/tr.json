@@ -30,16 +30,7 @@
   },
   "home": {
     "replayMotion": "Sıralama gösterimini yeniden oynat",
-    "desc": "Geometry Dash’i ne kadar iyi biliyorsun? Demonları en zordan en kolaya sırala ve sonucunu Global Demonlist ile karşılaştır.",
-    "button": "Mücadeleyi başlat",
-    "hardest": "En zor bölümler",
-    "interfaceLanguages": "Arayüz dili",
-    "legendary": "Efsanevi bölümler",
-    "brutal": "Grief’ten The Golden ve Acu’ya: en zor bölümleri sıralayabilir misin?",
-    "epic": "Etkileyici videolar",
-    "vid": "Sıralamadan önce deneyimli oyuncuların imkânsız bölümleri nasıl geçtiğini izle.",
-    "ultimate": "Son sınav",
-    "mastery": "Sıralamanı Global Demonlist ile karşılaştır. Her bölümü doğru yere koyabilir misin?",
+    "button": "Oyna",
     "by": "yapan: {author}"
   },
   "quizPage": {
@@ -128,9 +119,43 @@
     "copy": "Bağlantı kopyalandı"
   },
   "seo": {
+    "catalog": {"title":"Bir mod seç · GDQuiz","description":"Geometry Dash’i ne kadar iyi tanıyorsun? Grief’ten The Golden ve Acu’ya kadar demonları sırala, düelloda zor olanı seç ya da günlük bulmacayı çöz."},
+    "frames": {"title":"Ekran görüntüsünden bul · Geometry Dash Quiz","description":"8 denemede seviyeyi bul. Her hata veya pas görüntüyü netleştirir."},
+    "daily": {
+      "title": "Günlük bilmece · Geometry Dash Quiz",
+      "description": "8 denemede seviyeyi bul."
+    },
+    "gdle": {
+      "title": "GD-le · Geometry Dash Quiz",
+      "description": "Oklarla 8 denemede seviyeyi bul."
+    },
+    "roulette": {
+      "title": "Rulet · Geometry Dash Quiz",
+      "description": "Çarkı çevir ve rastgele Geometry Dash seviyelerinde %1’den %100’e ilerle."
+    },
+    "rank": {
+      "title": "Sırayı tahmin et · Geometry Dash Quiz",
+      "description": "Sırayı tahmin et. Her doğru yanıtta tolerans azalır."
+    },
+    "verifier": {
+      "title": "Doğrulayan · Geometry Dash Quiz",
+      "description": "Bu seviyeyi kim doğruladı?"
+    },
+    "retro": {
+      "title": "Retro · Geometry Dash Quiz",
+      "description": "O tarihte ilk 10’da bu sırada hangi seviye vardı?"
+    },
+    "completions": {
+      "title": "Kazananlar · Geometry Dash Quiz",
+      "description": "Kaç oyuncunun %100 kaydı var?"
+    },
+    "placement": {
+      "title": "İlk sıra · Geometry Dash Quiz",
+      "description": "Seviye listeye kaçıncı sıradan girdi?"
+    },
     "home": {
-      "title": "Geometry Dash Quizi: Demonları Sırala – GDQuiz",
-      "description": "Geometry Dash’i ne kadar iyi biliyorsun? Ücretsiz quizde demonları zorluğa göre sırala ve sonucunu Global Demonlist ile karşılaştır."
+      "title": "Geometry Dash bilgi yarışması: Demon seviyeleri | GDQuiz",
+      "description": "Geometry Dash’i ne kadar iyi tanıyorsun? Grief’ten The Golden ve Acu’ya kadar demonları sırala, düelloda zor olanı seç ya da günlük bulmacayı çöz."
     },
     "quiz": {
       "title": "Geometry Dash Quiz Modları – GDQuiz",
@@ -147,6 +172,133 @@
     "result": {
       "title": "Quiz Sonuçları – GDQuiz",
       "description": "Geometry Dash sıralamanı Global Demonlist ile karşılaştır."
+    },
+    "higher-lower": {
+      "title": "Daha zor mu, daha kolay mı? Geometry Dash | GDQuiz",
+      "description": "Hangi demon daha zor? Global Demonlist'teki Geometry Dash seviyelerini karşılaştır ve rekorunu kır."
+    }
+  },
+  "spin": {
+    "target": "Hedef",
+    "cleared": "Tamamlanan",
+    "pool": "Havuzdaki seviyeler",
+    "rules": "ID’yi kopyala ve seviyeyi Geometry Dash’te bul. Geri dönüp ilerlemeni gir. Hedefi aşsan da sonraki hedef sadece %1 artar.",
+    "start": "Çevir",
+    "again": "Tekrar çevir",
+    "copy": "ID’yi kopyala",
+    "progress": "İlerlemem, %",
+    "submit": "Onayla",
+    "invalid": "{min} ile 100 arasında bir tam sayı gir.",
+    "end": "Oyunu bitir",
+    "resume": "Devam et",
+    "stopped": "Oyun bitti",
+    "won": "100 seviye tamamlandı!",
+    "history": "Geçmiş"
+  },
+  "arcade": {
+    "skip": "Pas geç",
+    "source": "Doğrulama videosu",
+    "broken": "Görüntü yok. Yeni tur dene.",
+    "hint": "Oklar hedefi gösterir. ↑ birinciliğe daha yakın, daha uzun veya daha çok nesne demektir. ✓ eşleşmeyi gösterir.",
+      "rank": "Sıra",
+      "creator": "Yapımcı",
+      "verifier": "Doğrulayan",
+      "version": "Sürüm",
+      "length": "Süre (sn)",
+      "objects": "Nesneler",
+      "missing": "Veri yok",
+      "search": "Seviye adı",
+      "guess": "Tahmin et",
+      "unavailable": "Bu liste için kullanılamıyor",
+      "level": "Seviye",
+      "attempts": "Denemeler",
+      "countdown": "Sonraki bulmaca",
+      "copyLink": "Bağlantıyı kopyala",
+      "won": "Çözüldü",
+      "lost": "Denemeler bitti",
+      "friendScore": "Arkadaşının sonucu",
+      "publisher": "Yayıncı",
+      "list": "Liste",
+      "empty": "Sonuç yok",
+      "next": "İleri",
+      "answer": "Yanıt"
+    },
+  "games": {
+    "frames": {"title":"Ekran görüntüsünden bul","summary":"8 denemede seviyeyi bul. Her hata veya pas görüntüyü netleştirir.","action":"Oyna"},
+    "daily": {
+      "title": "Günlük bilmece",
+      "summary": "Her gün herkes için aynı gizli seviye. Sekiz tahmin hakkı.",
+      "action": "Oyna"
+    },
+    "gdle": {
+      "title": "GD-le",
+      "summary": "Günlük bulmaca gibi, ama istediğin kadar oyna. Oklar fazla mı az mı olduğunu gösterir.",
+      "action": "Oyna"
+    },
+    "roulette": {
+      "title": "Rulet",
+      "summary": "Çarkı çevir ve rastgele Geometry Dash seviyelerinde %1’den %100’e ilerle.",
+      "action": "Oyna"
+    },
+    "rank": {
+      "title": "Sırayı tahmin et",
+      "summary": "Sırayı tahmin et. Her doğru yanıtta tolerans azalır.",
+      "action": "Oyna"
+    },
+    "verifier": {
+      "title": "Doğrulayan",
+      "summary": "Bu seviyeyi kim doğruladı?",
+      "action": "Oyna"
+    },
+    "retro": {
+      "title": "Retro",
+      "summary": "O tarihte ilk 10’da bu sırada hangi seviye vardı?",
+      "action": "Oyna"
+    },
+    "completions": {
+      "title": "Kazananlar",
+      "summary": "Kaç oyuncunun %100 kaydı var?",
+      "action": "Oyna"
+    },
+    "placement": {
+      "title": "İlk sıra",
+      "summary": "Seviye listeye kaçıncı sıradan girdi?",
+      "action": "Oyna"
+    },
+    "heading": "Bir mod seç",
+    "more": "Diğer modlar",
+    "start": "Buradan başla",
+    "all": "Tüm modlar ({count})",
+    "intro": "Geometry Dash’i ne kadar iyi tanıyorsun? Grief’ten The Golden ve Acu’ya kadar demonları sırala, düelloda zor olanı seç ya da günlük bulmacayı çöz.",
+    "classic": {
+      "title": "Demonları sırala",
+      "summary": "Seviyeleri en zordan en kolaya sırala ve listenle Global Demonlist'i karşılaştır.",
+      "action": "Zorluk seç"
+    },
+    "higher-lower": {
+      "title": "Daha zor mu, daha kolay mı?",
+      "summary": "Hangi demonun daha zor olduğunu tahmin et ve en uzun seriyi yap.",
+      "action": "Oyna",
+      "back": "Tüm modlar",
+      "newDuel": "Yeni düello",
+      "rules": "Daha zor demonun kartına dokun. Serin uzadıkça rakiplerin sıraları birbirine yaklaşır.",
+      "streak": "Seri",
+      "best": "Rekor",
+      "question": "Hangi demon daha zor?",
+      "loading": "Yükleniyor…",
+      "network": "Oyun yüklenemedi. Tekrar dene.",
+      "expired": "Turun süresi doldu. Yeni bir tur başlat.",
+      "limited": "Çok fazla istek. Biraz bekle ve tekrar dene.",
+      "retry": "Tekrar dene",
+      "harder": "Daha zor",
+      "easier": "Daha kolay",
+      "correct": "Doğru! {name} daha zor.",
+      "miss": "Daha zor olan {name}. Serin: {count}.",
+      "cleared": "Tur tamamlandı! Serin: {count}.",
+      "again": "Tekrar oyna",
+      "share": "Sonucu paylaş",
+      "copied": "Sonuç kopyalandı",
+      "shareText": "GDQuiz'de {count} doğruyu peş peşe bildim. Rekorumu geçebilir misin?"
     }
   }
 }

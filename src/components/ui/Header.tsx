@@ -12,7 +12,7 @@ export default function Header() {
         <header className="site-header">
             <div className="site-header-inner">
                 <Link className="site-brand" href="/">
-                    <span className="site-brand-mark" aria-hidden="true"><span /><span /><span /></span>
+                    <span className="site-brand-mark" aria-hidden="true" />
                     GD<span>Quiz</span>
                 </Link>
                 <div className="site-language site-preferences">

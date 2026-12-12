@@ -30,16 +30,7 @@
   },
   "home": {
     "replayMotion": "Replay ranking demo",
-    "desc": "How well do you know Geometry Dash? Rank demons from hardest to easiest, then see how your picks compare with the Global Demonlist.",
-    "button": "Start Challenge",
-    "hardest": "Hardest levels",
-    "interfaceLanguages": "Interface languages",
-    "legendary": "Legendary levels",
-    "brutal": "From Grief to The Golden and Acu, can you rank the hardest levels?",
-    "epic": "Epic showcases",
-    "vid": "Watch skilled players tackle impossible levels before you place them in your ranking.",
-    "ultimate": "The ultimate test",
-    "mastery": "Compare your ranking with the Global Demonlist. Can you get every level right?",
+    "button": "Play",
     "by": "by {author}"
   },
   "quizPage": {
@@ -128,9 +119,43 @@
     "copy": "Link copied to clipboard"
   },
   "seo": {
+    "catalog": {"title":"Choose a game · GDQuiz","description":"How well do you know Geometry Dash? Put demons from Grief to The Golden and Acu in order, pick the harder one in a duel or crack the daily puzzle."},
+    "frames": {"title":"Guess the screenshot · Geometry Dash Quiz","description":"Find the level in 8 tries. Each miss or skip sharpens the image."},
+    "daily": {
+      "title": "Daily · Geometry Dash Quiz",
+      "description": "Guess the level in 8 tries."
+    },
+    "gdle": {
+      "title": "GD-le · Geometry Dash Quiz",
+      "description": "Find the level in 8 tries using the arrows."
+    },
+    "roulette": {
+      "title": "Roulette · Geometry Dash Quiz",
+      "description": "Spin for a random Geometry Dash level. Start at 1% and work up to 100%."
+    },
+    "rank": {
+      "title": "Guess the rank · Geometry Dash Quiz",
+      "description": "Guess the rank. Your margin shrinks with each hit."
+    },
+    "verifier": {
+      "title": "Verifier · Geometry Dash Quiz",
+      "description": "Who verified this level?"
+    },
+    "retro": {
+      "title": "Retro · Geometry Dash Quiz",
+      "description": "Which level held this top 10 spot on that date?"
+    },
+    "completions": {
+      "title": "Victors · Geometry Dash Quiz",
+      "description": "How many players have a listed 100% record?"
+    },
+    "placement": {
+      "title": "First placement · Geometry Dash Quiz",
+      "description": "Where did the level enter the list?"
+    },
     "home": {
-      "title": "Geometry Dash Quiz: Rank Demonlist Levels – GDQuiz",
-      "description": "How well do you know Geometry Dash? Rank demons from hardest to easiest in this free quiz, then compare your picks with the Global Demonlist."
+      "title": "Geometry Dash Quiz: Demon Level Challenges | GDQuiz",
+      "description": "How well do you know Geometry Dash? Put demons from Grief to The Golden and Acu in order, pick the harder one in a duel or crack the daily puzzle."
     },
     "quiz": {
       "title": "Choose a Geometry Dash Quiz Mode – GDQuiz",
@@ -147,6 +172,133 @@
     "result": {
       "title": "Quiz Results – GDQuiz",
       "description": "See how your Geometry Dash ranking compares with the Global Demonlist."
+    },
+    "higher-lower": {
+      "title": "Geometry Dash Higher or Lower | GDQuiz",
+      "description": "Which demon is harder? Compare two Geometry Dash levels from the Global Demonlist and try to beat your best streak."
+    }
+  },
+  "spin": {
+    "target": "Target",
+    "cleared": "Cleared",
+    "pool": "Levels in the pool",
+    "rules": "Copy the ID and find the level in Geometry Dash. Come back and enter your progress. Even if you beat the target, it only goes up by 1%.",
+    "start": "Spin",
+    "again": "Spin again",
+    "copy": "Copy ID",
+    "progress": "My progress, %",
+    "submit": "Submit",
+    "invalid": "Enter a whole number from {min} to 100%.",
+    "end": "End run",
+    "resume": "Continue",
+    "stopped": "Run complete",
+    "won": "All 100 levels cleared!",
+    "history": "History"
+  },
+  "arcade": {
+    "skip": "Skip",
+    "source": "Verification video",
+    "broken": "No frames available. Try another round.",
+    "hint": "Arrows point to the target. ↑ means closer to #1, longer or more objects. ✓ means a match.",
+      "rank": "Rank",
+      "creator": "Creator",
+      "verifier": "Verifier",
+      "version": "Version",
+      "length": "Length (s)",
+      "objects": "Objects",
+      "missing": "No data",
+      "search": "Level name",
+      "guess": "Guess",
+      "unavailable": "Unavailable for this list",
+      "level": "Level",
+      "attempts": "Attempts",
+      "countdown": "Next puzzle in",
+      "copyLink": "Copy link",
+      "won": "Solved",
+      "lost": "Out of guesses",
+      "friendScore": "Friend’s result",
+      "publisher": "Publisher",
+      "list": "List",
+      "empty": "No matches",
+      "next": "Next",
+      "answer": "Answer"
+    },
+  "games": {
+    "frames": {"title":"Guess the screenshot","summary":"Find the level in 8 tries. Each miss or skip sharpens the image.","action":"Play"},
+    "daily": {
+      "title": "Daily",
+      "summary": "One mystery level a day, the same for everyone. Eight guesses.",
+      "action": "Play"
+    },
+    "gdle": {
+      "title": "GD-le",
+      "summary": "Like the daily, but play as many as you want. Arrows show if you're over or under.",
+      "action": "Play"
+    },
+    "roulette": {
+      "title": "Roulette",
+      "summary": "A random demon and a 1% goal. Then 2%, 3%, all the way to 100%. You play it in GD.",
+      "action": "Play"
+    },
+    "rank": {
+      "title": "Guess the rank",
+      "summary": "Name the level's spot on the list. Every hit narrows the margin.",
+      "action": "Play"
+    },
+    "verifier": {
+      "title": "Verifier",
+      "summary": "Who verified this level? Four names, one is right.",
+      "action": "Play"
+    },
+    "retro": {
+      "title": "Retro",
+      "summary": "A date and a top 10 spot. Which level was sitting there?",
+      "action": "Play"
+    },
+    "completions": {
+      "title": "Victors",
+      "summary": "How many players have a listed 100% record?",
+      "action": "Play"
+    },
+    "placement": {
+      "title": "First placement",
+      "summary": "Where did the level land when it was first added to the list?",
+      "action": "Play"
+    },
+    "heading": "Choose a game",
+    "more": "More games",
+    "start": "Start here",
+    "all": "All {count} games",
+    "intro": "How well do you know Geometry Dash? Put demons from Grief to The Golden and Acu in order, pick the harder one in a duel or crack the daily puzzle.",
+    "classic": {
+      "title": "Rank the Demons",
+      "summary": "Order the levels from hardest to easiest, then see how far off you were.",
+      "action": "Choose a difficulty"
+    },
+    "higher-lower": {
+      "title": "Higher or Lower?",
+      "summary": "Two demons, one tap: which is harder? One mistake ends the streak.",
+      "action": "Play",
+      "back": "All games",
+      "newDuel": "New duel",
+      "rules": "Tap the card of the harder demon. Longer streaks bring closer matchups.",
+      "streak": "Streak",
+      "best": "Personal best",
+      "question": "Which demon is harder?",
+      "loading": "Loading…",
+      "network": "Couldn't reach the game. Try again.",
+      "expired": "This run has expired. Start a new one.",
+      "limited": "Too many requests. Wait a moment and try again.",
+      "retry": "Try again",
+      "harder": "Harder",
+      "easier": "Easier",
+      "correct": "Correct! {name} is harder.",
+      "miss": "{name} was harder. Final streak: {count}.",
+      "cleared": "Run complete! Final streak: {count}.",
+      "again": "Play again",
+      "share": "Share result",
+      "copied": "Result copied",
+      "shareText": "I got a streak of {count} in GDQuiz Higher or Lower. Can you beat it?"
     }
   }
 }

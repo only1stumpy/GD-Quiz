@@ -65,7 +65,7 @@ export function useQuiz() {
             if (trackedLaunch.current !== prepared.current) {
                 trackedLaunch.current = prepared.current;
                 const {attemptId, levels} = prepared.current;
-                trackQuizEvent("quiz_started", mode, attemptId, {levelCount: levels.length});
+                trackQuizEvent("quiz_started", mode, attemptId, {levelCount: levels.length,source:levels[0]?.list});
             }
             return;
         }
@@ -84,7 +84,7 @@ export function useQuiz() {
                 const attemptId = draft ? draft.attemptId : createAttemptId();
                 setRun({key, attemptId, levels: data.levels, watched: draft?.watched ?? [], index: draft?.index ?? 0, showRules: false});
                 if (!draft) {
-                    const details = {levelCount: data.levels.length};
+                    const details = {levelCount: data.levels.length,source:data.levels[0]?.list};
                     trackQuizEvent("quiz_started", mode, attemptId, details);
                     trackQuizEvent("seed_opened", mode, attemptId, details);
                 }
@@ -153,7 +153,7 @@ export function useQuiz() {
         const {score} = calculateResult(watchedLevels);
         saveQuizReceipt(mode, seed, {attemptId: active.attemptId, levels: watchedLevels});
         clearQuizDraft(key);
-        trackQuizEvent("quiz_finished", mode, active.attemptId, {levelCount, score});
+        trackQuizEvent("quiz_finished", mode, active.attemptId, {levelCount, score,source:watchedLevels[0]?.list});
         router.push(`/quiz/${mode}/${seed}/result`);
     };
 
