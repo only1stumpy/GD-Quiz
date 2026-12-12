@@ -1,26 +1,38 @@
 import {createHash,createHmac,randomUUID,timingSafeEqual} from "node:crypto";
 import {frameRound} from "./frames";
 import global from "./global-snapshot.json";
-import others from "./rankings";
+import others,{rankNames} from "./rankings";
+import archive from "./previous-rankings.json";
 import {available,columns,type Board,type ListId,type Mode} from "./lists";
 
 type Level = {id:number;name:string;rank:number;holder:string;creator?:string|null;verifier?:string|null;
     length?:number|null;objects?:number|null;version?:string|number|null;count?:number|null;added?:number|null};
-const catalogs:Record<ListId,Level[]>={global:global.rows,...others};
-const duplicateNames=new Set<string>();
-for(const catalog of Object.values(catalogs)){
-    const seen=new Set<string>();
-    for(const row of catalog){
-        if(seen.has(row.name))duplicateNames.add(row.name);
-        seen.add(row.name);
+export function snapshot(globalData:typeof global, otherData:typeof others){
+    const global=globalData,others=otherData;
+    const catalogs:Record<ListId,Level[]>={global:global.rows,...others};
+    const duplicateNames=new Set<string>();
+    for(const catalog of Object.values(catalogs)){
+        const seen=new Set<string>();
+        for(const row of catalog){
+            if(seen.has(row.name))duplicateNames.add(row.name);
+            seen.add(row.name);
+        }
     }
+    const label=(x:Level)=>duplicateNames.has(x.name)?x.name+(x.holder?" · "+x.holder:""):x.name;
+    const version=createHash("sha256").update(JSON.stringify([global,others])).digest("hex");
+    return {catalogs,label,version,retro:global.retro};
 }
-const label=(x:Level)=>duplicateNames.has(x.name)?x.name+(x.holder?" · "+x.holder:""):x.name;
+const current=snapshot(global,others);
+type Archive={day:number;global:typeof global;others:typeof others};
+const previous=new Map((archive as Archive[]).map(x=>[x.day,snapshot(x.global,rankNames(x.others))]));
+export function catalogAt(now:number,history=previous){
+    return history.get(Math.floor(now/86400000))??current;
+}
 export const normalize=(s:string)=>s.normalize("NFKD").toLowerCase().replace(/[\p{M}\s_-]/gu,"");
-export function search(list:ListId, query:string){
+export function search(list:ListId, query:string,edition=current){
     const q=normalize(query);
     if(!q) return [];
-    return catalogs[list].filter(x=>normalize(x.name).includes(q))
+    return edition.catalogs[list].filter(x=>normalize(x.name).includes(q))
         .sort((a,b)=>Number(normalize(b.name)===q)-Number(normalize(a.name)===q))
         .slice(0,10).map(({id,name,holder})=>({id,name,holder}));
 }
@@ -41,14 +53,12 @@ export function clues(row:Level,target:Level){
 export const tolerance=(max:number,score:number)=>Math.max(0,Math.floor(max*.15*Math.pow(.72,score)));
 export const day=(now:number)=>Math.floor(now/86400000);
 type State={mode:Mode;list:ListId;nonce:string;expires:number;answers:string[]};
-// Reject stale runs rather than grading a guess against a different ranking.
-const version=createHash("sha256").update(JSON.stringify([global,others])).digest("hex");
 const signed=(key:string,value:string)=>createHmac("sha256",key).update("arcade:v1:"+value).digest();
-function encode(state:State,key:string){
+function encode(state:State,key:string,version:string){
     const body=Buffer.from(JSON.stringify(state)).toString("base64url");
     return body+"."+signed(key,version+body).toString("hex");
 }
-function decode(token:string,key:string){
+function decode(token:string,key:string,version:string){
     const [body,mac,extra]=token.split(".");
     if(extra!==undefined || !/^[a-f0-9]{64}$/.test(mac) || !timingSafeEqual(signed(key,version+body),Buffer.from(mac,"hex"))) return null;
     return JSON.parse(Buffer.from(body,"base64url").toString()) as State;
@@ -61,11 +71,26 @@ function shuffle<T>(values:T[],seed:string){
     }
     return copy;
 }
-export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,answer?:string):Board|null{
+export function searchRound(list:ListId,query:string,mode:Mode,key:string,now:number,token?:string){
+    if(mode==="frames")return search(list,query);
+    const today=catalogAt(now);
+    if(token&&mode==="gdle"&&!decode(token,key,today.version)){
+        const prior=catalogAt(now-86400000);
+        if(decode(token,key,prior.version))return search(list,query,prior);
+    }
+    return search(list,query,today);
+}
+export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,answer?:string,historyByDay=previous):Board|null{
     if(!key || !available(mode,list)) return null;
     if(mode==="frames")return frameRound(key,now,token,answer);
     const daily=mode==="daily", guessing=daily||mode==="gdle";
-    const state:State|null=token?decode(token,key):{mode,list,nonce:randomUUID(),expires:daily?(day(now)+1)*86400000:now+86400000,answers:[]};
+    let edition=catalogAt(now,historyByDay);
+    let state:State|null=token?decode(token,key,edition.version):{mode,list,nonce:randomUUID(),expires:daily?(day(now)+1)*86400000:now+86400000,answers:[]};
+    if(token&&!state&&!daily){
+        edition=catalogAt(now-86400000,historyByDay);
+        state=decode(token,key,edition.version);
+    }
+    const {catalogs,label,retro}=edition;
     if(!state || state.expires<=now || mode!==state.mode || list!==state.list || (!token && answer!==undefined)) return null;
     const seed=signed(key,[mode,list,daily?day(now):state.nonce].join("/")).toString("hex");
     const rows=catalogs[list], history=state.answers;
@@ -79,7 +104,7 @@ export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,a
             history.push(answer);
         }
         const done=won()||history.length>=8;
-        return {...base,token:encode(state,key),done,score:won()?9-history.length:0,
+        return {...base,token:encode(state,key,edition.version),done,score:won()?9-history.length:0,
             guesses:history.map(id=>{
                 const x=rows.find(r=>String(r.id)===id)!;
                 const clueRow=(r:Level)=>list==="global"?r:{...r,creator:r.holder||null};
@@ -89,12 +114,12 @@ export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,a
     const field=mode==="verifier"?"verifier":mode==="placement"?"added":mode==="completions"?"count":"rank";
     const pool=rows.filter(x=>x[field]!=null);
     const max=rows[rows.length-1].rank;
-    const size=Math.min(50,mode==="retro"?global.retro.length:pool.length);
+    const size=Math.min(50,mode==="retro"?retro.length:pool.length);
     const order=shuffle(Array.from({length:mode==="retro"?size:pool.length},(_,i)=>i),seed);
     function round(i:number){
         const index=order[i], row=pool[index], salt=seed+"-"+i;
         if(mode==="retro"){
-            const {names,date}=global.retro[index];
+            const {names,date}=retro[index];
             const rank=signed(seed,String(i+10000))[0]%10;
             return {question:date+" · #"+(rank+1),solution:names[rank],choices:shuffle(names,salt)};
         }
@@ -121,6 +146,6 @@ export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,a
     const done=history.length>=size||result?.correct===false;
     const score=history.length-Number(result?.correct===false);
     const {question,choices}=round(done?history.length-1:history.length);
-    return {...base,token:encode(state,key),question,choices,score,done,result:result??undefined,
+    return {...base,token:encode(state,key,edition.version),question,choices,score,done,result:result??undefined,
         ...(mode==="roulette"?{max,tolerance:tolerance(max,score)}:{})};
 }

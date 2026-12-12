@@ -1,6 +1,6 @@
 import type {NextRequest} from "next/server";
 import {z} from "zod";
-import {play,search} from "@/lib/arcade";
+import {play,searchRound} from "@/lib/arcade";
 import {framesEnabled} from "@/lib/frames";
 import {modes} from "@/lib/lists";
 import {applyRateLimit,rateLimiters} from "@/lib/ratelimit";
@@ -17,9 +17,9 @@ export async function POST(req:NextRequest){
     if(mode==="frames"&&!framesEnabled)return fail(503);
     const limited=await applyRateLimit(req,rateLimiters.arcade,true);
     if(limited)return limited;
-    if(query!==undefined)return Response.json(search(list,query));
     const key=process.env.CSRF_SECRET;
     if(!key)return fail(503);
+    if(query!==undefined)return Response.json(searchRound(list,query,mode,key,Date.now(),token));
     const board=play(mode,list,key,Date.now(),token,answer);
     return board?Response.json(board,{headers:{"Cache-Control":"no-store"}}):fail(410);
 }

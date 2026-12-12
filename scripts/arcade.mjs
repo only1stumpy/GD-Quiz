@@ -1,5 +1,5 @@
 // Public snapshots for GDQuiz
-import {writeFileSync} from "node:fs";
+import {publishSnapshot} from "./publish-snapshot.mjs";
 import assert from "node:assert/strict";
 async function get(path) {
     const res = await fetch("https://api.demonlist.org/"+path,{signal:AbortSignal.timeout(15000)});
@@ -36,4 +36,5 @@ for(const row of rows.filter(x=>x.rank<=25||x.rank%55===0||["Bloodbath","Bloodlu
 }
 for(const key of ["objects","count","added","verifier"]) console.log(key,rows.filter(x=>x[key]!=null).length);
 console.log(rows.length,retro.length);
-writeFileSync("src/lib/global-snapshot.json",JSON.stringify({rows,retro}));
+assert(retro.length===16 && rows.some(x=>x.objects) && rows.some(x=>x.added) && rows.some(x=>x.count!=null));
+publishSnapshot("global-snapshot.json",{rows,retro});

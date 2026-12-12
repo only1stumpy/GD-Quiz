@@ -104,7 +104,7 @@ function Game({mode,list}:Props){
         if(!board?.guesses||!input.trim()||board.done)return;
         const ctrl=new AbortController();
         const timer=setTimeout(()=>{
-            request<Suggestion[]>({list,mode,query:input},ctrl.signal).then(rows=>{
+            request<Suggestion[]>({list,mode,query:input,token:board.token},ctrl.signal).then(rows=>{
                 if(!ctrl.signal.aborted){setHits(rows.filter(x=>!board.guesses?.some(g=>g.id===x.id)));setIndex(0)}
             }).catch(()=>{if(!ctrl.signal.aborted)setError("network")});
         },230);

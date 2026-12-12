@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import {writeFileSync,readFileSync} from "node:fs";
+import {readFileSync} from "node:fs";
+import {publishSnapshot} from "./publish-snapshot.mjs";
 const path="src/lib/other-snapshots.json";
 const previous=JSON.parse(readFileSync(path,"utf8"));
 async function read(url){
@@ -28,4 +29,4 @@ for(const [key,list] of Object.entries({challenge,ill})){
     assert(list.length>=previous[key].length && new Set(list.map(x=>x.id)).size===list.length);
     assert(list.every((x,i)=>x.rank>(list[i-1]?.rank??0) && x.name && Number.isSafeInteger(x.id)));
 }
-writeFileSync(path,JSON.stringify({challenge,ill}));
+publishSnapshot("other-snapshots.json",{challenge,ill});
