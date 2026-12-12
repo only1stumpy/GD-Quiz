@@ -23,7 +23,7 @@ async function request<T>(params:object,signal:AbortSignal):Promise<T>{
 }
 export default function Arcade({mode,list}:Props){
     const t=useTranslations("games"),a=useTranslations("arcade");
-    return <section className="arcade">
+    return <section className="arcade" data-mode={mode}>
         <GameBackLink/>
         <h1>{t(mode+".title")}</h1>
         <p>{t(mode+".summary")}</p>
