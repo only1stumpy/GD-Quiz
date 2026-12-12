@@ -1,6 +1,7 @@
 /* Shared site themes. Explicit palette previews do not overwrite the visitor’s choice. */
 :root:is([data-site-theme="lime"],:not([data-site-theme])) .site-body:not(:has([data-home-palette])),
 .site-body:has([data-home-palette="lime"]) {
+  --brand-icon:url("/favicon.ico");
   --dark-bg:#101218;
   --chrome-text:#f3f6fa;
   --chrome-muted:#bfc8d4;
@@ -22,6 +23,7 @@
 }
 :root[data-site-theme="amber"] .site-body:not(:has([data-home-palette])),
 .site-body:has([data-home-palette="amber"]) {
+  --brand-icon:url("/favicons/gdq-v1-amber.png");
   --dark-bg:#110e19;
   --chrome-text:#f8f3fb;
   --chrome-muted:#cdc1d7;
@@ -44,6 +46,7 @@
 
 :root[data-site-theme="cobalt"] .site-body:not(:has([data-home-palette])),
 .site-body:has([data-home-palette="cobalt"]) {
+  --brand-icon:url("/favicons/gdq-v1-cobalt.png");
   --dark-bg:#090f24;
   --chrome-text:#f5f7ff;
   --chrome-muted:#c6d0ed;
@@ -65,6 +68,7 @@
 }
 :root[data-site-theme="mint"] .site-body:not(:has([data-home-palette])),
 .site-body:has([data-home-palette="mint"]) {
+  --brand-icon:url("/favicons/gdq-v1-mint.png");
   --dark-bg:#091b1d;
   --chrome-text:#effbf8;
   --chrome-muted:#bed5d1;
@@ -86,6 +90,7 @@
 }
 :root[data-site-theme="wine"] .site-body:not(:has([data-home-palette])),
 .site-body:has([data-home-palette="wine"]) {
+  --brand-icon:url("/favicons/gdq-v1-wine.png");
   --dark-bg:#190a10;
   --chrome-text:#fff2f0;
   --chrome-muted:#dcc1be;
@@ -122,8 +127,8 @@
       linear-gradient(132deg,var(--palette-glass-a),var(--palette-glass-b) 57%,var(--palette-glass-c));
     box-shadow:inset 0 1px 0 #fff3,inset 0 -1px 0 var(--palette-edge),0 13px 34px #05050972;
   }
-  .site-brand > span:last-child,.site-brand-mark,.glass-display-top { color:var(--palette-metal); }
-  .site-brand-mark,.site-language summary {
+  .site-brand > span:last-child,.glass-display-top { color:var(--palette-metal); }
+  .site-language summary {
     border-color:var(--palette-edge);
     background:var(--palette-tray);
   }

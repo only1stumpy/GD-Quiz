@@ -85,29 +85,12 @@ body {
 }
 
 .site-brand-mark {
-  display: inline-grid;
-  grid-template-columns: repeat(3, 3px);
-  align-items: end;
-  justify-content: center;
-  gap: 2px;
-  width: 1.55rem;
-  height: 1.55rem;
-  margin-inline-end: .35rem;
-  padding: .34rem;
-  border: 1px solid #a7e3ff7a;
-  border-radius: .48rem;
-  color: #9bdcff;
-  background: #1b2d48;
+  flex: none;
+  width: clamp(2rem, 4vw, 2.25rem);
+  aspect-ratio: 1;
+  margin-inline-end: .5rem;
+  background: var(--brand-icon, url("/favicon.ico")) center / contain no-repeat;
 }
-
-.site-brand-mark > span {
-  height: 100%;
-  border-radius: 2px;
-  background: currentColor;
-}
-
-.site-brand-mark > span:first-child { height: 40%; }
-.site-brand-mark > span:nth-child(2) { height: 70%; }
 
 .site-language {
   display: flex;
