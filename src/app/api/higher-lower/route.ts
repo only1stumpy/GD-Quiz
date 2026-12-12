@@ -6,13 +6,14 @@ import { z } from "zod";
 import prisma from "@/lib/db";
 import { ensureDemonlistCatalog } from "@/lib/demonlist-sync";
 import { duelOrder, judgeDuel, nextDuelPair, pickDemon, publicPair, STREAK_LIMIT } from "@/lib/higher-lower-rules";
-import { openRun, sealRun, tokenPattern, RUN_DURATION, type Run } from "@/lib/higher-lower-session";
+import { openRun, resumeRun, sealRun, tokenPattern, RUN_DURATION, type Run } from "@/lib/higher-lower-session";
 import type { HigherLowerAnswer, HigherLowerRound, RankedDemon } from "@/lib/higher-lower-types";
 import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
 
 export const maxDuration = 40;
 const limit = 6144;
 const inputSchema = z.discriminatedUnion("action", [
+    z.strictObject({action:z.literal("resume"), token:z.string().regex(tokenPattern),list:z.enum(["global","challenge","ill"])}),
     z.strictObject({action: z.literal("start"), list:z.enum(["global","challenge","ill"]).optional()}),
     z.strictObject({action: z.literal("guess"), token: z.string().regex(tokenPattern), side: z.enum(["left", "right"])}),
 ]);
@@ -68,6 +69,10 @@ export async function POST(req: NextRequest) {
     try {
         const secret = process.env.CSRF_SECRET ?? "";
         const reply = (run: Run): HigherLowerRound => ({pair: publicPair(duelOrder(run.pair, run.seed, run.streak)), token: sealRun(run, secret)});
+        if(input.action==="resume"){
+            const run=resumeRun(input.token,secret,Date.now(),input.list);
+            return run?json({round:reply(run),streak:run.streak}):json({},410);
+        }
         if (input.action === "start") {
             const pool = input.list && input.list!=="global"?alternatePool(input.list):await getCatalog();
             const seed = randomBytes(16).toString("hex");

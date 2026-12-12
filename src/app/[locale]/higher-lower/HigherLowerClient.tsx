@@ -96,6 +96,13 @@ export default function HigherLowerClient({list}:{list:ListId}) {
     const board = useRef<HTMLDivElement>(null);
     const nextButton = useRef<HTMLButtonElement>(null);
 
+    const draftKey="gdquiz:duel:v1:"+list;
+    function persist(token:string|undefined,attempt:string|null){
+        try{
+            if(token)sessionStorage.setItem(draftKey,JSON.stringify({token,attempt}));
+            else sessionStorage.removeItem(draftKey);
+        }catch{ /* Storage disabled */ }
+    }
     async function start(replay: boolean) {
         if (active.current) return;
         const request = new AbortController();
@@ -103,10 +110,27 @@ export default function HigherLowerClient({list}:{list:ListId}) {
         setError(undefined);
         setBusy(true);
         try {
+            if(!replay){
+                let saved:{token:string;attempt:string|null}|undefined;
+                try{saved=JSON.parse(sessionStorage.getItem(draftKey)??"null")}catch{ /* Invalid draft */ }
+                if(saved && typeof saved.token==="string" && /^[A-Za-z0-9_-]{40,5500}$/.test(saved.token)){
+                    try{
+                        const restored=await playRequest<Pick<Play,"round"|"streak">>({action:"resume",list,token:saved.token},request.signal);
+                        if(request.signal.aborted)return;
+                        setPlay({...restored,attempt:saved.attempt});
+                        trackGameLink(game,list,saved.attempt);
+                        return;
+                    }catch(error){
+                        if(!(error instanceof RequestError)||![400,410].includes(error.status))throw error;
+                        persist(undefined,null);
+                    }
+                }
+            }
             const round = await playRequest<HigherLowerRound>({action: "start",list}, request.signal);
             if (request.signal.aborted) return;
             const attempt = createAttemptId();
             setPlay({round, streak: 0, attempt});
+            persist(round.token,attempt);
             setShare(undefined);
             setPicked(undefined);
             trackQuizEvent("game_started", game, attempt,{source:list});
@@ -137,7 +161,10 @@ export default function HigherLowerClient({list}:{list:ListId}) {
     });
 
     const carryOver = useEffectEvent((href: string) => {
-        if (play) saveLocaleHandoff(handoff, href, play);
+        if (play) {
+            const next=play.answer?.next;
+            saveLocaleHandoff(handoff,href,next?{round:next,streak:play.streak,attempt:play.attempt}:play);
+        }
     });
 
     useEffect(() => {
@@ -162,6 +189,7 @@ export default function HigherLowerClient({list}:{list:ListId}) {
             const answer = await playRequest<HigherLowerAnswer>({action: "guess", side, token: play.round.token}, request.signal);
             if (request.signal.aborted) return;
             setPlay({...play, streak: answer.streak, answer, selection: side});
+            persist(answer.next?.token,play.attempt);
             trackQuizEvent("game_round",game,play.attempt,{source:list,levelCount:play.streak+1,score:Number(answer.correct)});
             if (play.streak === 0) trackQuizEvent("game_first_answer", game, play.attempt,{source:list});
             if (answer.streak > best) {

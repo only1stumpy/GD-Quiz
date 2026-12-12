@@ -31,6 +31,11 @@ export function sealRun(run: Run, secret: string) {
     return Buffer.concat([nonce, cipher.getAuthTag(), ciphertext]).toString("base64url");
 }
 
+export function resumeRun(token:string, secret:string, now:number, list:NonNullable<Run["list"]>){
+    const run=openRun(token,secret,now);
+    return run && (run.list??"global")===list ? run : null;
+}
+
 export function openRun(token: string, secret: string, now: number): Run | null {
     if (!tokenPattern.test(token)) return null;
     const material = key(secret);

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { duelOrder, judgeDuel, nextDuelPair, pickDemon, publicPair } from "../src/lib/higher-lower-rules";
-import { openRun, sealRun, type Run } from "../src/lib/higher-lower-session";
+import { openRun, sealRun, resumeRun, type Run } from "../src/lib/higher-lower-session";
 import { isFeaturedDuelDemon } from "../src/lib/duel-featured-demons";
 import { gameCatalog } from "../src/lib/game-catalog";
 import { locales } from "../src/i18n/locales";
@@ -11,6 +11,14 @@ const pair = {anchor, challenger};
 const state: Run = {pair, seed: "sample seed", streak: 8, expires: 1001, used: [1, 2], usedRanks: [5, 9]};
 
 describe("Higher or Lower", () => {
+    test("refresh accepts only an unexpired run from the selected list",()=>{
+        const token=sealRun({...state,list:"ill"},"test");
+        expect(resumeRun(token,"test",1000,"ill")?.streak).toBe(8);
+        expect(resumeRun(token,"test",1000,"challenge")).toBeNull();
+        expect(resumeRun(token,"test",1001,"ill")).toBeNull();
+        expect(resumeRun(token+"A","test",1000,"ill")).toBeNull();
+        expect(resumeRun(sealRun(state,"test"),"test",1000,"global")).toEqual(state);
+    });
     test("both cards can appear on either side and retries keep the same order", () => {
         const rounds = Array.from({length: 30}, (_, i) => duelOrder(pair, "sample seed", i));
         expect(new Set(rounds.map(({left}) => left.id))).toEqual(new Set([anchor.id, challenger.id]));
