@@ -38,7 +38,8 @@ test("alternate classic snapshots carry the list through replay",()=>{
  expect(quizReplayPath()).toBe("/quiz");
  for(const list of ["challenge","ill"] as const){
     const all=alternatePool(list);
-    expect(all.length).toBe(100);
+    expect(all.length).toBeGreaterThan(list==="ill"?2000:400);
+    expect(play("roulette",list,"key",0)!.max).toBe(all.at(-1)!.placement);
     for(const x of all){
         expect(x.payload.list).toBe(list);
         expect(quizReplayPath(x.payload.list)).toBe("/quiz?list="+list);
@@ -56,10 +57,11 @@ test("roulette feedback identifies the previous round",()=>{
 test("exact hit, inclusive tolerance and loss",()=>{
  const b=play("roulette","challenge","key",0)!;
  const rank=others.challenge.find(x=>x.name===b.question)!.rank;
- for(const diff of [0,15,16]){
-    const value=rank>50?rank-diff:rank+diff;
+ const limit=b.tolerance!;
+ for(const diff of [0,limit,limit+1]){
+    const value=rank>b.max!/2?rank-diff:rank+diff;
     const next=play("roulette","challenge","key",1,b.token,String(value))!;
-    expect(next.done).toBe(diff>15);
+    expect(next.done).toBe(diff>limit);
     expect(next.result?.delta).toBe(diff);
     expect(next).toEqual(play("roulette","challenge","key",1,b.token,String(value))!);
  }

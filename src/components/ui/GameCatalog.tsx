@@ -1,6 +1,5 @@
 "use client";
 
-import changes from "@/lib/changes.json";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { activeGames } from "@/lib/game-catalog";
@@ -8,7 +7,6 @@ import { trackQuizEvent, createAttemptId } from "@/lib/quiz-events";
 
 export function GameCatalog({framesEnabled}:{framesEnabled:boolean}) {
     const t = useTranslations("games");
-    const a = useTranslations("arcade");
     return (
         <section className="game-catalog" aria-labelledby="games-heading">
             <h2 id="games-heading">{t("heading")}</h2>
@@ -30,12 +28,6 @@ export function GameCatalog({framesEnabled}:{framesEnabled:boolean}) {
                     </li>
                 ))}
             </ul>
-            <aside className="mt-6 mb-5">
-                <h2>{a("changes")} · Global Demonlist</h2>
-                <ul className="flex flex-wrap gap-4 text-sm">{changes.map(c=><li key={c.name}>
-                    <time>{c.date}</time> · <strong>+ {c.name}</strong> · #{c.rank}
-                </li>)}</ul>
-            </aside>
         </section>
     );
 }

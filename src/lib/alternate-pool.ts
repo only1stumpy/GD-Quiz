@@ -1,4 +1,4 @@
-import snapshots from "./other-snapshots.json";
+import snapshots from "./rankings";
 import getVideoId from "@/functions/getVideoId";
 
 export function alternatePool(list:"challenge"|"ill"){

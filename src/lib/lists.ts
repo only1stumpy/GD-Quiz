@@ -1,4 +1,4 @@
-export const lists = {global:"Global Demonlist",challenge:"Challenge List · Top 100",ill:"ILL · Top 100"} as const;
+export const lists = {global:"Global Demonlist",challenge:"Challenge List",ill:"ILL"} as const;
 export type ListId = keyof typeof lists;
 export function quizReplayPath(list?:ListId){
     return list==="challenge"||list==="ill"?"/quiz?list="+list:"/quiz";

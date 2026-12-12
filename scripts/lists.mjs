@@ -1,18 +1,31 @@
 import assert from "node:assert/strict";
-import {writeFileSync} from "node:fs";
-const read = async url => (await fetch(url)).json();
-const challenge=(await read("https://challengelist.gd/api/v2/demons/listed/?limit=100"))
-.filter(x=>!x.hidden).map(x=>({id:x.id,name:x.name,rank:x.position,holder:x.publisher.name,verifier:x.verifier?.name||null,video:x.video||""}));
-const ill=(await read("https://api.impossiblelevels.com/api/Levels?listType=ILL"))
-.filter(x=>x.visible && x.listType==="ILL" && x.rank>0 && x.rank<=100)
-.sort((a,b)=>a.rank-b.rank).map(x=>({id:x.id,name:x.name,rank:x.rank,holder:x.uploader,length:x.levelLength,version:x.versionPublished,video:x.showcaseLink||""}));
-for(const list of [challenge,ill]){
-    assert(list.length===100 && new Set(list.map(x=>x.id)).size===100);
-    assert(list.every((x,i)=>x.rank===i+1 && x.name));
+import {writeFileSync,readFileSync} from "node:fs";
+const path="src/lib/other-snapshots.json";
+const previous=JSON.parse(readFileSync(path,"utf8"));
+async function read(url){
+    const response=await fetch(url,{signal:AbortSignal.timeout(20000)});
+    assert(response.ok,String(response.status));
+    const rows=await response.json();
+    assert(Array.isArray(rows));
+    return rows;
 }
-const changes=(await read("https://api.demonlist.org/changelog/list?limit=50")).data.changelog
-    .filter(x=>x.type==="level_added" && x.level_name && x.new_placement>0)
-    .slice(0,3).map(x=>({name:x.level_name,rank:x.new_placement,date:x.date_created.slice(0,10)}));
-assert(changes.length===3);
-writeFileSync("src/lib/changes.json",JSON.stringify(changes));
-writeFileSync("src/lib/other-snapshots.json",JSON.stringify({challenge,ill}));
+const challenge=[];
+let after=0;
+for(;;){
+    const page=await read("https://challengelist.gd/api/v2/demons/listed/?limit=100"+(after?"&after="+after:""));
+    if(!page.length)break;
+    for(const x of page){
+        assert(x.position>after);
+        after=x.position;
+        if(!x.hidden)challenge.push({id:x.id,name:x.name,rank:x.position,holder:x.publisher.name,verifier:x.verifier?.name||null,video:x.video||""});
+    }
+}
+const ill=(await read("https://api.impossiblelevels.com/api/Levels?listType=ILL"))
+.filter(x=>x.visible && x.listType==="ILL" && x.rank>0)
+.sort((a,b)=>a.rank-b.rank).map(x=>({id:x.id,name:x.name,rank:x.rank,holder:x.uploader?.trim()||"",length:x.levelLength,version:x.versionPublished,video:x.showcaseLink||""}));
+for(const [key,list] of Object.entries({challenge,ill})){
+    console.log(key,list.length,list.at(-1)?.rank,new Set(list.map(x=>x.id)).size,list.filter(x=>!x.name).length);
+    assert(list.length>=previous[key].length && new Set(list.map(x=>x.id)).size===list.length);
+    assert(list.every((x,i)=>x.rank>(list[i-1]?.rank??0) && x.name && Number.isSafeInteger(x.id)));
+}
+writeFileSync(path,JSON.stringify({challenge,ill}));

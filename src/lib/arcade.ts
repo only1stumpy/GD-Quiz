@@ -1,7 +1,7 @@
 import {createHash,createHmac,randomUUID,timingSafeEqual} from "node:crypto";
 import {frameRound} from "./frames";
 import global from "./global-snapshot.json";
-import others from "./other-snapshots.json";
+import others from "./rankings";
 import {available,columns,type Board,type ListId,type Mode} from "./lists";
 
 type Level = {id:number;name:string;rank:number;holder:string;creator?:string|null;verifier?:string|null;
@@ -15,7 +15,7 @@ for(const catalog of Object.values(catalogs)){
         seen.add(row.name);
     }
 }
-const label=(x:Level)=>duplicateNames.has(x.name)?x.name+" · "+x.holder:x.name;
+const label=(x:Level)=>duplicateNames.has(x.name)?x.name+(x.holder?" · "+x.holder:""):x.name;
 export const normalize=(s:string)=>s.normalize("NFKD").toLowerCase().replace(/[\p{M}\s_-]/gu,"");
 export function search(list:ListId, query:string){
     const q=normalize(query);
@@ -81,7 +81,8 @@ export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,a
         return {...base,token:encode(state,key),done,score:won()?9-history.length:0,
             guesses:history.map(id=>{
                 const x=rows.find(r=>String(r.id)===id)!;
-                return {id:x.id,name:label(x),cells:clues(x,target)};
+                const clueRow=(r:Level)=>list==="global"?r:{...r,creator:r.holder||null};
+                return {id:x.id,name:label(x),cells:clues(clueRow(x),clueRow(target))};
             }),result:done?{answer:label(target),correct:won()}:undefined};
     }
     const field=mode==="verifier"?"verifier":mode==="placement"?"added":mode==="completions"?"count":"rank";
