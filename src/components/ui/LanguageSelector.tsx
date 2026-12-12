@@ -29,6 +29,7 @@ export default function LanguageSelector() {
   const [isPending, startTransition] = useTransition();
   const menu = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
+  const prompt = useRef<HTMLElement>(null);
 
   const closeMenu = useCallback((returnFocus = false) => {
     if (menu.current) menu.current.open = false;
@@ -44,6 +45,24 @@ export default function LanguageSelector() {
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
   }, [open, closeMenu]);
+
+  // The prompt overlaps the hero on phones, so any tap elsewhere or Escape hides it
+  // without saving a choice.
+  useEffect(() => {
+    if (!suggestion) return;
+    function outside(event: PointerEvent) {
+      if (event.target instanceof Node && !prompt.current?.contains(event.target)) setSuggestion(undefined);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") setSuggestion(undefined);
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [suggestion]);
 
   useEffect(() => {
     if (language !== defaultLocale) {
@@ -121,7 +140,7 @@ export default function LanguageSelector() {
         </ul>
       </details>
       {suggestion && !open && (
-        <aside aria-label={locale("main.chooseLanguage")} className="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-white/20 bg-slate-950 p-3 text-sm shadow-xl">
+        <aside ref={prompt} aria-label={locale("main.chooseLanguage")} className="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-white/20 bg-slate-950 p-3 text-sm shadow-xl">
           <p className="mb-2">{locale("main.languageSuggestion", {language: localeNames[suggestion]})}</p>
           <div className="flex gap-2">
             <button type="button" className="rounded-md bg-white/15 px-2 py-1 hover:bg-white/25" lang={suggestion} onPointerEnter={() => preload(suggestion)} onFocus={() => preload(suggestion)} onClick={() => choose(suggestion)}>{localeNames[suggestion]}</button>

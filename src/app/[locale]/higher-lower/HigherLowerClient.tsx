@@ -285,9 +285,7 @@ export default function HigherLowerClient({list}:{list:ListId}) {
                         </>}
                     </div>
                 ) : <>
-                    <h2 className="comparison-question" ref={heading} tabIndex={-1}>{t("question")}
-                        <span className="comparison-versus comparison-versus--mobile" aria-hidden="true">VS</span>
-                    </h2>
+                    <h2 className="comparison-question" ref={heading} tabIndex={-1}>{t("question")}</h2>
                     <div className="comparison-pair">
                         {sides.map(side => (
                             <DemonCard key={pair[side].id} demon={pair[side]} side={side} selected={selected === side}

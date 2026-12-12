@@ -592,11 +592,9 @@ body.site-body { display:flow-root; }
 .comparison-feedback [data-result="wrong"] { color:#ffb3be; }
 .comparison-versus { z-index:1; pointer-events:none; border-radius:99px; border:1px solid var(--palette-edge,#c6d8eb64); background:var(--dark-bg,#101218); padding:.27rem .34rem; font:800 .68rem var(--font-orbitron,Orbitron),sans-serif; }
 .comparison-versus--board { position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); }
-.comparison-versus--mobile { display:none; }
 @media (max-width:47.99rem) {
   .comparison-pair { gap:1.5rem; }
-  .comparison-versus--board { display:none; }
-  .comparison-versus--mobile { display:inline-block; flex:none; }
+  .comparison-versus--board { padding:.2rem .24rem; font-size:.58rem; }
 }
 .comparison-feedback { display:grid; gap:.75rem; }
 .comparison-actions { display:flex; align-items:stretch; flex-wrap:wrap; gap:.55rem; }

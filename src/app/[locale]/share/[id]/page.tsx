@@ -6,6 +6,7 @@ import { isAppLocale } from "@/i18n/locales";
 import { socialMetadata } from "@/i18n/metadata";
 import { ogPalettes } from "@/lib/og-palettes";
 import { getPublicResult } from "@/lib/public-share";
+import { shareMessages } from "@/i18n/share-messages";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export default async function SharedResultPage({ params }: Props) {
     const [t, format, result] = await Promise.all([getTranslations({ locale }), getFormatter({ locale }), getPublicResult(id)]);
     if (!result) notFound();
     const palette = ogPalettes[result.theme];
+    const copy = shareMessages[locale];
     const replay = `/quiz/${result.mode}/${result.seed}`;
     return (
         <div className="site-width play-shell">
@@ -46,7 +48,12 @@ export default async function SharedResultPage({ params }: Props) {
                     {t("results.playThisSeed")}
                 </Link>
             </section>
-            <h2 className="mb-3 text-xl font-bold">{t("results.cardYour")}</h2>
+            {/* Closed by default: the correct positions would spoil the same challenge for the visitor. */}
+            <details className="shared-ranking">
+            <summary className="mb-3 cursor-pointer">
+                <span className="text-xl font-bold">{copy.sharedRanking}</span>
+                <span className="block text-sm text-slate-300">{copy.spoiler}</span>
+            </summary>
             <ol className="space-y-2">
                 {result.rows.map((row, index) => (
                     <li key={row.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-white/15 p-4"
@@ -56,6 +63,7 @@ export default async function SharedResultPage({ params }: Props) {
                     </li>
                 ))}
             </ol>
+            </details>
         </div>
     );
 }

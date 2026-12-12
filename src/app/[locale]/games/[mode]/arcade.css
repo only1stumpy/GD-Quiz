@@ -25,6 +25,11 @@
 .arcade button:disabled {opacity:.6}
 .arcade button:active {transform:scale(.98)}
 .arcade [role=listbox] {display:grid;gap:.3rem}
+/* Matches open over the clue table instead of pushing it down while typing. */
+.arcade .search-field {position:relative}
+.arcade .search-field [role=listbox]:not(:empty) {position:absolute;z-index:5;inset:calc(100% + .35rem) 0 auto;max-height:min(20rem,50vh);overflow:auto;
+    padding:.35rem;border-radius:.9rem;background:var(--card-bg,#191e27);border:1px solid var(--palette-edge,#ffffff42);box-shadow:0 14px 32px #000a}
+@media(min-width:38rem){.arcade .arcade-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .arcade [role=listbox]:empty,.arcade h2:empty {display:none}
 @media(min-width:38rem){.arcade form input{width:9rem}}
 

@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useEffectEvent,useRef,useState} from "react";
-import {useTranslations} from "next-intl";
+import {useFormatter,useTranslations} from "next-intl";
 import {Link} from "@/i18n/navigation";
 import {GameBackLink} from "@/components/ui/GameBackLink";
 import {available,columns,lists,type Board,type Mode,type ListId} from "@/lib/lists";
@@ -39,6 +39,9 @@ function Game({mode,list}:Props){
     const [spinning,setSpinning]=useState(false);
     const [manualLink,setManualLink]=useState("");
     const spin=useTranslations("spin");
+    const format=useFormatter();
+    // Retro questions arrive as "YYYY-MM-DD · #N"; show the date in the player's language.
+    const ask=(q?:string)=>q?.replace(/^(d{4}-d{2}-d{2})(?= · #d+$)/,d=>format.dateTime(new Date(d+"T00:00:00Z"),{dateStyle:"long",timeZone:"UTC"}));
     const key="gdquiz:v1:"+(mode==="roulette"?"spin":mode)+":"+list;
     const [board,setBoard]=useState<Board>(),[busy,setBusy]=useState(false),[error,setError]=useState("");
     const [input,setInput]=useState(""),[hits,setHits]=useState<Suggestion[]>(),[index,setIndex]=useState(0);
@@ -142,7 +145,7 @@ function Game({mode,list}:Props){
             {board.guesses&&<div className="attempt-meter" aria-hidden>{Array.from({length:8},(_,i)=><i key={i} data-used={i<board.guesses!.length}/>)}</div>}
             <div aria-live="polite">
                 {board.result&&<p className={board.result.correct?"hit":"miss"}>
-                    {board.result.correct?"✓":"×"} {board.result.question??a("answer")} → <strong>{board.result.answer}</strong>
+                    {board.result.correct?"✓":"×"} {ask(board.result.question)??a("answer")} → <strong>{board.result.answer}</strong>
                     {board.result.delta!==undefined&&" · Δ "+board.result.delta}
                 </p>}
             </div>
@@ -153,7 +156,7 @@ function Game({mode,list}:Props){
             </figure>}
             {board.wheel?<>{board.done&&<h2 ref={heading} tabIndex={-1}>{spin(board.score===100?"won":"stopped")}</h2>}
                 <Roulette animate={spinning} key={board.wheel.phase+board.score} wheel={board.wheel} busy={busy} send={send}/>
-            </>:<h2 ref={heading} tabIndex={-1}>{board.done&&board.guesses?a(board.result?.correct?"won":"lost"):board.done?(board.result?.correct?"✓":"×")+" "+title:board.question}</h2>}
+            </>:<h2 ref={heading} tabIndex={-1}>{board.done&&board.guesses?a(board.result?.correct?"won":"lost"):board.done?(board.result?.correct?"✓":"×")+" "+title:ask(board.question)}</h2>}
             {!board.done&&board.choices&&<div className="arcade-choices">
                 {board.choices.map(value=><button key={value} disabled={busy} onClick={()=>void send(value)}>{value}</button>)}
             </div>}
@@ -165,6 +168,7 @@ function Game({mode,list}:Props){
             {!board.done&&board.guesses&&<>
                 {board.image?<button type="button" disabled={busy} onClick={()=>void send("skip")}>{a("skip")}</button>:
                     <p className="arcade-hint">{a("hint")}</p>}
+                <div className="search-field">
                 <input ref={field} type="search" maxLength={80} autoComplete="off" placeholder={a("search")} aria-label={a("search")}
                     role="combobox" aria-expanded={!!hits?.length} aria-controls="matches" aria-autocomplete="list"
                     aria-activedescendant={hits?.[index]?"hit-"+index:undefined}
@@ -181,9 +185,10 @@ function Game({mode,list}:Props){
                     {hits?.map((x,i)=><button type="button" role="option" tabIndex={-1} aria-selected={i===index}
                         key={x.id} id={"hit-"+i} disabled={busy} onClick={()=>void send(String(x.id))}>{x.name}{x.holder&&" · "+x.holder}</button>)}
                 </div>
+                </div>
                 {hits?.length===0&&<p>{a("empty")}</p>}
             </>}
-            {board.done&&<div className="arcade-choices">
+            {board.done&&<div className="arcade-choices arcade-actions">
                 {mode!=="daily"?<button disabled={busy} onClick={()=>void send(undefined,true)}>{t("again")}</button>:<Link href={"/games/gdle?list="+list}>{games("gdle.title")} →</Link>}
                 <button className="share-main" onClick={()=>void share(board)}>{t("share")}</button>
                 <button onClick={()=>void share(board,true)}>{copied?t("copied"):a("copyLink")}</button>

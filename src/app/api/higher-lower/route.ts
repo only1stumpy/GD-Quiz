@@ -10,6 +10,7 @@ import { openRun, resumeRun, sealRun, tokenPattern, RUN_DURATION, type Run } fro
 import { STREAK_LIMIT } from "@/lib/higher-lower-types";
 import type { HigherLowerAnswer, HigherLowerRound, RankedDemon } from "@/lib/higher-lower-types";
 import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
+import { claimAnswer } from "@/lib/answer-lock";
 
 export const maxDuration = 40;
 const limit = 6144;
@@ -85,9 +86,11 @@ export async function POST(req: NextRequest) {
         }
         const run = openRun(input.token, secret, Date.now());
         if (!run) return json({}, 410);
+        const side = await claimAnswer("duel", input.token, input.side, (run.expires - Date.now()) / 1000);
+        if (side !== "left" && side !== "right") return json({}, 503);
         const ordered = duelOrder(run.pair, run.seed, run.streak);
         const {left, right} = ordered;
-        const result = judgeDuel(ordered, input.side);
+        const result = judgeDuel(ordered, side);
         const {winner, correct} = result;
         const streak = run.streak + Number(correct);
         const answer: HigherLowerAnswer = {correct, winner, streak, placements: {left: left.placement, right: right.placement}, next: null};
