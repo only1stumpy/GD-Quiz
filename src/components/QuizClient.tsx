@@ -3,6 +3,7 @@
 import type {ListId} from "@/lib/lists";
 import {ListPicker} from "./ui/ListPicker";
 import {GameBackLink} from "./ui/GameBackLink";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useLocales } from "@/hooks/useLocales";
 import { useQuizLaunch } from "@/components/QuizLaunch";
@@ -28,7 +29,7 @@ export default function QuizClient({list}:{list:ListId}) {
                 </div>
             </div>
             <div className="mode-friend mt-5 flex flex-wrap items-center gap-4 p-4 sm:gap-5 sm:p-6">
-                <span aria-hidden="true" className="mode-icon shrink-0">✦</span>
+                <Image className="mode-face shrink-0" src="/icons/friend.png" alt="" width={48} height={48} unoptimized />
                 <div className="min-w-0 flex-1 basis-48 space-y-1">
                     <h2 className="text-lg font-bold sm:text-xl">{locale("quizPage.friendTitle")}</h2>
                     <p className="text-sm text-(--glass-muted)">{locale("quizPage.friendDesc")}</p>

@@ -1,11 +1,13 @@
 "use client";
 
 import { type Difficulty, FIXED_LEVEL_COUNTS } from "@/types/difficulty";
+import Image from "next/image";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/Button";
 import type { SeedSettings } from "@/lib/api";
 
-const marks: Record<Difficulty,string> = { easy:"I", normal:"II", hard:"III", custom:"✦" };
+// Geometry Dash difficulty faces; custom ranges use the editor icon.
+const faces: Record<Difficulty,string> = { easy:"/icons/easy.png", normal:"/icons/normal.png", hard:"/icons/hard.png", custom:"/icons/editor.png" };
 
 type Props = {
     list:import("@/lib/lists").ListId;
@@ -27,7 +29,7 @@ export default function DifficultyCard({ locale, difficulty, start, disabled,lis
 
     return (
         <article id={`mode-${difficulty}`} aria-labelledby={titleId} tabIndex={-1} data-mode={difficulty} className="mode-card">
-            <span className="mode-icon" aria-hidden="true">{marks[difficulty]}</span>
+            <Image className="mode-face" src={faces[difficulty]} alt="" width={48} height={48} unoptimized />
             <h2 id={titleId} className="text-base font-bold sm:text-xl">{name}</h2>
             <div className="grid gap-1 text-xs leading-relaxed text-(--glass-muted) sm:text-sm">
                 <p>{locale("quizPage.lvlNum")}:{" "}
