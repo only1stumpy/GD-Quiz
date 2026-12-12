@@ -182,6 +182,7 @@
     }
   },
     "arcade": {
+    "hint": "Pfeile zeigen zum Ziel. ↑ bedeutet näher an Platz 1, länger oder mehr Objekte. ✓ bedeutet gleich.",
       "rank": "Rang",
       "creator": "Ersteller",
       "verifier": "Verifizierer",
@@ -202,37 +203,37 @@
     "daily": {
       "title": "Tagesrätsel",
       "summary": "Errate das Level in 8 Versuchen. Wechsel um 00:00 UTC.",
-      "action": "Sieger"
+      "action": "Spielen"
     },
     "gdle": {
       "title": "GD-le",
       "summary": "Finde das Level mit Pfeilen in 8 Versuchen.",
-      "action": "Einstieg"
+      "action": "Spielen"
     },
     "roulette": {
       "title": "Roulette",
       "summary": "Rate den Rang. Die Toleranz sinkt mit jedem Treffer.",
-      "action": "Rang"
+      "action": "Spielen"
     },
     "verifier": {
       "title": "Verifizierer",
       "summary": "Wer hat dieses Level verifiziert?",
-      "action": "Verifizierer"
+      "action": "Spielen"
     },
     "retro": {
       "title": "Retro",
       "summary": "Welches Level war an diesem Tag auf diesem Top-10-Platz?",
-      "action": "Dauer (s)"
+      "action": "Spielen"
     },
     "completions": {
       "title": "Sieger",
       "summary": "Wie viele Spieler haben einen 100%-Eintrag?",
-      "action": "Keine Daten"
+      "action": "Spielen"
     },
     "placement": {
       "title": "Einstieg",
       "summary": "Auf welchem Rang stieg das Level ein?",
-      "action": "Raten"
+      "action": "Spielen"
     },
     "heading": "Wähle einen Modus",
     "intro": "Wie gut kennst du Geometry Dash? Spiele Quizze über die härtesten Dämonen, von Grief bis The Golden und Acu. Wähle deine Herausforderung.",

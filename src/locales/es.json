@@ -182,6 +182,7 @@
     }
   },
     "arcade": {
+    "hint": "Las flechas apuntan al objetivo. ↑ indica más cerca del puesto 1, mayor duración o más objetos. ✓ indica coincidencia.",
       "rank": "Puesto",
       "creator": "Creador",
       "verifier": "Verificador",
@@ -202,37 +203,37 @@
     "daily": {
       "title": "Reto diario",
       "summary": "Adivina el nivel en 8 intentos. Cambia a las 00:00 UTC.",
-      "action": "Victorias"
+      "action": "Jugar"
     },
     "gdle": {
       "title": "GD-le",
       "summary": "Usa las flechas y encuentra el nivel en 8 intentos.",
-      "action": "Puesto inicial"
+      "action": "Jugar"
     },
     "roulette": {
       "title": "Ruleta",
       "summary": "Adivina el puesto. El margen baja con cada acierto.",
-      "action": "Puesto"
+      "action": "Jugar"
     },
     "verifier": {
       "title": "Verificador",
       "summary": "¿Quién verificó este nivel?",
-      "action": "Verificador"
+      "action": "Jugar"
     },
     "retro": {
       "title": "Retro",
       "summary": "¿Qué nivel ocupaba ese puesto del top 10 en esa fecha?",
-      "action": "Duración (s)"
+      "action": "Jugar"
     },
     "completions": {
       "title": "Victorias",
       "summary": "¿Cuántos jugadores tienen un registro del 100%?",
-      "action": "Sin datos"
+      "action": "Jugar"
     },
     "placement": {
       "title": "Puesto inicial",
       "summary": "¿En qué puesto entró el nivel?",
-      "action": "Adivinar"
+      "action": "Jugar"
     },
     "heading": "Elige un modo",
     "intro": "¿Cuánto sabes de Geometry Dash? Juega con sus demonios más difíciles, desde Grief hasta The Golden y Acu. Elige un reto.",

@@ -182,6 +182,7 @@
     }
   },
     "arcade": {
+    "hint": "Strzałki wskazują cel. ↑ oznacza bliżej pierwszego miejsca, dłuższy poziom lub więcej obiektów. ✓ oznacza zgodność.",
       "rank": "Miejsce",
       "creator": "Twórca",
       "verifier": "Weryfikator",
@@ -202,37 +203,37 @@
     "daily": {
       "title": "Zagadka dnia",
       "summary": "Zgadnij poziom w 8 próbach. Zmiana o 00:00 UTC.",
-      "action": "Zwycięzcy"
+      "action": "Zagraj"
     },
     "gdle": {
       "title": "GD-le",
       "summary": "Znajdź poziom w 8 próbach dzięki strzałkom.",
-      "action": "Debiut"
+      "action": "Zagraj"
     },
     "roulette": {
       "title": "Ruletka",
       "summary": "Zgadnij miejsce. Margines maleje po każdym trafieniu.",
-      "action": "Miejsce"
+      "action": "Zagraj"
     },
     "verifier": {
       "title": "Weryfikator",
       "summary": "Kto zweryfikował ten poziom?",
-      "action": "Weryfikator"
+      "action": "Zagraj"
     },
     "retro": {
       "title": "Retro",
       "summary": "Który poziom zajmował to miejsce w top 10 tego dnia?",
-      "action": "Czas (s)"
+      "action": "Zagraj"
     },
     "completions": {
       "title": "Zwycięzcy",
       "summary": "Ilu graczy ma wpis ze 100%?",
-      "action": "Brak danych"
+      "action": "Zagraj"
     },
     "placement": {
       "title": "Debiut",
       "summary": "Na którym miejscu zadebiutował poziom?",
-      "action": "Zgadnij"
+      "action": "Zagraj"
     },
     "heading": "Wybierz tryb",
     "intro": "Jak dobrze znasz Geometry Dash? Zagraj w quizy o najtrudniejszych demonach, od Grief po The Golden i Acu. Wybierz wyzwanie.",

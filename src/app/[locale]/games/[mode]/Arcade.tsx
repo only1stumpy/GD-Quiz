@@ -3,6 +3,7 @@ import {useEffect,useEffectEvent,useRef,useState} from "react";
 import {useTranslations} from "next-intl";
 import {Link} from "@/i18n/navigation";
 import {available,columns,lists,type Board,type Mode,type ListId} from "@/lib/lists";
+import SaveScore from "@/components/ui/SaveScore";
 import {ListPicker} from "@/components/ui/ListPicker";
 import {createAttemptId,trackQuizEvent} from "@/lib/quiz-events";
 import "./arcade.css";
@@ -29,7 +30,7 @@ export default function Arcade({mode,list}:Props){
     </section>;
 }
 function Game({mode,list}:Props){
-    const t=useTranslations("games.higher-lower"),a=useTranslations("arcade"),title=useTranslations("games")(mode+".title");
+    const t=useTranslations("games.higher-lower"),a=useTranslations("arcade"),games=useTranslations("games"),title=games(mode+".title");
     const key="gdquiz:v1:"+mode+":"+list;
     const [board,setBoard]=useState<Board>(),[busy,setBusy]=useState(false),[error,setError]=useState("");
     const [input,setInput]=useState(""),[hits,setHits]=useState<Suggestion[]>(),[index,setIndex]=useState(0);
@@ -103,7 +104,8 @@ function Game({mode,list}:Props){
     async function share(b:Board){
         const grid=b.guesses?.map(g=>g.cells.map(c=>c.mark==="✓"?"🟩":c.mark==="—"?"⬜":"🟨").join("")).join("\n");
         const score=b.guesses?(b.result?.correct?b.guesses.length:"×")+"/8":String(b.score);
-        const text=["GDQuiz · "+title+" · "+lists[list],score,grid,location.origin+location.pathname+location.search].filter(Boolean).join("\n");
+        const date=mode==="daily"?new Date(b.expires-1).toISOString().slice(0,10):"";
+        const text=["GDQuiz · "+title+" · "+lists[list],date,score,grid,location.origin+location.pathname+location.search].filter(Boolean).join("\n");
         try{
             await navigator.clipboard.writeText(text);setCopied(true);
             trackQuizEvent("game_shared",mode,attempt.current,{source:list});
@@ -117,13 +119,13 @@ function Game({mode,list}:Props){
                 <strong>{board.guesses?board.guesses.length+" / 8":t("streak")+" · "+board.score}</strong>
                 {mode==="daily"?<time>⏳ {clock} · 00:00 UTC</time>:<span>{t("best")} · {best}</span>}
             </div>
-            <h2 ref={heading} tabIndex={-1}>{board.done?(board.result?.correct?"✓":"×")+" "+title:board.question}</h2>
             <div aria-live="polite">
                 {board.result&&<p className={board.result.correct?"hit":"miss"}>
-                    {board.result.correct?"✓":"×"} {a("answer")} · {board.result.answer}
+                    {board.result.correct?"✓":"×"} {board.result.question??a("answer")} → <strong>{board.result.answer}</strong>
                     {board.result.delta!==undefined&&" · Δ "+board.result.delta}
                 </p>}
             </div>
+            <h2 ref={heading} tabIndex={-1}>{board.done?(board.result?.correct?"✓":"×")+" "+title:board.question}</h2>
             {!board.done&&board.choices&&<div className="arcade-choices">
                 {board.choices.map(value=><button key={value} disabled={busy} onClick={()=>void send(value)}>{value}</button>)}
             </div>}
@@ -133,6 +135,7 @@ function Game({mode,list}:Props){
                 <button disabled={busy}>{a("guess")}</button>
             </form>}
             {!board.done&&board.guesses&&<>
+                <p className="arcade-hint">{a("hint")}</p>
                 <input ref={field} type="search" maxLength={80} autoComplete="off" placeholder={a("search")} aria-label={a("search")}
                     role="combobox" aria-expanded={!!hits?.length} aria-controls="matches" aria-autocomplete="list"
                     aria-activedescendant={hits?.[index]?"hit-"+index:undefined}
@@ -152,9 +155,12 @@ function Game({mode,list}:Props){
                 {hits?.length===0&&<p>{a("empty")}</p>}
             </>}
             {board.done&&<div className="arcade-choices">
-                {mode!=="daily"?<button disabled={busy} onClick={()=>void send(undefined,true)}>{t("again")}</button>:<Link href={"/games/gdle?list="+list}>GD-le</Link>}
+                {mode!=="daily"?<button disabled={busy} onClick={()=>void send(undefined,true)}>{t("again")}</button>:<Link href={"/games/gdle?list="+list}>{games("gdle.title")} →</Link>}
                 <button onClick={()=>void share(board)}>{copied?t("copied"):t("share")}</button>
             </div>}
+            {board.done&&<SaveScore title={title} list={list} guesses={board.guesses}
+                date={mode==="daily"?new Date(board.expires-1).toISOString().slice(0,10):undefined}
+                score={board.guesses?(board.result?.correct?board.guesses.length:"×")+"/8":String(board.score)}/>}
             <div aria-live="polite">{board.guesses?.slice().reverse().map((guess,i)=><div key={i} className="arcade-row">
                 <strong>{guess.name}</strong>
                 <dl>{guess.cells.map(({mark,value},j)=><div key={j} className={mark==="✓"?"hit":""}>

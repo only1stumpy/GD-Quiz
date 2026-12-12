@@ -31,6 +31,13 @@ test("real list weighting and Bloodlust vs Bloodbath",()=>{
  expect(featured).toBeGreaterThan(1100);
  expect(featured).toBeLessThan(1500);
 });
+test("roulette feedback identifies the previous round",()=>{
+ const b=play("roulette","challenge","key",0)!;
+ const rank=others.challenge.find(x=>x.name===b.question)!.rank;
+ const next=play("roulette","challenge","key",1,b.token,String(rank))!;
+ expect(next.result?.question).toBe(b.question);
+ expect(next.question).not.toBe(b.question);
+});
 test("exact hit, inclusive tolerance and loss",()=>{
  const b=play("roulette","challenge","key",0)!;
  const rank=others.challenge.find(x=>x.name===b.question)!.rank;

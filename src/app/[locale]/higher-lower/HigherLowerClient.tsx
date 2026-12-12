@@ -1,6 +1,7 @@
 "use client";
 
 import type {ListId} from "@/lib/lists";
+import SaveScore from "@/components/ui/SaveScore";
 import {ListPicker} from "@/components/ui/ListPicker";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
@@ -269,6 +270,7 @@ export default function HigherLowerClient({list}:{list:ListId}) {
                             <button ref={nextButton} type="button" className={buttonClass("main")} disabled={busy}
                                 onClick={() => void start(true)}>{t("again")}</button>
                             <button type="button" className="comparison-action" onClick={() => void shareResult()}>{t("share")}</button>
+                            <SaveScore title={t("title")} score={String(play.streak)} list={list}/>
                         </div>}
                     </div>
                     {busy && <p className="comparison-status" role="status">{t("loading")}</p>}

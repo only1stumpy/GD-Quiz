@@ -1,4 +1,4 @@
-import {createHmac,randomUUID,timingSafeEqual} from "node:crypto";
+import {createHash,createHmac,randomUUID,timingSafeEqual} from "node:crypto";
 import global from "./global-snapshot.json";
 import others from "./other-snapshots.json";
 import {available,columns,type Board,type ListId,type Mode} from "./lists";
@@ -6,6 +6,15 @@ import {available,columns,type Board,type ListId,type Mode} from "./lists";
 type Level = {id:number;name:string;rank:number;holder:string;creator?:string|null;verifier?:string|null;
     length?:number|null;objects?:number|null;version?:string|number|null;count?:number|null;added?:number|null};
 const catalogs:Record<ListId,Level[]>={global:global.rows,...others};
+const duplicateNames=new Set<string>();
+for(const catalog of Object.values(catalogs)){
+    const seen=new Set<string>();
+    for(const row of catalog){
+        if(seen.has(row.name))duplicateNames.add(row.name);
+        seen.add(row.name);
+    }
+}
+const label=(x:Level)=>duplicateNames.has(x.name)?x.name+" · "+x.holder:x.name;
 export const normalize=(s:string)=>s.normalize("NFKD").toLowerCase().replace(/[\p{M}\s_-]/gu,"");
 export function search(list:ListId, query:string){
     const q=normalize(query);
@@ -30,14 +39,16 @@ export function clues(row:Level,target:Level){
 export const tolerance=(max:number,score:number)=>Math.max(0,Math.floor(max*.15*Math.pow(.72,score)));
 export const day=(now:number)=>Math.floor(now/86400000);
 type State={mode:Mode;list:ListId;nonce:string;expires:number;answers:string[]};
+// Reject stale runs rather than grading a guess against a different ranking.
+const version=createHash("sha256").update(JSON.stringify([global,others])).digest("hex");
 const signed=(key:string,value:string)=>createHmac("sha256",key).update("arcade:v1:"+value).digest();
 function encode(state:State,key:string){
     const body=Buffer.from(JSON.stringify(state)).toString("base64url");
-    return body+"."+signed(key,body).toString("hex");
+    return body+"."+signed(key,version+body).toString("hex");
 }
 function decode(token:string,key:string){
     const [body,mac,extra]=token.split(".");
-    if(extra!==undefined || !/^[a-f0-9]{64}$/.test(mac) || !timingSafeEqual(signed(key,body),Buffer.from(mac,"hex"))) return null;
+    if(extra!==undefined || !/^[a-f0-9]{64}$/.test(mac) || !timingSafeEqual(signed(key,version+body),Buffer.from(mac,"hex"))) return null;
     return JSON.parse(Buffer.from(body,"base64url").toString()) as State;
 }
 function shuffle<T>(values:T[],seed:string){
@@ -68,8 +79,8 @@ export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,a
         return {...base,token:encode(state,key),done,score:won()?9-history.length:0,
             guesses:history.map(id=>{
                 const x=rows.find(r=>String(r.id)===id)!;
-                return {id:x.id,name:x.name,cells:clues(x,target)};
-            }),result:done?{answer:target.name,correct:won()}:undefined};
+                return {id:x.id,name:label(x),cells:clues(x,target)};
+            }),result:done?{answer:label(target),correct:won()}:undefined};
     }
     const field=mode==="verifier"?"verifier":mode==="placement"?"added":mode==="completions"?"count":"rank";
     const pool=rows.filter(x=>x[field]!=null);
@@ -84,17 +95,17 @@ export function play(mode:Mode,list:ListId,key:string,now:number,token?:string,a
             return {question:date+" · #"+(rank+1),solution:names[rank],choices:shuffle(names,salt)};
         }
         const solution=String(row[field]);
-        if(mode==="roulette") return {question:row.name,solution,choices:undefined};
+        if(mode==="roulette") return {question:label(row),solution,choices:undefined};
         const alternatives=[...new Set(pool.map(x=>String(x[field])))].filter(x=>x!==solution);
-        return {question:row.name,solution,choices:shuffle([solution,...shuffle(alternatives,salt).slice(0,3)],salt+"a")};
+        return {question:label(row),solution,choices:shuffle([solution,...shuffle(alternatives,salt).slice(0,3)],salt+"a")};
     }
     // Only the last answer can be wrong. Earlier transitions were already authenticated.
     function check(i:number,value:string){
-        const {solution,choices}=round(i);
-        if(choices) return choices.includes(value)?{answer:solution,correct:value===solution}:null;
+        const {solution,choices,question}=round(i);
+        if(choices) return choices.includes(value)?{question,answer:solution,correct:value===solution}:null;
         if(!/^[1-9]\d*$/.test(value)||Number(value)>max)return null;
         const delta=Math.abs(Number(value)-Number(solution));
-        return {answer:solution,correct:delta<=tolerance(max,i),delta};
+        return {question,answer:solution,correct:delta<=tolerance(max,i),delta};
     }
     let result=history.length?check(history.length-1,history[history.length-1]):undefined;
     if(answer!==undefined){

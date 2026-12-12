@@ -11,5 +11,5 @@ export type Board = {
     token:string; expires:number; now:number; score:number; done:boolean;
     question?:string; choices?:string[]; max?:number; tolerance?:number;
     guesses?:{id:number;name:string;cells:Cell[]}[];
-    result?:{correct:boolean;answer:string;delta?:number};
+    result?:{correct:boolean;answer:string;delta?:number;question?:string};
 };

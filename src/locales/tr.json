@@ -182,6 +182,7 @@
     }
   },
     "arcade": {
+    "hint": "Oklar hedefi gösterir. ↑ birinciliğe daha yakın, daha uzun veya daha çok nesne demektir. ✓ eşleşmeyi gösterir.",
       "rank": "Sıra",
       "creator": "Yapımcı",
       "verifier": "Doğrulayan",
@@ -202,37 +203,37 @@
     "daily": {
       "title": "Günlük bilmece",
       "summary": "8 denemede seviyeyi bul. Saat 00:00 UTC’de yenilenir.",
-      "action": "Kazananlar"
+      "action": "Oyna"
     },
     "gdle": {
       "title": "GD-le",
       "summary": "Oklarla 8 denemede seviyeyi bul.",
-      "action": "İlk sıra"
+      "action": "Oyna"
     },
     "roulette": {
       "title": "Rulet",
       "summary": "Sırayı tahmin et. Her doğru yanıtta tolerans azalır.",
-      "action": "Sıra"
+      "action": "Oyna"
     },
     "verifier": {
       "title": "Doğrulayan",
       "summary": "Bu seviyeyi kim doğruladı?",
-      "action": "Doğrulayan"
+      "action": "Oyna"
     },
     "retro": {
       "title": "Retro",
       "summary": "O tarihte ilk 10’da bu sırada hangi seviye vardı?",
-      "action": "Süre (sn)"
+      "action": "Oyna"
     },
     "completions": {
       "title": "Kazananlar",
       "summary": "Kaç oyuncunun %100 kaydı var?",
-      "action": "Veri yok"
+      "action": "Oyna"
     },
     "placement": {
       "title": "İlk sıra",
       "summary": "Seviye listeye kaçıncı sıradan girdi?",
-      "action": "Tahmin et"
+      "action": "Oyna"
     },
     "heading": "Bir mod seç",
     "intro": "Geometry Dash'i ne kadar iyi tanıyorsun? Grief'ten The Golden ve Acu'ya en zor demon seviyeleriyle ilgili bilgi yarışmalarını oyna. Bir mod seç.",

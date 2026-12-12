@@ -13,6 +13,13 @@
 .arcade button,.arcade input,.arcade-choices a {padding:.78rem;border-radius:.8rem;background:var(--palette-tray,#10141e);border:1px solid var(--palette-edge,#ffffff42);min-width:0;cursor:pointer;color:inherit}
 .arcade input {width:100%;font-size:1rem;cursor:text}
 .arcade button:hover,.arcade button:focus-visible,.arcade [aria-selected=true],.arcade input:focus {outline:2px solid var(--palette-accent,#c5f45c)}
+.arcade-panel .arcade-hint {font-size:.9rem;line-height:1.45}
+.arcade-panel [aria-live]:empty {display:none}
+.arcade-panel .hit,.arcade-panel .miss {border-inline-start:3px solid currentColor;padding:.6rem .8rem;background:#0002;border-radius:.35rem}
+.arcade-choices a {text-align:center}
+.arcade form button,.arcade-choices button:hover {border-color:var(--palette-accent,#c5f45c)}
+.arcade-panel [role=option] {text-align:left}
+@media(max-width:30rem){.arcade-panel form>*{width:100%}.arcade-panel .arcade-choices:has(a){grid-template-columns:1fr}}
 .arcade button:disabled {opacity:.6}
 .arcade button:active {transform:scale(.98)}
 .arcade [role=listbox] {display:grid;gap:.3rem}

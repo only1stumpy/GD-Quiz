@@ -182,6 +182,7 @@
     }
   },
     "arcade": {
+    "hint": "Arrows point to the target. ↑ means closer to #1, longer or more objects. ✓ means a match.",
       "rank": "Rank",
       "creator": "Creator",
       "verifier": "Verifier",
@@ -202,37 +203,37 @@
     "daily": {
       "title": "Daily",
       "summary": "Guess the level in 8 tries. A new puzzle at midnight UTC.",
-      "action": "Victors"
+      "action": "Play"
     },
     "gdle": {
       "title": "GD-le",
       "summary": "Find the level in 8 tries using the arrows.",
-      "action": "First placement"
+      "action": "Play"
     },
     "roulette": {
       "title": "Roulette",
       "summary": "Guess the rank. Your margin shrinks with each hit.",
-      "action": "Rank"
+      "action": "Play"
     },
     "verifier": {
       "title": "Verifier",
       "summary": "Who verified this level?",
-      "action": "Verifier"
+      "action": "Play"
     },
     "retro": {
       "title": "Retro",
       "summary": "Which level held this top 10 spot on that date?",
-      "action": "Length (s)"
+      "action": "Play"
     },
     "completions": {
       "title": "Victors",
       "summary": "How many players have a listed 100% record?",
-      "action": "No data"
+      "action": "Play"
     },
     "placement": {
       "title": "First placement",
       "summary": "Where did the level enter the list?",
-      "action": "Guess"
+      "action": "Play"
     },
     "heading": "Choose a game",
     "intro": "How well do you know Geometry Dash? Play quizzes about its toughest demons, from Grief to The Golden and Acu. Pick a challenge below.",

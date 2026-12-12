@@ -100,6 +100,7 @@ describe("Higher or Lower", () => {
         for (const locale of locales) {
             const messages = (await import(`../src/locales/${locale}.json`)).default;
             for (const {id} of gameCatalog) {
+                if (id !== "classic") expect(messages.games[id].action).toBe(messages.games["higher-lower"].action);
                 for (const field of ["title", "summary", "action"]) expect(messages.games[id][field].trim()).not.toBe("");
             }
             expect(Object.keys(messages.games["higher-lower"]).sort()).toEqual(expected);

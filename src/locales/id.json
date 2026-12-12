@@ -182,6 +182,7 @@
     }
   },
     "arcade": {
+    "hint": "Panah mengarah ke target. ↑ berarti lebih dekat ke peringkat 1, lebih panjang atau lebih banyak objek. ✓ berarti cocok.",
       "rank": "Peringkat",
       "creator": "Pembuat",
       "verifier": "Verifikator",
@@ -202,37 +203,37 @@
     "daily": {
       "title": "Tantangan harian",
       "summary": "Tebak level dalam 8 percobaan. Berganti pukul 00:00 UTC.",
-      "action": "Pemenang"
+      "action": "Main"
     },
     "gdle": {
       "title": "GD-le",
       "summary": "Ikuti panah untuk menemukan level dalam 8 percobaan.",
-      "action": "Posisi awal"
+      "action": "Main"
     },
     "roulette": {
       "title": "Rolet",
       "summary": "Tebak peringkat. Toleransi menyusut setiap jawaban benar.",
-      "action": "Peringkat"
+      "action": "Main"
     },
     "verifier": {
       "title": "Verifikator",
       "summary": "Siapa yang memverifikasi level ini?",
-      "action": "Verifikator"
+      "action": "Main"
     },
     "retro": {
       "title": "Retro",
       "summary": "Level apa yang menempati posisi 10 besar ini pada tanggal tersebut?",
-      "action": "Durasi (d)"
+      "action": "Main"
     },
     "completions": {
       "title": "Pemenang",
       "summary": "Berapa pemain yang punya catatan 100%?",
-      "action": "Tidak ada data"
+      "action": "Main"
     },
     "placement": {
       "title": "Posisi awal",
       "summary": "Pada peringkat berapa level ini masuk daftar?",
-      "action": "Tebak"
+      "action": "Main"
     },
     "heading": "Pilih mode",
     "intro": "Seberapa baik kamu mengenal Geometry Dash? Mainkan kuis seputar demon tersulit, dari Grief sampai The Golden dan Acu. Pilih tantanganmu.",
