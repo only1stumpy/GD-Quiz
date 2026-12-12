@@ -17,6 +17,8 @@ test("UTC rollover and authenticated replay",()=>{
 });
 test("missing values, rank direction and normalization",()=>{
  const row={id:1,name:"A",holder:"",rank:10,length:10};
+ expect(clues({...row,version:" "},{...row,version:""})[3]).toEqual({value:null,mark:"—"});
+ expect(clues({...row,version:"2.1"},{...row,version:""})[3].mark).toBe("—");
  expect(clues(row,{...row,rank:5,length:5}).map(x=>x.mark)).toEqual(["↑","—","—","—","↓","—"]);
  expect(normalize(" Á-c_u ")).toBe("acu");
  expect(tolerance(100,0)).toBe(15);

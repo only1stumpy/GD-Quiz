@@ -38,6 +38,7 @@ function Game({mode,list}:Props){
     const [best,setBest]=useState(0),[clock,setClock]=useState(""),[copied,setCopied]=useState(false);
     const [reveal,setReveal]=useState<number>(),[friend,setFriend]=useState<ReturnType<typeof sharedScore>>(null);
     const visible=columns.map((_,i)=>i).filter(i=>list==="global"||i<2||(list==="challenge"?i===2:i===3||i===4));
+    const displayed=(b:Board)=>b.image?b.guesses:b.guesses?.map(g=>({...g,cells:visible.map(j=>g.cells[j])}));
     const active=useRef<AbortController|null>(null),attempt=useRef<string|null>(null);
     const field=useRef<HTMLInputElement>(null),heading=useRef<HTMLHeadingElement>(null);
     async function send(answer?:string,replay=false){
@@ -111,7 +112,7 @@ function Game({mode,list}:Props){
     },[board,input,list,mode]);
     async function share(b:Board,copy=false){
         const date=mode==="daily"?new Date(b.expires-1).toISOString().slice(0,10):"";
-        const {score,url,grid}=scoreLink(location.origin,location.pathname,list,b,date);
+        const {score,url,grid}=scoreLink(location.origin,location.pathname,list,{...b,guesses:displayed(b)},date);
         const text=["GDQuiz · "+title+" · "+lists[list],date,score,grid].filter(Boolean).join("\n");
         try{
             const result=await shareResult(navigator,{title:"GDQuiz · "+title,text,url},copy);
@@ -176,7 +177,7 @@ function Game({mode,list}:Props){
                 <button className="share-main" onClick={()=>void share(board)}>{t("share")}</button>
                 <button onClick={()=>void share(board,true)}>{copied?t("copied"):a("copyLink")}</button>
             </div>}
-            {board.done&&<SaveScore title={title} list={list} guesses={board.guesses}
+            {board.done&&<SaveScore title={title} list={list} guesses={displayed(board)}
                 date={mode==="daily"?new Date(board.expires-1).toISOString().slice(0,10):undefined}
                 score={board.guesses?(board.result?.correct?board.guesses.length:"×")+"/8":String(board.score)}/>}
             {board.image?<div aria-live="polite">{board.guesses?.map((g,i)=><p key={i}>{g.cells[0].mark} {g.name||a("skip")}</p>)}</div>:

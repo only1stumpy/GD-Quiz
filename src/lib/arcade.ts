@@ -25,8 +25,9 @@ export function search(list:ListId, query:string){
         .slice(0,10).map(({id,name,holder})=>({id,name,holder}));
 }
 export function clues(row:Level,target:Level){
+    const clean=(v:Level[typeof columns[number]])=>typeof v==="string"?v.trim()||null:v??null;
     return columns.map(key=>{
-        const value=row[key]??null, other=target[key];
+        const value=clean(row[key]), other=clean(target[key]);
         let mark="—";
         if(value!=null && other!=null){
             if(String(value).toLowerCase()===String(other).toLowerCase()) mark="✓";
