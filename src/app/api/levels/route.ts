@@ -1,3 +1,4 @@
+import {alternatePool} from "@/lib/alternate-pool";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
@@ -8,6 +9,7 @@ import { applyRateLimit, rateLimiters } from "@/lib/ratelimit";
 export const maxDuration = 40;
 
 const schema = z.object({
+  list:z.enum(["global","challenge","ill"]).default("global"),
   q: z.string().trim().max(80).default(""),
   limit: z.coerce.number().int().min(1).max(50).default(24),
   offset: z.coerce.number().int().min(0).max(20_000).default(0),
@@ -22,6 +24,15 @@ export async function GET(req: NextRequest) {
   const { q, limit, offset, summary } = params.data;
 
   try {
+    if(params.data.list!=="global"){
+      const all=alternatePool(params.data.list).filter(x=>x.videoId);
+      if(!all.length)return NextResponse.json({success:false},{status:503});
+      if(summary)return NextResponse.json({success:true,min:all[0].placement,max:all[all.length-1].placement,count:all.length});
+      const rows=all.filter(x=>q.startsWith("#")?q==="#"+x.placement:
+        (x.name+" "+x.holder).toLowerCase().includes(q.toLowerCase()));
+      return NextResponse.json({success:true,data:rows.slice(offset,offset+limit).map(({name,id,holder,placement})=>({name,id,holder,placement})),
+        nextOffset:rows.length>offset+limit?offset+limit:null});
+    }
     await ensureDemonlistCatalog();
     if (summary) {
       const stats = await prisma.demonlistLevel.aggregate({

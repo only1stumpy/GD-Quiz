@@ -2,8 +2,8 @@ import type { LevelChoice, LevelData } from "@/types/level";
 
 export type SeedSettings =
   | { mode: "easy" | "normal" | "hard"; list?:import("./lists").ListId }
-  | { mode: "custom"; count: number; low: number; high: number }
-  | { mode: "friend"; levelIds: number[] };
+  | { mode: "custom"; count: number; low: number; high: number; list?:import("./lists").ListId }
+  | { mode: "friend"; levelIds: number[]; list?:import("./lists").ListId };
 
 export class ApiError extends Error {
   constructor(public readonly status: number, message: string) {
@@ -38,13 +38,13 @@ async function readJson<T>(response: Response): Promise<T> {
 }
 
 export const API = {
-  async getCatalogSummary(signal: AbortSignal) {
-    const response = await fetch("/api/levels?summary=1", { signal });
+  async getCatalogSummary(signal: AbortSignal,list:import("./lists").ListId) {
+    const response = await fetch("/api/levels?summary=1&list="+list, { signal });
     return readJson<{ min: number; max: number; count: number }>(response);
   },
 
-  async searchLevels(query: string, offset: number, signal: AbortSignal) {
-    const params = new URLSearchParams({ q: query, offset: String(offset), limit: "24" });
+  async searchLevels(query: string, offset: number, signal: AbortSignal,list:import("./lists").ListId) {
+    const params = new URLSearchParams({ q: query, offset: String(offset), limit: "24",list });
     const response = await fetch(`/api/levels?${params}`, { signal });
     return readJson<{ data: LevelChoice[]; nextOffset: number | null }>(response);
   },

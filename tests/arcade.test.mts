@@ -31,6 +31,20 @@ test("real list weighting and Bloodlust vs Bloodbath",()=>{
  expect(featured).toBeGreaterThan(1100);
  expect(featured).toBeLessThan(1500);
 });
+import {alternatePool} from "../src/lib/alternate-pool";
+import {quizReplayPath} from "../src/lib/lists";
+test("alternate classic snapshots carry the list through replay",()=>{
+ expect(quizReplayPath()).toBe("/quiz");
+ for(const list of ["challenge","ill"] as const){
+    const all=alternatePool(list);
+    expect(all.length).toBe(100);
+    for(const x of all){
+        expect(x.payload.list).toBe(list);
+        expect(quizReplayPath(x.payload.list)).toBe("/quiz?list="+list);
+        expect(x.payload.placement).toBe(x.placement);
+    }
+ }
+});
 test("roulette feedback identifies the previous round",()=>{
  const b=play("roulette","challenge","key",0)!;
  const rank=others.challenge.find(x=>x.name===b.question)!.rank;

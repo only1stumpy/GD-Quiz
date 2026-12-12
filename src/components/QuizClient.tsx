@@ -20,21 +20,21 @@ export default function QuizClient({list}:{list:ListId}) {
             <h1 className="mode-heading mt-3">{locale("quizPage.title")}</h1>
             <div className="relative mt-6 sm:mt-8">
                 <div className="mode-grid">
-                    {difficulties.filter(mode=>list==="global"||mode!=="custom").map(mode => (
-                        <DifficultyCard key={mode} locale={locale} difficulty={mode} start={input=>start({...input,list})} disabled={isLoading} />
+                    {difficulties.map(mode => (
+                        <DifficultyCard key={mode} list={list} locale={locale} difficulty={mode} start={input=>start({...input,list})} disabled={isLoading} />
                     ))}
                 </div>
             </div>
-            {list==="global"&&<div className="mode-friend mt-5 flex flex-wrap items-center gap-4 p-4 sm:gap-5 sm:p-6">
+            <div className="mode-friend mt-5 flex flex-wrap items-center gap-4 p-4 sm:gap-5 sm:p-6">
                 <span aria-hidden="true" className="mode-icon shrink-0">✦</span>
                 <div className="min-w-0 flex-1 basis-48 space-y-1">
                     <h2 className="text-lg font-bold sm:text-xl">{locale("quizPage.friendTitle")}</h2>
                     <p className="text-sm text-(--glass-muted)">{locale("quizPage.friendDesc")}</p>
                 </div>
-                <Link href="/quiz/friend" className={buttonClass("friend")}>
+                <Link href={"/quiz/friend"+(list==="global"?"":"?list="+list)} className={buttonClass("friend")}>
                     {locale("quizPage.friendButton")}
                 </Link>
-            </div>}
+            </div>
         </section>
     );
 }

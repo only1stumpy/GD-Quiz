@@ -18,8 +18,8 @@ const schema = z.discriminatedUnion("mode", [
   z.strictObject({ mode: z.literal("easy"),list }),
   z.strictObject({ mode: z.literal("normal"),list }),
   z.strictObject({ mode: z.literal("hard"),list }),
-  z.strictObject({ mode: z.literal("custom"), count: z.number().int().min(3).max(100), low: position, high: position }),
-  z.strictObject({ mode: z.literal("friend"), levelIds: z.array(z.number().int().positive().max(2_147_483_647)).min(3).max(100) }),
+  z.strictObject({ mode: z.literal("custom"), list,count: z.number().int().min(3).max(100), low: position, high: position }),
+  z.strictObject({ mode: z.literal("friend"), list,levelIds: z.array(z.number().int().positive().max(2_147_483_647)).min(3).max(100) }),
 ]);
 
 function failure(status: number, error: string) {
@@ -69,7 +69,9 @@ export async function POST(req: NextRequest) {
   if (mode === "custom" && input.low > input.high) return failure(400, "Invalid range");
   const count = mode === "custom" ? input.count : mode === "friend" ? input.levelIds.length : FIXED_LEVEL_COUNTS[mode];
   try {
-    const external="list" in input && input.list && input.list!=="global"?alternatePool(input.list).filter(x=>x.videoId):null;
+    const external=input.list && input.list!=="global"?alternatePool(input.list).filter(x=>x.videoId &&
+      (input.mode!=="custom" || (x.placement>=input.low&&x.placement<=input.high)) &&
+      (input.mode!=="friend" || input.levelIds.includes(x.id))):null;
     if(!external)await ensureDemonlistCatalog();
     const where = mode === "custom"
       ? { placement: { gte: input.low, lte: input.high } }

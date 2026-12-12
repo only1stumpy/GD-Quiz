@@ -14,8 +14,10 @@ export async function generateMetadata({params}: Props) {
   return { ...socialMetadata(locale, title, t(mode === "custom" ? "seo.play.description" : "quizPage.friendDesc"), `mode-${mode}`, "overview", `/quiz/${mode}`), robots: {index: false, follow: true} };
 }
 
-export default async function ModePage({params}: Props) {
+export default async function ModePage({params,searchParams}: Props) {
   const {mode} = await params;
   if (mode !== "custom" && mode !== "friend") notFound();
-  return <ModeClient/>;
+  const {list="global"}=await searchParams;
+  if(list!=="global"&&list!=="ill"&&list!=="challenge")notFound();
+  return <ModeClient key={list} list={list}/>;
 }

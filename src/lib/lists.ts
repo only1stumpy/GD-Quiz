@@ -1,5 +1,8 @@
 export const lists = {global:"Global Demonlist",challenge:"Challenge List · Top 100",ill:"ILL · Top 100"} as const;
 export type ListId = keyof typeof lists;
+export function quizReplayPath(list?:ListId){
+    return list==="challenge"||list==="ill"?"/quiz?list="+list:"/quiz";
+}
 export const modes = ["daily","gdle","roulette","verifier","retro","completions","placement"] as const;
 export type Mode = typeof modes[number];
 export function available(mode: Mode, list: ListId) {

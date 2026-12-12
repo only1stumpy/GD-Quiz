@@ -1,5 +1,6 @@
 "use client";
 
+import {lists} from "@/lib/lists";
 import Image from "next/image";
 import { useFormatter } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -80,7 +81,7 @@ export default function ResultPage() {
                                     </div>
                                     <div className="mb-2 flex flex-wrap justify-between gap-2">
                                         <p className="font-semibold">{level.name}</p>
-                                        <p className="text-sm text-slate-200">{locale("results.globalRank", { placement: level.placement })}</p>
+                                        <p className="text-sm text-slate-200">{level.list?lists[level.list]+" · #"+format.number(level.placement):locale("results.globalRank", { placement: level.placement })}</p>
                                     </div>
                                     {videoId && (
                                         <Image src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`} alt={level.name}

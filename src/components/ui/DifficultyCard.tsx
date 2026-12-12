@@ -8,19 +8,20 @@ import type { SeedSettings } from "@/lib/api";
 const marks: Record<Difficulty,string> = { easy:"I", normal:"II", hard:"III", custom:"✦" };
 
 type Props = {
+    list:import("@/lib/lists").ListId;
     locale: (key: string) => string;
     difficulty: Difficulty;
     start: (input: Extract<SeedSettings,{mode:"easy"|"normal"|"hard"}>) => Promise<void>;
     disabled?: boolean;
 };
 
-export default function DifficultyCard({ locale, difficulty, start, disabled }: Props) {
+export default function DifficultyCard({ locale, difficulty, start, disabled,list }: Props) {
     const router = useRouter();
     const name = locale(`quizPage.${difficulty}Button`);
     const titleId = `mode-${difficulty}-title`;
 
     function handlePlay() {
-        if (difficulty === "custom") router.push("/quiz/custom");
+        if (difficulty === "custom") router.push("/quiz/custom"+(list==="global"?"":"?list="+list));
         else void start({mode: difficulty});
     }
 

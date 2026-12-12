@@ -19,7 +19,7 @@ const eventSchema = z.strictObject({
     if (event.name === "visit") return event.mode === "site" && event.source !== undefined
         && event.levelCount === undefined && event.score === undefined;
     if (event.mode === "site" || (event.source !== undefined &&
-        (!event.name.startsWith("game_") || !["global","challenge","ill"].includes(event.source)))) return false;
+        !["global","challenge","ill"].includes(event.source))) return false;
     const isGameMode = gameIds.some((id) => id === event.mode);
     if (event.name.startsWith("game_")) {
         if (!isGameMode || event.levelCount !== undefined) return false;
