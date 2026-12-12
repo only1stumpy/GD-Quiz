@@ -28,7 +28,9 @@
 
 
 /* The back link must keep its hit area while the first board loads. */
-html:has(.arcade){scrollbar-gutter:stable}
+/* Do not anchor the viewport to the footer when the loading text expands
+   into a full board. Keep native history restoration on other pages. */
+html:has(.arcade){scrollbar-gutter:stable;overflow-anchor:none}
 .arcade:is([data-mode="daily"],[data-mode="gdle"]){width:min(66rem,94%)}
 .arcade-stats time{font-size:.9rem;color:var(--chrome-muted);font-variant-numeric:tabular-nums}
 .arcade-stats time b{color:var(--chrome-text);margin-inline-start:.3rem}
