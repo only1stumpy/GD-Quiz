@@ -18,4 +18,8 @@ test("native share, cancellation and link-only fallback",async()=>{
  expect(copied).toBe("");
  await shareResult(api,data,true);
  expect(copied).toBe(data.url);
+ api.share=async()=>{throw new DOMException("blocked","NotAllowedError")};
+ api.clipboard.writeText=async()=>{throw new DOMException("blocked","NotAllowedError")};
+ expect(await shareResult(api,data,false)).toBe("manual");
+ expect(await shareResult(api,data,true)).toBe("manual");
 });

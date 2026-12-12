@@ -32,6 +32,8 @@ export default function Arcade({mode,list}:Props){
 }
 function Game({mode,list}:Props){
     const t=useTranslations("games.higher-lower"),a=useTranslations("arcade"),games=useTranslations("games"),title=games(mode+".title");
+    const results=useTranslations("results");
+    const [manualLink,setManualLink]=useState("");
     const key="gdquiz:v1:"+mode+":"+list;
     const [board,setBoard]=useState<Board>(),[busy,setBusy]=useState(false),[error,setError]=useState("");
     const [input,setInput]=useState(""),[hits,setHits]=useState<Suggestion[]>(),[index,setIndex]=useState(0);
@@ -74,7 +76,7 @@ function Game({mode,list}:Props){
             storage.set(key,next.token);
             setReveal(answer?next.guesses?.at(-1)?.id:undefined);
             setFriend(sharedScore(location.hash));
-            setInput("");setHits(undefined);setBoard(next);setCopied(false);
+            setInput("");setHits(undefined);setBoard(next);setCopied(false);setManualLink("");
             if(answer!==undefined||replay)requestAnimationFrame(()=> (next.done||next.choices?heading.current:field.current)?.focus());
         }catch(status){
             if(!controller.signal.aborted)setError(answer==="broken"?"broken":status===410?"expired":status===429?"limited":"network");
@@ -114,12 +116,11 @@ function Game({mode,list}:Props){
         const date=mode==="daily"?new Date(b.expires-1).toISOString().slice(0,10):"";
         const {score,url,grid}=scoreLink(location.origin,location.pathname,list,{...b,guesses:displayed(b)},date);
         const text=["GDQuiz · "+title+" · "+lists[list],date,score,grid].filter(Boolean).join("\n");
-        try{
-            const result=await shareResult(navigator,{title:"GDQuiz · "+title,text,url},copy);
-            if(result==="cancelled")return;
-            setCopied(result==="copied");
-            trackQuizEvent("game_shared",mode,attempt.current,{source:list});
-        }catch{setError("network")}
+        const result=await shareResult(navigator,{title:"GDQuiz · "+title,text,url},copy);
+        if(result==="cancelled")return;
+        setCopied(result==="copied");
+        setManualLink(result==="manual"?url:"");
+        if(result!=="manual")trackQuizEvent("game_shared",mode,attempt.current,{source:list});
     }
     return <section className="arcade-panel" aria-busy={busy}>
         {error&&<div role="alert">{error==="broken"?a("broken"):t(error)} <button disabled={busy} onClick={()=>void send(undefined,error==="broken"||(error==="expired"&&mode!=="daily"))}>{t("retry")}</button></div>}
@@ -177,6 +178,9 @@ function Game({mode,list}:Props){
                 <button className="share-main" onClick={()=>void share(board)}>{t("share")}</button>
                 <button onClick={()=>void share(board,true)}>{copied?t("copied"):a("copyLink")}</button>
             </div>}
+            {board.done&&manualLink&&<label role="status">{results("shareFallback")}
+                <input readOnly value={manualLink} onFocus={e=>e.currentTarget.select()}/>
+            </label>}
             {board.done&&<SaveScore title={title} list={list} guesses={displayed(board)}
                 date={mode==="daily"?new Date(board.expires-1).toISOString().slice(0,10):undefined}
                 score={board.guesses?(board.result?.correct?board.guesses.length:"×")+"/8":String(board.score)}/>}

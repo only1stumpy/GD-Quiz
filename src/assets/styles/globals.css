@@ -591,6 +591,9 @@ body.site-body { display:flow-root; }
 .comparison-feedback { display:grid; gap:.75rem; }
 .comparison-actions { display:flex; align-items:stretch; flex-wrap:wrap; gap:.55rem; }
 .comparison-actions > * { flex:1 1 9rem; }
+.comparison-actions .score-preview,.arcade-panel .score-preview {flex:1 0 100%;display:block;min-width:0}
+.score-preview img {width:min(100%,36rem);height:auto;border-radius:.8rem;margin-inline:auto}
+.score-preview:focus-visible {outline:2px solid var(--palette-accent);outline-offset:3px}
 .comparison-action { display:inline-grid; place-items:center; border:1px solid var(--palette-edge,#c6d8eb64); border-radius:.8rem; background:var(--card-bg,#191e27); min-height:2.8rem; padding:.5rem .7rem; font-weight:750; text-align:center; cursor:pointer; overflow-wrap:anywhere; }
 .comparison-action:hover:not(:disabled) { border-color:var(--palette-accent,#c5f45c); background:var(--palette-wash,#27313c); }
 .comparison-action:disabled { opacity:.62; cursor:default; }

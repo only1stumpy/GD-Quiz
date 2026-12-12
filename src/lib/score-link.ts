@@ -21,6 +21,8 @@ export async function shareResult(api:Pick<Navigator,"share"|"clipboard">,data:{
         try{await api.share(data);return "shared"}
         catch(e){if((e as Error)?.name==="AbortError")return "cancelled"}
     }
-    await api.clipboard.writeText(copy?data.url:data.text+"\n"+data.url);
-    return "copied";
+    try{
+        await api.clipboard.writeText(copy?data.url:data.text+"\n"+data.url);
+        return "copied";
+    }catch{return "manual"}
 }

@@ -3,7 +3,7 @@
 import type {ListId} from "@/lib/lists";
 import SaveScore from "@/components/ui/SaveScore";
 import {ListPicker} from "@/components/ui/ListPicker";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
@@ -95,6 +95,14 @@ export default function HigherLowerClient({list}:{list:ListId}) {
     const heading = useRef<HTMLHeadingElement>(null);
     const board = useRef<HTMLDivElement>(null);
     const nextButton = useRef<HTMLButtonElement>(null);
+    const focusAfterRender = useRef<"again"|"card"|null>(null);
+    useLayoutEffect(() => {
+        if (busy || !focusAfterRender.current) return;
+        const target = focusAfterRender.current === "again"
+            ? nextButton.current : board.current?.querySelector<HTMLButtonElement>(".duel-card");
+        focusAfterRender.current = null;
+        target?.focus();
+    }, [play, busy]);
 
     const draftKey="gdquiz:duel:v1:"+list;
     function persist(token:string|undefined,attempt:string|null){
@@ -137,7 +145,7 @@ export default function HigherLowerClient({list}:{list:ListId}) {
             if(!replay)trackGameLink(game,list,attempt);
             if (replay) {
                 trackQuizEvent("game_replayed", game, attempt,{source:list});
-                requestAnimationFrame(() => heading.current?.focus());
+                focusAfterRender.current = "card";
             }
         } catch (error) {
             if (!request.signal.aborted) setError(reason(error));
@@ -197,7 +205,7 @@ export default function HigherLowerClient({list}:{list:ListId}) {
                 try { localStorage.setItem(recordKey, String(Math.max(getBest(recordKey), answer.streak))); } catch { /* Storage disabled */ }
             }
             if (!answer.next) trackQuizEvent("game_finished", game, play.attempt, {score: answer.streak,source:list});
-            if (!answer.next) requestAnimationFrame(() => nextButton.current?.focus());
+            if (!answer.next) focusAfterRender.current = "again";
         } catch (error) {
             if (!request.signal.aborted) setError(reason(error));
         } finally {
