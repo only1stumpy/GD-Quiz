@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   // Keep Next 16's HTML-only bot policy and include Telegram, which needs OG tags in <head>.
   htmlLimitedBots: /[\w-]-Google|Google-[\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|TelegramBot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i,
   images: {
+    // Only pre-sized YouTube thumbnails are rendered. Serving them directly avoids
+    // Vercel Image Optimization quotas, which return 402 and break every preview.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",

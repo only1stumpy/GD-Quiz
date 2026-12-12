@@ -28,7 +28,8 @@ export default function Arcade({mode,list}:Props){
         <GameBackLink/>
         <h1>{t(mode+".title")}</h1>
         <p>{t(mode+".summary")}</p>
-        <ListPicker list={list} path={"/games/"+mode}/>
+        <ListPicker list={list} path={"/games/"+mode}
+            ids={(Object.keys(lists) as ListId[]).filter(id=>available(mode,id))}/>
         {available(mode,list)?<Game key={mode+list} mode={mode} list={list}/>:<p role="status">{a("unavailable")}</p>}
     </section>;
 }

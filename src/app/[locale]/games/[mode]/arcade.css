@@ -2,6 +2,8 @@
 .arcade h1 { font-size:clamp(1.7rem,5vw,3rem); font-weight:850; letter-spacing:-.04em; margin-top:1rem }
 .arcade h2 { font-size:1.6rem; font-weight:800; outline:none }
 .arcade p,.arcade dt {color:var(--chrome-muted,#bac3d3)}
+/* Collapses with the list picker's margin, so single-list games keep the same gap. */
+.arcade > h1 + p {margin-bottom:1rem}
 .arcade-panel { display:grid;gap:1rem;padding:clamp(.85rem,3vw,1.7rem);border-radius:1.25rem;background:var(--card-bg,#191e27);border:1px solid var(--palette-edge,#ffffff40);grid-template-columns:minmax(0,1fr) }
 
 .arcade-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
