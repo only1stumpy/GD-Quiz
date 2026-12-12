@@ -1,10 +1,31 @@
-// Accept only local stills supplied with permission. Never download a video or poster.
+// Accept only local stills or recordings supplied with permission. No remote media.
+import {execFile} from "node:child_process";
+import {promisify} from "node:util";
+import {randomInt} from "node:crypto";
 // Run from project root: node scripts/prepare-frames.mjs /path/to/approved.json
 import {readFile,writeFile,rename} from "node:fs/promises";
 import {dirname,resolve} from "node:path";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 
+const run=promisify(execFile);
+export async function randomFrame(file){
+    const options={timeout:30000,maxBuffer:8_000_000,windowsHide:true,encoding:"buffer"};
+    const common=["-v","error","-protocol_whitelist","file"];
+    const {stdout}=await run("ffprobe",[...common,"-show_entries","format=duration","-of","csv=p=0",file],options);
+    const duration=Number(stdout.toString().trim());
+    assert(Number.isFinite(duration)&&duration>0);
+    for(let i=0;i<6;i++){
+        const time=duration*randomInt(1500,8501)/10000;
+        const result=await run("ffmpeg",[...common,"-nostdin","-ss",String(time),"-i",file,
+            "-frames:v","1","-vf","scale=768:432:force_original_aspect_ratio=increase,crop=768:432",
+            "-f","image2pipe","-vcodec","png","pipe:1"],options);
+        if(!result.stdout.length)continue;
+        const {channels}=await sharp(result.stdout).greyscale().stats();
+        if(channels.some(c=>c.mean>12&&c.mean<242&&c.stdev>16))return result.stdout;
+    }
+    throw Error("No suitable frame found");
+}
 export async function stages(input){
     const picture=sharp(input,{limitInputPixels:24_000_000,failOn:"warning"});
     const meta=await picture.metadata();
@@ -34,7 +55,8 @@ async function prepare(path){
         const video=url.hostname==="youtu.be"?url.pathname.slice(1):url.searchParams.get("v");
         assert(/^[a-zA-Z0-9_-]{11}$/.test(video));
         const source="https://www.youtube.com/watch?v="+video;
-        const input=await readFile(resolve(dirname(path),x.file));
+        const file=resolve(dirname(path),x.file);
+        const input=/\.(mp4|mov|mkv|webm)$/i.test(file)?await randomFrame(file):await readFile(file);
         output.push({id:x.id,source,stages:await stages(input)});
     }
     assert(output.length>0);
