@@ -11,7 +11,7 @@ export function available(mode: Mode, list: ListId) {
 export const columns = ["rank","creator","verifier","version","length","objects"] as const;
 export type Cell = {value:string|number|null; mark:string};
 export type SpinLevel={gdId:number;name:string;holder:string;rank:number};
-export type Wheel={phase:"ready"|"playing"|"cleared"|"done";poolSize:number;current?:SpinLevel;history:{gdId:number;name:string;percent:number}[]};
+export type Wheel={sectors:Pick<SpinLevel,"name"|"rank">[];phase:"ready"|"playing"|"cleared"|"done";poolSize:number;current?:SpinLevel;history:{gdId:number;name:string;percent:number}[]};
 export type Board = {
     wheel?:Wheel;
     image?:string; source?:string;

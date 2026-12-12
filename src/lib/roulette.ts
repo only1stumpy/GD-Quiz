@@ -44,7 +44,7 @@ export function rouletteRound(list:ListId,key:string,now:number,token?:string,an
     // A random subset is fixed for this run. Its secret draw order is stable
     // across retries and rank changes, and no future GD ID goes to the browser.
     const random=(part:string,n:number)=>mac("draw/"+state.nonce+"/"+part).readUInt32BE()%n;
-    const poolSize=100+random("size",rows.length-99);
+    const poolSize=list==="global"?rows.length:100+random("size",rows.length-99);
     const pool=rows.slice().sort((a,b)=>a.gdId-b.gdId);
     // Shuffle just enough to select the subset; consume eight words per digest.
     for(let i=pool.length-1;i>=poolSize;){
@@ -59,9 +59,24 @@ export function rouletteRound(list:ListId,key:string,now:number,token?:string,an
         const j=i+random(String(i),poolSize-i);
         [pool[i],pool[j]]=[pool[j],pool[i]];
     }
+    // Present the same candidates before and after spinning. Only the
+    // selected level leaves the pool when the player clears the target.
+    const sectors:Wheel["sectors"]=[];
+    if(state.phase!=="done"){
+        const count=Math.min(6,poolSize-score);
+        for(let i=0;i<count;i++){
+            const offset=score+i;
+            const j=i===0?offset:offset+random("sector/"+score+"/"+i,poolSize-offset);
+            [pool[offset],pool[j]]=[pool[j],pool[offset]];
+            const {name,rank}=pool[offset];
+            sectors.push({name,rank});
+        }
+        const slot=random("slot/"+score,count);
+        [sectors[0],sectors[slot]]=[sectors[slot],sectors[0]];
+    }
     const body=Buffer.from(JSON.stringify(state)).toString("base64url");
     return {token:body+"."+mac("state/"+body).toString("hex"),now,expires:state.expires,
-        done:state.phase==="done",score,wheel:{phase:state.phase,poolSize,
+        done:state.phase==="done",score,wheel:{sectors,phase:state.phase,poolSize,
             current:state.phase==="playing"?pool[score]:undefined,
             history:scores.map((percent,i)=>({gdId:pool[i].gdId,name:pool[i].name,percent}))}};
 }

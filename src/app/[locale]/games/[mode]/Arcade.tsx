@@ -35,6 +35,7 @@ export default function Arcade({mode,list}:Props){
 function Game({mode,list}:Props){
     const t=useTranslations("games.higher-lower"),a=useTranslations("arcade"),games=useTranslations("games"),title=games(mode+".title");
     const results=useTranslations("results");
+    const [spinning,setSpinning]=useState(false);
     const [manualLink,setManualLink]=useState("");
     const spin=useTranslations("spin");
     const key="gdquiz:v1:"+(mode==="roulette"?"spin":mode)+":"+list;
@@ -79,6 +80,7 @@ function Game({mode,list}:Props){
             const record=Math.max(next.score,Number(storage.get(key+":best"))||0);
             storage.set(key+":best",String(record));setBest(record);
             storage.set(key,next.token);
+            setSpinning(answer==="spin");
             setReveal(answer?next.guesses?.at(-1)?.id:undefined);
             setFriend(sharedScore(location.hash));
             setInput("");setHits(undefined);setBoard(next);setCopied(false);setManualLink("");
@@ -149,7 +151,7 @@ function Game({mode,list}:Props){
                 {board.source&&<figcaption><a href={board.source} target="_blank" rel="noopener noreferrer">{a("source")} ↗</a></figcaption>}
             </figure>}
             {board.wheel?<>{board.done&&<h2 ref={heading} tabIndex={-1}>{spin(board.score===100?"won":"stopped")}</h2>}
-                <Roulette key={board.wheel.phase+board.score} wheel={board.wheel} busy={busy} send={send}/>
+                <Roulette animate={spinning} key={board.wheel.phase+board.score} wheel={board.wheel} busy={busy} send={send}/>
             </>:<h2 ref={heading} tabIndex={-1}>{board.done&&board.guesses?a(board.result?.correct?"won":"lost"):board.done?(board.result?.correct?"✓":"×")+" "+title:board.question}</h2>}
             {!board.done&&board.choices&&<div className="arcade-choices">
                 {board.choices.map(value=><button key={value} disabled={busy} onClick={()=>void send(value)}>{value}</button>)}

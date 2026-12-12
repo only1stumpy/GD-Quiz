@@ -1,3 +1,4 @@
+import globalIds from "../src/lib/roulette-ids.json";
 import {expect,test} from "bun:test";
 import {play} from "../src/lib/arcade";
 import {eventFields} from "../src/lib/round-event";
@@ -7,6 +8,7 @@ for(const list of ["challenge","ill","global"] as const)test("100 manual spins o
     const run=(token?:string,action?:string)=>play("roulette",list,"key",1,token,action);
     let b=run()!;
     expect(b.wheel!.poolSize).toBeGreaterThanOrEqual(100);
+    if(list==="global")expect(b.wheel!.poolSize).toBe(Object.keys(globalIds.global).length);
     expect(run(b.token,"stop")).toBeNull();
     expect(run(b.token+"x")).toBeNull();
     expect(play("roulette",list,"key",b.expires,b.token)).toBeNull();
@@ -16,6 +18,11 @@ for(const list of ["challenge","ill","global"] as const)test("100 manual spins o
         expect(b.wheel?.current).toBeUndefined();
         expect(run(b.token,"100")).toBeNull();
         const draw=run(b.token,"spin")!;
+        const slots=draw.wheel!.sectors;
+        expect(slots).toEqual(b.wheel!.sectors);
+        expect(new Set(slots.map(x=>x.rank)).size).toBe(6);
+        const {name,rank}=draw.wheel!.current!;
+        expect(slots).toContainEqual({name,rank});
         expect(run(draw.token)).toEqual(draw);
         expect(run(b.token,"spin")).toEqual(draw);
         const id=draw.wheel!.current!.gdId;

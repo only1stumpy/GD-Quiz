@@ -1,9 +1,16 @@
-.spin-panel{display:grid;grid-template-columns:2fr 3fr;align-items:center;gap:1.5rem;padding:1rem 0}
-.spin-dial{position:relative;isolation:isolate;justify-self:center;width:min(100%,14rem);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,#42375e,#151126 68%);color:#fff;box-shadow:0 0 40px #b597ff21}
-.spin-dial strong{font-size:clamp(2rem,6vw,3.4rem);line-height:1.15;letter-spacing:-.05em}
-.spin-dial::before,.spin-dial::after{content:"";position:absolute}
-.spin-dial::before{inset:0;border-radius:50%;background:repeating-conic-gradient(#ddcfff 0deg 13deg,#302344 13deg 15deg,#a279fc 15deg 28deg,#302344 28deg 30deg,#7751c4 30deg 43deg,#302344 43deg 45deg);mask:radial-gradient(closest-side,transparent 76%,black 77%);transform:rotate(-7deg)}
-.spin-dial::after{top:-.55rem;border: .85rem solid transparent;border-top:1.55rem solid white;filter:drop-shadow(0 2px 4px #23142c)}
+.spin-panel{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:1.5rem;padding:1rem 0}
+.spin-dial{position:relative;isolation:isolate;justify-self:center;width:min(100%,27rem);aspect-ratio:1;container-type:inline-size;display:grid;place-items:center;border-radius:50%;color:white;box-shadow:0 0 0 4px #211735,0 0 0 6px #bca0ff,0 0 32px #b597ff44}
+.spin-disc,.spin-slot{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center}
+.spin-disc{transform:rotate(var(--turn));overflow:hidden}
+.spin-slot{pointer-events:none}
+.spin-label{transform:rotate(calc(-1 * var(--turn)));width:30%;pointer-events:auto;text-align:center;font-weight:700;font-size:clamp(10px,3.65cqw,16px);line-height:1.1;text-wrap:balance}
+.spin-label b{display:block;color:#e0ccff;font-size:1.08em;margin-bottom:.22em;font-variant-numeric:tabular-nums}
+.spin-label[data-selected=true] b{color:#fff5ad}
+.spin-label span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.spin-label span[data-long=true]{font-size:max(10px,3.15cqw)}
+.spin-hub{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;width:28%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#352953,#150f24);box-shadow:0 0 0 2px #cdb4ff,0 4px 16px #10072088;font-size:3.6cqw}
+.spin-hub strong{font-size:7.6cqw;line-height:1.1;letter-spacing:-.05em}
+.spin-dial::after{content:"";position:absolute;top:-1rem;border:.85rem solid transparent;border-top:1.75rem solid #fff5ad;filter:drop-shadow(0 2px 4px #23142c)}
 .spin-body,.spin-level{display:grid;gap:.75rem;min-width:0}
 .spin-body small,.spin-history small{opacity:.8}
 .spin-level label{width:100%}
@@ -15,14 +22,15 @@
 .spin-history summary{cursor:pointer;padding-block:.5rem}
 .spin-history li{display:grid;grid-template-columns:3rem 1fr auto;gap:.5rem;padding:.65rem 0;border-top:1px solid #8885}
 .spin-history b{color:var(--palette-accent-light)}
-@media(max-width:640px){
-.spin-panel{grid-template-columns:minmax(0,1fr);gap:.85rem;padding:0}
-.spin-dial{width:8rem;font-size:.8rem}
-.spin-dial::after{border-width:.55rem;border-top-width:1rem}
+@media(max-width:740px){
+.spin-panel{grid-template-columns:minmax(0,1fr);gap:1.5rem;padding:.75rem 0}
+.spin-dial{width:min(100%,22rem)}
 }
 @media(prefers-reduced-motion:no-preference){
-.spin-panel[data-phase=playing] .spin-dial::before{animation:spin-draw .8s cubic-bezier(.13,.66,.22,1)}
-.spin-level{animation:spin-show .25s .45s backwards}
-@keyframes spin-draw{from{transform:rotate(-682deg)}}
-@keyframes spin-show{from{opacity:0;transform:translateY(.4rem)}}
+.spin-dial[data-spin=true] .spin-disc,.spin-dial[data-spin=true] .spin-label{animation:spin-draw 1.45s cubic-bezier(.12,.56,.14,1)}
+.spin-panel[data-spin=true] .spin-level{animation:spin-show .22s 1.3s backwards}
+.spin-dial[data-spin=true] .spin-label[data-selected=true] b{animation:spin-highlight 1.3s step-end}
+@keyframes spin-draw{from{transform:rotate(0deg)}}
+@keyframes spin-highlight{from{color:#e0ccff}}
+@keyframes spin-show{from{opacity:0;visibility:hidden;transform:translateY(.4rem)}}
 }
