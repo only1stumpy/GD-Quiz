@@ -88,8 +88,10 @@ export async function POST(req: NextRequest) {
             skipDuplicates: true,
         });
         return reply(204);
-    } catch {
-        console.error("Could not store quiz event");
+    } catch (error) {
+        // Only the Prisma error code and class: the payload stays out of the logs.
+        const code = error && typeof error === "object" && "code" in error ? String(error.code) : "unknown";
+        console.error("Could not store quiz event", code, error instanceof Error ? error.name : typeof error);
         return reply(503);
     }
 }
