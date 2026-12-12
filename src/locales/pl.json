@@ -31,17 +31,7 @@
   "home": {
     "replayMotion": "Odtwórz ponownie pokaz rankingu",
     "button": "Zagraj",
-    "by": "autor: {author}",
-    "interfaceLanguages": "Języków interfejsu",
-    "modes": "Trybów gry",
-    "rankings": "Rankingi",
-    "entries": "Pozycji w rankingach",
-    "compare": "Porównaj trudność",
-    "compareDesc": "Uszereguj demony, wygraj pojedynek lub zgadnij miejsce. W ruletce przejdź od 1% do 100%.",
-    "guess": "Podążaj za wskazówkami",
-    "guessDesc": "Na każdej liście wszyscy mają tę samą zagadkę dnia i osiem prób. Zagraj też w GD-le lub zgadnij, kto zweryfikował poziom.",
-    "history": "Wróć do historii",
-    "historyDesc": "Kto był w pierwszej dziesiątce rok temu? Zgadnij miejsce debiutu poziomu i liczbę graczy, którzy ukończyli go w 100%."
+    "by": "autor: {author}"
   },
   "quizPage": {
     "title": "Wybierz poziom trudności",
@@ -129,7 +119,7 @@
     "copy": "Link skopiowany"
   },
   "seo": {
-    "catalog": {"title":"Wybierz tryb · GDQuiz","description":"Jak dobrze znasz Geometry Dash? Ustaw demony według trudności, wygrywaj pojedynki i rozwiązuj zagadkę dnia. Odkryj więcej trybów z poziomami od Grief po The Golden i Acu."},
+    "catalog": {"title":"Wybierz tryb · GDQuiz","description":"Jak dobrze znasz Geometry Dash? Ułóż demony od Grief po The Golden i Acu, wybierz trudniejszy w pojedynku albo rozwiąż zagadkę dnia."},
     "frames": {"title":"Zgadnij po obrazku · Geometry Dash Quiz","description":"Odgadnij poziom w 8 próbach. Błąd lub pominięcie wyostrza obraz."},
     "daily": {
       "title": "Zagadka dnia · Geometry Dash Quiz",
@@ -165,7 +155,7 @@
     },
     "home": {
       "title": "Quiz o Geometry Dash: wyzwania z demonami | GDQuiz",
-      "description": "Jak dobrze znasz Geometry Dash? Ustaw demony według trudności, wygrywaj pojedynki i rozwiązuj zagadkę dnia. Odkryj więcej trybów z poziomami od Grief po The Golden i Acu."
+      "description": "Jak dobrze znasz Geometry Dash? Ułóż demony od Grief po The Golden i Acu, wybierz trudniejszy w pojedynku albo rozwiąż zagadkę dnia."
     },
     "quiz": {
       "title": "Tryby quizu Geometry Dash – GDQuiz",
@@ -237,12 +227,12 @@
     "frames": {"title":"Zgadnij po obrazku","summary":"Odgadnij poziom w 8 próbach. Błąd lub pominięcie wyostrza obraz.","action":"Zagraj"},
     "daily": {
       "title": "Zagadka dnia",
-      "summary": "Zgadnij poziom w 8 próbach.",
+      "summary": "Jeden tajemniczy poziom dziennie, ten sam dla wszystkich. Osiem prób.",
       "action": "Zagraj"
     },
     "gdle": {
       "title": "GD-le",
-      "summary": "Znajdź poziom w 8 próbach dzięki strzałkom.",
+      "summary": "Jak zagadka dnia, ale grasz, ile chcesz. Strzałki pokazują, czy celujesz za wysoko, czy za nisko.",
       "action": "Zagraj"
     },
     "roulette": {
@@ -276,7 +266,10 @@
       "action": "Zagraj"
     },
     "heading": "Wybierz tryb",
-    "intro": "Jak dobrze znasz Geometry Dash? Ustaw demony według trudności, wygrywaj pojedynki i rozwiązuj zagadkę dnia. Odkryj więcej trybów z poziomami od Grief po The Golden i Acu.",
+    "more": "Więcej trybów",
+    "start": "Zacznij tutaj",
+    "all": "{count, plural, one {# tryb} few {Wszystkie # tryby} many {Wszystkie # trybów} other {Wszystkie # trybu}}",
+    "intro": "Jak dobrze znasz Geometry Dash? Ułóż demony od Grief po The Golden i Acu, wybierz trudniejszy w pojedynku albo rozwiąż zagadkę dnia.",
     "classic": {
       "title": "Uszereguj demony",
       "summary": "Ułóż poziomy od najtrudniejszego do najłatwiejszego i porównaj swój ranking z Global Demonlist.",

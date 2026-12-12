@@ -31,17 +31,7 @@
   "home": {
     "replayMotion": "Repetir la demostración de clasificación",
     "button": "Jugar",
-    "by": "de {author}",
-    "interfaceLanguages": "Idiomas de la interfaz",
-    "modes": "Modos de juego",
-    "rankings": "Clasificaciones",
-    "entries": "Posiciones registradas",
-    "compare": "Compara dificultades",
-    "compareDesc": "Ordena demonios, gana un duelo o adivina el puesto. Avanza del 1% al 100% en la ruleta.",
-    "guess": "Sigue las pistas",
-    "guessDesc": "Todos los jugadores de una lista tienen el mismo reto diario y ocho intentos. Sigue con GD-le o adivina quién verificó el nivel.",
-    "history": "Recuerda el pasado",
-    "historyDesc": "¿Quién estaba en el top 10 hace un año? Adivina la posición inicial de un nivel y cuántos jugadores lo completaron al 100 %."
+    "by": "de {author}"
   },
   "quizPage": {
     "title": "Elige una dificultad",
@@ -129,7 +119,7 @@
     "copy": "Enlace copiado"
   },
   "seo": {
-    "catalog": {"title":"Elige un modo · GDQuiz","description":"¿Cuánto sabes de Geometry Dash? Ordena demonios, encadena victorias en duelos y resuelve el reto diario. Descubre más modos con niveles como Grief, The Golden y Acu."},
+    "catalog": {"title":"Elige un modo · GDQuiz","description":"¿Cuánto sabes de Geometry Dash? Ordena demonios de Grief a The Golden y Acu, elige el más difícil en un duelo o resuelve el reto diario."},
     "frames": {"title":"Adivina la captura · Geometry Dash Quiz","description":"Encuentra el nivel en 8 intentos. Cada fallo o salto aclara la imagen."},
     "daily": {
       "title": "Reto diario · Geometry Dash Quiz",
@@ -165,7 +155,7 @@
     },
     "home": {
       "title": "Quiz de Geometry Dash: retos de demonios | GDQuiz",
-      "description": "¿Cuánto sabes de Geometry Dash? Ordena demonios, encadena victorias en duelos y resuelve el reto diario. Descubre más modos con niveles como Grief, The Golden y Acu."
+      "description": "¿Cuánto sabes de Geometry Dash? Ordena demonios de Grief a The Golden y Acu, elige el más difícil en un duelo o resuelve el reto diario."
     },
     "quiz": {
       "title": "Modos del quiz de Geometry Dash – GDQuiz",
@@ -237,12 +227,12 @@
     "frames": {"title":"Adivina la captura","summary":"Encuentra el nivel en 8 intentos. Cada fallo o salto aclara la imagen.","action":"Jugar"},
     "daily": {
       "title": "Reto diario",
-      "summary": "Adivina el nivel en 8 intentos.",
+      "summary": "Un nivel misterioso al día, el mismo para todos. Ocho intentos.",
       "action": "Jugar"
     },
     "gdle": {
       "title": "GD-le",
-      "summary": "Usa las flechas y encuentra el nivel en 8 intentos.",
+      "summary": "Como el reto diario, pero juega todo lo que quieras. Las flechas dicen si te pasas o te quedas corto.",
       "action": "Jugar"
     },
     "roulette": {
@@ -276,7 +266,10 @@
       "action": "Jugar"
     },
     "heading": "Elige un modo",
-    "intro": "¿Cuánto sabes de Geometry Dash? Ordena demonios, encadena victorias en duelos y resuelve el reto diario. Descubre más modos con niveles como Grief, The Golden y Acu.",
+    "more": "Más modos",
+    "start": "Empieza aquí",
+    "all": "Los {count} modos",
+    "intro": "¿Cuánto sabes de Geometry Dash? Ordena demonios de Grief a The Golden y Acu, elige el más difícil en un duelo o resuelve el reto diario.",
     "classic": {
       "title": "Ordena los demonios",
       "summary": "Ordena los niveles del más difícil al más fácil y compara tu lista con la Global Demonlist.",

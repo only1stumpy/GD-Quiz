@@ -1,9 +1,9 @@
-.arcade { width:min(56rem,94%); margin:2rem auto; color:var(--chrome-text,#fff); overflow-wrap:anywhere }
-.arcade h1 { font-size:clamp(1.7rem,5vw,3rem); font-weight:850; letter-spacing:-.04em; margin-top:1rem }
+/* Same width and top offset as the other game pages, so switching modes keeps the layout still. */
+.arcade { width:min(var(--shell),calc(100% - var(--gutter)*2)); margin:0 auto; padding-block:clamp(1.9rem,5.7vw,4.2rem) 2.65rem; color:var(--chrome-text,#fff); overflow-wrap:anywhere }
 .arcade h2 { font-size:1.6rem; font-weight:800; outline:none }
 .arcade p,.arcade dt {color:var(--chrome-muted,#bac3d3)}
-/* Collapses with the list picker's margin, so single-list games keep the same gap. */
-.arcade > h1 + p {margin-bottom:1rem}
+/* One short rules line under the title, as on the other game pages. */
+.arcade > h1 + p {margin:.5rem 0 1.25rem;max-width:46ch;color:var(--chrome-muted)}
 .arcade-panel { display:grid;gap:1rem;padding:clamp(.85rem,3vw,1.7rem);border-radius:1.25rem;background:var(--card-bg,#191e27);border:1px solid var(--palette-edge,#ffffff40);grid-template-columns:minmax(0,1fr) }
 
 .arcade-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
@@ -38,7 +38,6 @@
 /* Do not anchor the viewport to the footer when the loading text expands
    into a full board. Keep native history restoration on other pages. */
 html:has(.arcade){scrollbar-gutter:stable;overflow-anchor:none}
-.arcade:is([data-mode="daily"],[data-mode="gdle"]){width:min(66rem,94%)}
 .arcade-stats time{font-size:.9rem;color:var(--chrome-muted);font-variant-numeric:tabular-nums}
 .arcade-stats time b{color:var(--chrome-text);margin-inline-start:.3rem}
 .attempt-meter{display:grid;grid-template-columns:repeat(8,1fr);gap:.35rem}

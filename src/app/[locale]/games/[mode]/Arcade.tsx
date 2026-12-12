@@ -26,10 +26,10 @@ export default function Arcade({mode,list}:Props){
     const t=useTranslations("games"),a=useTranslations("arcade");
     return <section className="arcade" data-mode={mode}>
         <GameBackLink/>
-        <h1>{t(mode+".title")}</h1>
-        <p>{t(mode+".summary")}</p>
         <ListPicker list={list} path={"/games/"+mode}
             ids={(Object.keys(lists) as ListId[]).filter(id=>available(mode,id))}/>
+        <h1 className="mode-heading mt-3">{t(mode+".title")}</h1>
+        <p>{t(mode+".summary")}</p>
         {available(mode,list)?<Game key={mode+list} mode={mode} list={list}/>:<p role="status">{a("unavailable")}</p>}
     </section>;
 }

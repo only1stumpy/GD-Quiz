@@ -31,17 +31,7 @@
   "home": {
     "replayMotion": "Replay ranking demo",
     "button": "Play",
-    "by": "by {author}",
-    "interfaceLanguages": "Interface languages",
-    "modes": "Game modes",
-    "rankings": "Rankings",
-    "entries": "Ranked entries",
-    "compare": "Compare difficulty",
-    "compareDesc": "Rank demons, win a duel or guess a position. Play Roulette to climb from 1% to 100%.",
-    "guess": "Follow the clues",
-    "guessDesc": "Everyone on the same list gets one daily puzzle and eight guesses. Keep playing in GD-le or name the player who verified a level.",
-    "history": "Revisit the rankings",
-    "historyDesc": "Who made the top ten last year? Explore past rankings, guess where levels debuted and count the players who reached 100%."
+    "by": "by {author}"
   },
   "quizPage": {
     "title": "Choose a difficulty",
@@ -129,7 +119,7 @@
     "copy": "Link copied to clipboard"
   },
   "seo": {
-    "catalog": {"title":"Choose a game · GDQuiz","description":"How well do you know Geometry Dash? Rank demons, build a duel streak or solve the daily puzzle. Explore more GD Quiz modes with levels from Grief to The Golden and Acu."},
+    "catalog": {"title":"Choose a game · GDQuiz","description":"How well do you know Geometry Dash? Put demons from Grief to The Golden and Acu in order, pick the harder one in a duel or crack the daily puzzle."},
     "frames": {"title":"Guess the screenshot · Geometry Dash Quiz","description":"Find the level in 8 tries. Each miss or skip sharpens the image."},
     "daily": {
       "title": "Daily · Geometry Dash Quiz",
@@ -165,7 +155,7 @@
     },
     "home": {
       "title": "Geometry Dash Quiz: Demon Level Challenges | GDQuiz",
-      "description": "How well do you know Geometry Dash? Rank demons, build a duel streak or solve the daily puzzle. Explore more GD Quiz modes with levels from Grief to The Golden and Acu."
+      "description": "How well do you know Geometry Dash? Put demons from Grief to The Golden and Acu in order, pick the harder one in a duel or crack the daily puzzle."
     },
     "quiz": {
       "title": "Choose a Geometry Dash Quiz Mode – GDQuiz",
@@ -237,32 +227,32 @@
     "frames": {"title":"Guess the screenshot","summary":"Find the level in 8 tries. Each miss or skip sharpens the image.","action":"Play"},
     "daily": {
       "title": "Daily",
-      "summary": "Guess the level in 8 tries.",
+      "summary": "One mystery level a day, the same for everyone. Eight guesses.",
       "action": "Play"
     },
     "gdle": {
       "title": "GD-le",
-      "summary": "Find the level in 8 tries using the arrows.",
+      "summary": "Like the daily, but play as many as you want. Arrows show if you're over or under.",
       "action": "Play"
     },
     "roulette": {
       "title": "Roulette",
-      "summary": "Spin for a random Geometry Dash level. Start at 1% and work up to 100%.",
+      "summary": "A random demon and a 1% goal. Then 2%, 3%, all the way to 100%. You play it in GD.",
       "action": "Play"
     },
     "rank": {
       "title": "Guess the rank",
-      "summary": "Guess the rank. Your margin shrinks with each hit.",
+      "summary": "Name the level's spot on the list. Every hit narrows the margin.",
       "action": "Play"
     },
     "verifier": {
       "title": "Verifier",
-      "summary": "Who verified this level?",
+      "summary": "Who verified this level? Four names, one is right.",
       "action": "Play"
     },
     "retro": {
       "title": "Retro",
-      "summary": "Which level held this top 10 spot on that date?",
+      "summary": "A date and a top 10 spot. Which level was sitting there?",
       "action": "Play"
     },
     "completions": {
@@ -272,19 +262,22 @@
     },
     "placement": {
       "title": "First placement",
-      "summary": "Where did the level enter the list?",
+      "summary": "Where did the level land when it was first added to the list?",
       "action": "Play"
     },
     "heading": "Choose a game",
-    "intro": "How well do you know Geometry Dash? Rank demons, build a duel streak or solve the daily puzzle. Explore more GD Quiz modes with levels from Grief to The Golden and Acu.",
+    "more": "More games",
+    "start": "Start here",
+    "all": "All {count} games",
+    "intro": "How well do you know Geometry Dash? Put demons from Grief to The Golden and Acu in order, pick the harder one in a duel or crack the daily puzzle.",
     "classic": {
       "title": "Rank the Demons",
-      "summary": "Put the levels in order from hardest to easiest and compare your list with the Global Demonlist.",
+      "summary": "Order the levels from hardest to easiest, then see how far off you were.",
       "action": "Choose a difficulty"
     },
     "higher-lower": {
       "title": "Higher or Lower?",
-      "summary": "Guess which demon is harder and see how long you can keep your streak going.",
+      "summary": "Two demons, one tap: which is harder? One mistake ends the streak.",
       "action": "Play",
       "back": "All games",
       "newDuel": "New duel",

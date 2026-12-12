@@ -44,7 +44,7 @@ export default function ResultPage() {
                         </p>
                         <p className="mb-5 text-sm text-(--chrome-muted)">{locale("results.scoreExplain")}</p>
                         <div className="flex flex-wrap justify-center gap-2">
-                            <button type="button" onClick={share.share} className={shareAction} disabled={!shareUrl || share.busy} aria-busy={share.busy} aria-describedby="public-share-note">{locale(share.busy ? "main.loading" : "results.shareResult")}</button>
+                            <button type="button" onClick={share.share} className={`${shareAction} ui-button--main`} disabled={!shareUrl || share.busy} aria-busy={share.busy} aria-describedby="public-share-note">{locale(share.busy ? "main.loading" : "results.shareResult")}</button>
                             {share.imageUrl && (
                                 <a href={share.imageUrl} download="gdquiz-result.png" className={shareAction} onClick={share.logShare}>
                                     {locale("results.downloadCard")}

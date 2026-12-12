@@ -1,0 +1,61 @@
+.game-catalog{padding-block:clamp(1.25rem,3vw,3rem) 4rem;color:var(--chrome-text)}
+.game-catalog h1{font-size:clamp(2.1rem,4.8vw,3.75rem);font-weight:850;letter-spacing:-.045em;line-height:1.09;margin:.5rem 0 clamp(1.25rem,2.6vw,2rem)}
+.game-catalog-subhead{font-size:1.2rem;font-weight:800;letter-spacing:-.01em;margin:clamp(2rem,4vw,2.8rem) 0 .9rem}
+
+.game-grid{list-style:none;display:grid;gap:clamp(.75rem,1.4vw,1.1rem);margin:0;padding:0}
+.game-grid[data-size="feature"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.game-grid[data-size="compact"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.game-grid>li{display:flex;min-width:0}
+
+/* One card style for every mode: a real level thumbnail and plain text, no per-mode colours. */
+.game-card{display:flex;flex-direction:column;width:100%;overflow:hidden;border-radius:1rem;border:1px solid var(--card-border);
+    background:var(--card-bg);color:var(--chrome-text);text-decoration:none;overflow-wrap:anywhere}
+.game-cover{position:relative;display:flex;gap:2px;aspect-ratio:16/9;overflow:hidden;background:#000}
+.game-card[data-size="compact"] .game-cover{aspect-ratio:2/1}
+.game-cover img{flex:1 1 0;min-width:0;width:100%;height:100%;object-fit:cover}
+.game-cover b{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:.2rem .5rem;border-radius:.45rem;background:var(--dark-bg);
+    color:var(--chrome-text);font:800 .78rem var(--font-orbitron),sans-serif;text-transform:uppercase}
+.game-cover small{position:absolute;left:.5rem;bottom:.45rem;max-width:calc(100% - 1rem);padding:.12rem .42rem;border-radius:.3rem;
+    background:#000000c4;color:#f2f4f8;font-size:.72rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Guessing games hide the level: the cover is blurred and carries no name. */
+.game-card:is([data-game="daily"],[data-game="frames"]) .game-cover img{filter:blur(7px) saturate(.75);scale:1.12}
+.game-card:is([data-game="daily"],[data-game="frames"]) .game-cover small{display:none}
+.game-card:is([data-game="daily"],[data-game="frames"]) .game-cover::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;
+    color:#fff;font:800 clamp(2.4rem,5vw,3.6rem) var(--font-orbitron),sans-serif;text-shadow:0 2px 12px #000a}
+
+.game-card-body{display:flex;flex-direction:column;gap:.3rem;padding:.95rem 1.05rem 1.1rem}
+.game-card h2{font-size:1.08rem;font-weight:800;line-height:1.2;letter-spacing:-.015em}
+.game-card[data-size="feature"] h2{font-size:clamp(1.15rem,1.6vw,1.4rem)}
+.game-card p{font-size:.88rem;line-height:1.45;color:var(--chrome-muted)}
+.game-card[data-size="feature"] p{font-size:.95rem}
+.game-card:focus-visible{outline:3px solid var(--palette-accent);outline-offset:3px}
+@media(hover:hover){
+    .game-card:hover{border-color:var(--palette-accent)}
+    .game-card:hover h2{color:var(--palette-accent)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+    .game-cover img{transition:transform .3s ease}
+    .game-card:hover .game-cover img{transform:scale(1.04)}
+}
+
+/* Home page block */
+.home-games{padding-block:clamp(1.5rem,4vw,3rem)}
+.home-games-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.9rem}
+.home-games-head h2{font-size:clamp(1.25rem,2.4vw,1.6rem);font-weight:800;letter-spacing:-.02em}
+.home-games-head a{color:var(--palette-accent);font-weight:700;white-space:nowrap}
+.home-games-head a:hover{text-decoration:underline}
+
+@media(max-width:62rem){.game-grid[data-size="compact"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:50rem){
+    .game-grid[data-size="feature"]{grid-template-columns:minmax(0,1fr)}
+    .game-card[data-size="feature"] .game-cover{aspect-ratio:2.2/1}
+    .game-grid[data-size="compact"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Phones: compact modes become rows with the cover on the left. */
+@media(max-width:34rem){
+    .game-grid[data-size="compact"]{grid-template-columns:minmax(0,1fr)}
+    .game-card[data-size="compact"]{flex-direction:row}
+    .game-card[data-size="compact"] .game-cover{flex:none;width:7.5rem;aspect-ratio:auto}
+    .game-card[data-size="compact"] .game-cover small{display:none}
+    .game-card[data-size="compact"] .game-card-body{padding:.7rem .85rem;justify-content:center}
+}

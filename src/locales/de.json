@@ -31,17 +31,7 @@
   "home": {
     "replayMotion": "Rangdemo erneut abspielen",
     "button": "Spielen",
-    "by": "von {author}",
-    "interfaceLanguages": "Menüsprachen",
-    "modes": "Spielmodi",
-    "rankings": "Ranglisten",
-    "entries": "Listeneinträge",
-    "compare": "Vergleiche die Schwierigkeit",
-    "compareDesc": "Sortiere Dämonen, gewinne ein Duell oder errate den Rang. Im Roulette geht es von 1% bis 100%.",
-    "guess": "Folge den Hinweisen",
-    "guessDesc": "Pro Liste gibt es ein gemeinsames Tagesrätsel mit acht Versuchen. Spiele danach GD-le oder rate, wer das Level verifiziert hat.",
-    "history": "Blick zurück",
-    "historyDesc": "Wer war vor einem Jahr in den Top 10? Errate den ersten Rang eines Levels und wie viele Spieler es zu 100 % geschafft haben."
+    "by": "von {author}"
   },
   "quizPage": {
     "title": "Schwierigkeit wählen",
@@ -129,7 +119,7 @@
     "copy": "Link kopiert"
   },
   "seo": {
-    "catalog": {"title":"Wähle einen Modus · GDQuiz","description":"Wie gut kennst du Geometry Dash? Sortiere Dämonen, gewinne Duelle und löse das Tagesrätsel. Entdecke weitere Spielmodi mit Leveln von Grief bis The Golden und Acu."},
+    "catalog": {"title":"Wähle einen Modus · GDQuiz","description":"Wie gut kennst du Geometry Dash? Sortiere Demons von Grief bis The Golden und Acu, wähle im Duell den schwereren oder löse das Tagesrätsel."},
     "frames": {"title":"Level am Bild erkennen · Geometry Dash Quiz","description":"Finde das Level in 8 Versuchen. Bei Fehlern oder Überspringen wird das Bild schärfer."},
     "daily": {
       "title": "Tagesrätsel · Geometry Dash Quiz",
@@ -165,7 +155,7 @@
     },
     "home": {
       "title": "Geometry-Dash-Quiz: Dämonen-Challenges | GDQuiz",
-      "description": "Wie gut kennst du Geometry Dash? Sortiere Dämonen, gewinne Duelle und löse das Tagesrätsel. Entdecke weitere Spielmodi mit Leveln von Grief bis The Golden und Acu."
+      "description": "Wie gut kennst du Geometry Dash? Sortiere Demons von Grief bis The Golden und Acu, wähle im Duell den schwereren oder löse das Tagesrätsel."
     },
     "quiz": {
       "title": "Spielmodi im Geometry-Dash-Quiz – GDQuiz",
@@ -237,12 +227,12 @@
     "frames": {"title":"Level am Bild erkennen","summary":"Finde das Level in 8 Versuchen. Bei Fehlern oder Überspringen wird das Bild schärfer.","action":"Spielen"},
     "daily": {
       "title": "Tagesrätsel",
-      "summary": "Errate das Level in 8 Versuchen.",
+      "summary": "Ein geheimes Level pro Tag, für alle dasselbe. Acht Versuche.",
       "action": "Spielen"
     },
     "gdle": {
       "title": "GD-le",
-      "summary": "Finde das Level mit Pfeilen in 8 Versuchen.",
+      "summary": "Wie das Tagesrätsel, nur so oft du willst. Pfeile zeigen, ob du drüber oder drunter liegst.",
       "action": "Spielen"
     },
     "roulette": {
@@ -276,7 +266,10 @@
       "action": "Spielen"
     },
     "heading": "Wähle einen Modus",
-    "intro": "Wie gut kennst du Geometry Dash? Sortiere Dämonen, gewinne Duelle und löse das Tagesrätsel. Entdecke weitere Spielmodi mit Leveln von Grief bis The Golden und Acu.",
+    "more": "Weitere Modi",
+    "start": "Hier anfangen",
+    "all": "Alle {count} Modi",
+    "intro": "Wie gut kennst du Geometry Dash? Sortiere Demons von Grief bis The Golden und Acu, wähle im Duell den schwereren oder löse das Tagesrätsel.",
     "classic": {
       "title": "Sortiere die Dämonen",
       "summary": "Ordne die Level vom schwersten zum leichtesten und vergleiche dein Ranking mit der Global Demonlist.",

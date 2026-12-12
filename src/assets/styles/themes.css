@@ -135,7 +135,7 @@
   .site-home-title {
     background-image:linear-gradient(123deg,#fff 6%,var(--palette-metal) 68%,var(--chrome-muted));
   }
-  .hero-lead,.hero-by,.hero-stats dt { color:var(--chrome-muted); }
+  .hero-lead,.hero-by { color:var(--chrome-muted); }
   .hero-showcase::before {
     background:radial-gradient(ellipse at 32% 32%,var(--palette-light),transparent 52%),
       radial-gradient(ellipse at 72% 75%,var(--palette-wash),transparent 66%);
@@ -164,11 +164,16 @@
   }
   .glass-demo-list[data-ranked="true"] li:first-child { border-color:var(--palette-accent); }
   .glass-demo-list[data-ranked="true"] .demo-grip { color:var(--palette-accent); }
-  .hero-stats {
+  /* Secondary buttons match the flat game buttons: no glass gradient or inner shine. */
+  .ui-button:not(.ui-button--main) {
     border-color:var(--palette-edge);
-    background:linear-gradient(117deg,var(--palette-glass-a),var(--palette-glass-b));
+    background:var(--palette-tray);
+    box-shadow:none;
   }
-  .hero-stats>div+div { border-color:var(--card-border); }
+  .ui-button:not(.ui-button--main):hover:not(:disabled) {
+    border-color:var(--palette-accent);
+    background:var(--palette-tray);
+  }
   .ui-button--main,.ui-button--main:hover:not(:disabled) {
     color:var(--palette-ink);
     border-color:var(--palette-accent-light);
