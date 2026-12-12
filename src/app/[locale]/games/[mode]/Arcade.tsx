@@ -23,7 +23,7 @@ async function request<T>(params:object,signal:AbortSignal):Promise<T>{
 export default function Arcade({mode,list}:Props){
     const t=useTranslations("games"),a=useTranslations("arcade");
     return <section className="arcade">
-        <Link className="comparison-back" href="/">{t("higher-lower.back")}</Link>
+        <Link className="comparison-back" href="/games">{t("higher-lower.back")}</Link>
         <h1>{t(mode+".title")}</h1>
         <p>{t(mode+".summary")}</p>
         <ListPicker list={list} path={"/games/"+mode}/>

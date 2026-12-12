@@ -128,6 +128,7 @@
     "copy": "Link kopiert"
   },
   "seo": {
+    "catalog": {"title":"Wähle einen Modus · GDQuiz","description":"Wie gut kennst du Geometry Dash? Sortiere Dämonen, gewinne Duelle und löse das Tagesrätsel. Entdecke weitere Spielmodi mit Leveln von Grief bis The Golden und Acu."},
     "frames": {"title":"Level am Bild erkennen · Geometry Dash Quiz","description":"Finde das Level in 8 Versuchen. Bei Fehlern oder Überspringen wird das Bild schärfer."},
     "daily": {
       "title": "Tagesrätsel · Geometry Dash Quiz",
@@ -159,7 +160,7 @@
     },
     "home": {
       "title": "Geometry-Dash-Quiz: Dämonen-Challenges | GDQuiz",
-      "description": "Wie gut kennst du Geometry Dash? Sortiere die härtesten Dämonen oder spiele Schwerer oder leichter mit der Global Demonlist."
+      "description": "Wie gut kennst du Geometry Dash? Sortiere Dämonen, gewinne Duelle und löse das Tagesrätsel. Entdecke weitere Spielmodi mit Leveln von Grief bis The Golden und Acu."
     },
     "quiz": {
       "title": "Spielmodi im Geometry-Dash-Quiz – GDQuiz",
@@ -248,7 +249,7 @@
       "action": "Spielen"
     },
     "heading": "Wähle einen Modus",
-    "intro": "Wie gut kennst du Geometry Dash? Spiele Quizze über die härtesten Dämonen, von Grief bis The Golden und Acu. Wähle deine Herausforderung.",
+    "intro": "Wie gut kennst du Geometry Dash? Sortiere Dämonen, gewinne Duelle und löse das Tagesrätsel. Entdecke weitere Spielmodi mit Leveln von Grief bis The Golden und Acu.",
     "classic": {
       "title": "Sortiere die Dämonen",
       "summary": "Ordne die Level vom schwersten zum leichtesten und vergleiche dein Ranking mit der Global Demonlist.",

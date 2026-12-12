@@ -562,35 +562,7 @@ body.site-body { display:flow-root; }
 .list-picker {display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
 .list-picker a {font-size:.85rem;border:1px solid var(--palette-edge,#ffffff45);border-radius:1.5rem;padding:.6rem .85rem}
 .list-picker [aria-current] {color:var(--palette-accent-light,#dbff91);border-color:currentColor}
-/* Game hub: the catalog grows without changing the intro or the game pages. */
-.game-home { grid-template-areas:"intro demo" "catalog catalog"; row-gap:clamp(1.15rem,2.5vw,2.45rem); padding-block-start:clamp(1.9rem,4.4vw,4.1rem); }
-.game-home .hero-copy { grid-area:intro; }
-.game-home .hero-showcase { grid-area:demo; }
-.game-catalog { grid-area:catalog; }
-.game-catalog h2 { color:var(--chrome-text,#f3f6fa); font-size:clamp(1.25rem,2.6vw,1.67rem); font-weight:800; letter-spacing:-.025em; margin:0 0 .75rem; }
-.game-catalog-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:.82rem; }
-.game-catalog-item { display:flex; min-width:0; }
-.game-card {
-  min-width:0; border:1px solid var(--palette-edge,#c6d8eb64); border-radius:1.12rem;
-  background:linear-gradient(140deg,color-mix(in srgb,var(--palette-accent,#c5f45c) 7%,var(--card-bg,#191e27)),var(--card-bg,#191e27) 63%);
-  box-shadow:inset 0 1px 0 #fff1,0 7px 18px #0002; color:var(--chrome-text,#f3f6fa);
-}
-.game-card {
-  width:100%; display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto 1fr auto;
-  align-content:start; align-items:start; gap:.3rem .85rem; padding:clamp(.9rem,2vw,1.2rem);
-  text-decoration:none; transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
-}
-.game-card-icon { grid-row:span 3; display:grid; place-items:center; border-radius:.72rem; width:2.65rem; aspect-ratio:1; color:var(--palette-accent,#c5f45c); background:var(--palette-tray,#0d1219ac); border:1px solid var(--palette-edge,#c6d8eb64); }
-.game-card h3 { font-size:clamp(1rem,2.2vw,1.28rem); line-height:1.25; font-weight:820; overflow-wrap:anywhere; }
-.game-card p { color:var(--chrome-muted,#bfc8d4); line-height:1.45; font-size:.89rem; overflow-wrap:anywhere; }
-.game-card-action { width:fit-content; color:var(--palette-accent-light,#e0ff9d); font-weight:750; font-size:.86rem; margin-top:.32rem; }
-@media(hover:hover) {
-  .game-card:hover { border-color:var(--palette-accent,#c5f45c); transform:translateY(-2px); box-shadow:inset 0 1px 0 #fff1,0 10px 22px #0004; }
-}
-.game-card:focus-visible,.comparison-action:focus-visible,.comparison-back:focus-visible,.comparison-share-text:focus-visible { outline:2px solid var(--palette-accent,#c5f45c); outline-offset:3px; }
-@media(max-width:49rem) { .game-home { grid-template-areas:"intro" "catalog" "demo"; gap:1rem; } }
-@media(max-width:30rem) { .game-catalog-grid { grid-template-columns:minmax(0,1fr); } }
-@media(prefers-reduced-motion:reduce) { .game-card { transition:none; } .game-card:hover { transform:none; } }
+.comparison-action:focus-visible,.comparison-back:focus-visible,.comparison-share-text:focus-visible{outline:2px solid var(--palette-accent);outline-offset:3px}
 
 .comparison-shell { max-width:58rem; min-height:34rem; }
 .comparison-back { color:var(--chrome-muted,#bfc8d4); text-decoration:underline; text-underline-offset:.22em; display:inline-flex; align-items:center; min-height:2.75rem; margin-bottom:.4rem; }

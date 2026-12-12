@@ -16,6 +16,7 @@ export default function QuizClient({list}:{list:ListId}) {
 
     return (
         <section className="site-width mode-shell" aria-busy={isLoading}>
+            <Link href="/games" className="comparison-back">{locale("games.higher-lower.back")}</Link>
             <ListPicker list={list} path="/quiz"/>
             <h1 className="mode-heading mt-3">{locale("quizPage.title")}</h1>
             <div className="relative mt-6 sm:mt-8">

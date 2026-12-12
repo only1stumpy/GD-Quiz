@@ -128,6 +128,7 @@
     "copy": "Tautan disalin"
   },
   "seo": {
+    "catalog": {"title":"Pilih mode · GDQuiz","description":"Seberapa baik kamu mengenal Geometry Dash? Urutkan demon, menangkan duel beruntun dan pecahkan teka-teki harian. Temukan mode lain dengan level seperti Grief, The Golden dan Acu."},
     "frames": {"title":"Tebak dari gambar · Geometry Dash Quiz","description":"Tebak level dalam 8 percobaan. Setiap kesalahan atau lewatan memperjelas gambar."},
     "daily": {
       "title": "Tantangan harian · Geometry Dash Quiz",
@@ -159,7 +160,7 @@
     },
     "home": {
       "title": "Kuis Geometry Dash: tantangan level demon | GDQuiz",
-      "description": "Seberapa baik kamu mengenal Geometry Dash? Urutkan demon tersulit atau mainkan Lebih sulit atau lebih mudah bersama Global Demonlist."
+      "description": "Seberapa baik kamu mengenal Geometry Dash? Urutkan demon, menangkan duel beruntun dan pecahkan teka-teki harian. Temukan mode lain dengan level seperti Grief, The Golden dan Acu."
     },
     "quiz": {
       "title": "Mode Kuis Geometry Dash – GDQuiz",
@@ -248,7 +249,7 @@
       "action": "Main"
     },
     "heading": "Pilih mode",
-    "intro": "Seberapa baik kamu mengenal Geometry Dash? Mainkan kuis seputar demon tersulit, dari Grief sampai The Golden dan Acu. Pilih tantanganmu.",
+    "intro": "Seberapa baik kamu mengenal Geometry Dash? Urutkan demon, menangkan duel beruntun dan pecahkan teka-teki harian. Temukan mode lain dengan level seperti Grief, The Golden dan Acu.",
     "classic": {
       "title": "Urutkan demon",
       "summary": "Urutkan level dari yang tersulit hingga termudah, lalu bandingkan dengan Global Demonlist.",

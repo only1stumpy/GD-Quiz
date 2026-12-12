@@ -8,6 +8,7 @@ import {framesEnabled} from "@/lib/frames";
 
 const pages = [
   {path: "/", available: locales},
+  {path: "/games", available: locales},
   ...activeGames(framesEnabled).map(({href: path}) => ({path, available: locales})),
   {path: "/privacy", available: ["en", "ru"] as const},
 ] satisfies ReadonlyArray<{path: string; available: readonly AppLocale[]}>;

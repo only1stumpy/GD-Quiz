@@ -253,7 +253,7 @@ export default function HigherLowerClient({list}:{list:ListId}) {
     const selected = picked ?? play?.selection;
     return (
         <section className="site-width mode-shell comparison-shell" aria-labelledby="compare-title">
-            <Link href="/" className="comparison-back">{t("back")}</Link>
+            <Link href="/games" className="comparison-back">{t("back")}</Link>
             <ListPicker list={list} path="/higher-lower"/>
             <header className="comparison-heading">
                 <div>

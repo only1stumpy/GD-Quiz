@@ -8,7 +8,7 @@ import { isShareMode, maskedResultRows, seedPattern, shareIdPattern } from "@/li
 import { FIXED_LEVEL_COUNTS } from "@/types/difficulty";
 
 import {modes} from "@/lib/lists";
-const publicKinds = [...modes,"home", "quiz", "higher-lower", "privacy", "mode-custom", "mode-friend", "play", "result", "palette"];
+const publicKinds = [...modes,"catalog","home", "quiz", "higher-lower", "privacy", "mode-custom", "mode-friend", "play", "result", "palette"];
 const abstractSort = [{}, {}, {}];
 // Same marker order and default-theme tints as the difficulty picker.
 const difficultyAppearance = {
@@ -58,6 +58,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
             rows: abstractSort,
         } : { title: t("quizPage.title"), rows: modeRows };
         ttl = round ? expiresIn(round.expiresAt) : round === undefined ? 0 : 30;
+    } else if (kind === "catalog") {
+        card = {title:t("games.heading"),action:t("games.daily.action"),rows:abstractSort};
     } else if (kind === "quiz") {
         card = { title: t("quizPage.title"), rows: modeRows };
     } else if (modes.some(mode=>mode===kind)) {

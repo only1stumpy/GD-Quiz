@@ -128,6 +128,7 @@
     "copy": "Enlace copiado"
   },
   "seo": {
+    "catalog": {"title":"Elige un modo · GDQuiz","description":"¿Cuánto sabes de Geometry Dash? Ordena demonios, encadena victorias en duelos y resuelve el reto diario. Descubre más modos con niveles como Grief, The Golden y Acu."},
     "frames": {"title":"Adivina la captura · Geometry Dash Quiz","description":"Encuentra el nivel en 8 intentos. Cada fallo o salto aclara la imagen."},
     "daily": {
       "title": "Reto diario · Geometry Dash Quiz",
@@ -159,7 +160,7 @@
     },
     "home": {
       "title": "Quiz de Geometry Dash: retos de demonios | GDQuiz",
-      "description": "¿Cuánto sabes de Geometry Dash? Ordena sus demonios más difíciles o juega a Más difícil o más fácil con la Global Demonlist."
+      "description": "¿Cuánto sabes de Geometry Dash? Ordena demonios, encadena victorias en duelos y resuelve el reto diario. Descubre más modos con niveles como Grief, The Golden y Acu."
     },
     "quiz": {
       "title": "Modos del quiz de Geometry Dash – GDQuiz",
@@ -248,7 +249,7 @@
       "action": "Jugar"
     },
     "heading": "Elige un modo",
-    "intro": "¿Cuánto sabes de Geometry Dash? Juega con sus demonios más difíciles, desde Grief hasta The Golden y Acu. Elige un reto.",
+    "intro": "¿Cuánto sabes de Geometry Dash? Ordena demonios, encadena victorias en duelos y resuelve el reto diario. Descubre más modos con niveles como Grief, The Golden y Acu.",
     "classic": {
       "title": "Ordena los demonios",
       "summary": "Ordena los niveles del más difícil al más fácil y compara tu lista con la Global Demonlist.",

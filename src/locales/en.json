@@ -128,6 +128,7 @@
     "copy": "Link copied to clipboard"
   },
   "seo": {
+    "catalog": {"title":"Choose a game · GDQuiz","description":"How well do you know Geometry Dash? Rank demons, build a duel streak or solve the daily puzzle. Explore more GD Quiz modes with levels from Grief to The Golden and Acu."},
     "frames": {"title":"Guess the screenshot · Geometry Dash Quiz","description":"Find the level in 8 tries. Each miss or skip sharpens the image."},
     "daily": {
       "title": "Daily · Geometry Dash Quiz",
@@ -159,7 +160,7 @@
     },
     "home": {
       "title": "Geometry Dash Quiz: Demon Level Challenges | GDQuiz",
-      "description": "How well do you know Geometry Dash? Rank the hardest demons or play Higher or Lower. Free browser quizzes based on the Global Demonlist."
+      "description": "How well do you know Geometry Dash? Rank demons, build a duel streak or solve the daily puzzle. Explore more GD Quiz modes with levels from Grief to The Golden and Acu."
     },
     "quiz": {
       "title": "Choose a Geometry Dash Quiz Mode – GDQuiz",
@@ -248,7 +249,7 @@
       "action": "Play"
     },
     "heading": "Choose a game",
-    "intro": "How well do you know Geometry Dash? Play quizzes about its toughest demons, from Grief to The Golden and Acu. Pick a challenge below.",
+    "intro": "How well do you know Geometry Dash? Rank demons, build a duel streak or solve the daily puzzle. Explore more GD Quiz modes with levels from Grief to The Golden and Acu.",
     "classic": {
       "title": "Rank the Demons",
       "summary": "Put the levels in order from hardest to easiest and compare your list with the Global Demonlist.",

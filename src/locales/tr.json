@@ -128,6 +128,7 @@
     "copy": "Bağlantı kopyalandı"
   },
   "seo": {
+    "catalog": {"title":"Bir mod seç · GDQuiz","description":"Geometry Dash’i ne kadar iyi tanıyorsun? Demon seviyelerini sırala, düellolarda seri yap ve günlük bulmacayı çöz. Grief, The Golden ve Acu ile daha fazla modu keşfet."},
     "frames": {"title":"Ekran görüntüsünden bul · Geometry Dash Quiz","description":"8 denemede seviyeyi bul. Her hata veya pas görüntüyü netleştirir."},
     "daily": {
       "title": "Günlük bilmece · Geometry Dash Quiz",
@@ -159,7 +160,7 @@
     },
     "home": {
       "title": "Geometry Dash bilgi yarışması: Demon seviyeleri | GDQuiz",
-      "description": "Geometry Dash'i ne kadar iyi tanıyorsun? Global Demonlist'in en zor seviyelerini sırala veya Daha zor mu, daha kolay mı? modunu oyna."
+      "description": "Geometry Dash’i ne kadar iyi tanıyorsun? Demon seviyelerini sırala, düellolarda seri yap ve günlük bulmacayı çöz. Grief, The Golden ve Acu ile daha fazla modu keşfet."
     },
     "quiz": {
       "title": "Geometry Dash Quiz Modları – GDQuiz",
@@ -248,7 +249,7 @@
       "action": "Oyna"
     },
     "heading": "Bir mod seç",
-    "intro": "Geometry Dash'i ne kadar iyi tanıyorsun? Grief'ten The Golden ve Acu'ya en zor demon seviyeleriyle ilgili bilgi yarışmalarını oyna. Bir mod seç.",
+    "intro": "Geometry Dash’i ne kadar iyi tanıyorsun? Demon seviyelerini sırala, düellolarda seri yap ve günlük bulmacayı çöz. Grief, The Golden ve Acu ile daha fazla modu keşfet.",
     "classic": {
       "title": "Demonları sırala",
       "summary": "Seviyeleri en zordan en kolaya sırala ve listenle Global Demonlist'i karşılaştır.",
